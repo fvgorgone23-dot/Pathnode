@@ -36,6 +36,15 @@ var ICONOS={
  'shield':'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
  'info':'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
  'target':'<circle cx="12" cy="12" r="10"/><path d="M22 12h-4M6 12H2M12 6V2M12 22v-4"/>',
+ 'help':'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',
+ 'camera':'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+ 'wifi':'<path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/>',
+ 'wifi-off':'<path d="M1 1l22 22M16.72 11.06A10.94 10.94 0 0 1 19 12.55M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.58 9M1.42 9a15.91 15.91 0 0 1 4.7-2.88M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/>',
+ 'alert':'<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/>',
+ 'logout':'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+ 'edit':'<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+ 'trash':'<path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>',
+ 'swap':'<path d="m17 1 4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
  'settings':'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'
 };
 
@@ -47,7 +56,7 @@ var PIN='M0 0C-8 -9 -11 -14 -11 -19a11 11 0 1 1 22 0C11 -14 8 -9 0 0z';
  *   id    número único (lo usan FRECUENTES, los eventos y los destinos recientes)
  *   g     grupo: 'lugares' (clave de GRUPOS)
  *   n     nombre que se muestra          b  edificio         f  piso (0 = planta baja)
- *   c     categoría del filtro de Lugares: 'salon' | 'oficina' | 'lab' | 'otro' (solo sale en "Todos")
+ *   c     categoría del filtro de Lugares: 'salon' | 'oficina' | 'lab' | 'servicio' | 'otro' (este solo sale en "Todos")
  *   m     metros desde la entrada: base de los pasos y de la distancia total (ver buildSteps en app.js)
  *   turn  hacia dónde se gira al final de la ruta: 'derecha' | 'izquierda'
  *   k     icono (clave de ICONOS)
@@ -56,8 +65,8 @@ var LUGARES=[
  {id:1,g:'lugares',n:'Sala de juntas',b:'Torre Norte',f:2,m:60,turn:'derecha',k:'users',c:'oficina'},
  {id:2,g:'lugares',n:'Laboratorio 1',b:'Torre Sur',f:1,m:70,turn:'izquierda',k:'flask',c:'lab'},
  {id:3,g:'lugares',n:'Aula 101',b:'Torre Norte',f:1,m:35,turn:'derecha',k:'users',c:'salon'},
- {id:4,g:'lugares',n:'Biblioteca',b:'Edificio Principal',f:2,m:45,turn:'izquierda',k:'book',c:'otro'},
- {id:5,g:'lugares',n:'Cafetería',b:'Edificio Principal',f:0,m:30,turn:'derecha',k:'coffee',c:'otro'},
+ {id:4,g:'lugares',n:'Biblioteca',b:'Edificio Principal',f:2,m:45,turn:'izquierda',k:'book',c:'servicio'},
+ {id:5,g:'lugares',n:'Cafetería',b:'Edificio Principal',f:0,m:30,turn:'derecha',k:'coffee',c:'servicio'},
  {id:6,g:'lugares',n:'Auditorio',b:'Edificio Principal',f:1,m:50,turn:'izquierda',k:'users',c:'salon'},
  {id:7,g:'lugares',n:'Plaza central',b:'Exteriores',f:0,m:25,turn:'derecha',k:'building',c:'otro'},
  {id:8,g:'lugares',n:'Oficina de Admisiones',b:'Edificio Principal',f:1,m:40,turn:'derecha',k:'briefcase',c:'oficina'},
@@ -68,7 +77,7 @@ var LUGARES=[
 var ATENCION=[
  {id:21,g:'atencion',n:'Seguridad',b:'Entrada principal',f:0,m:20,turn:'derecha',k:'shield'},
  {id:22,g:'atencion',n:'Seguridad',b:'Estacionamiento',f:0,m:55,turn:'izquierda',k:'shield'},
- {id:23,g:'atencion',n:'Información',b:'Edificio principal',f:0,m:30,turn:'derecha',k:'info'}
+ {id:23,g:'atencion',n:'Información',b:'Edificio Principal',f:0,m:30,turn:'derecha',k:'info'}
 ];
 
 /*
@@ -116,11 +125,12 @@ var GRUPOS={
  lugares:['Lugares','Salones, oficinas, laboratorios y más','building','#14B8A6','Buscar lugar'],
  profesores:['Profesores','Consulta su ubicación','user','#3B82F6','Buscar profesor',true],
  eventos:['Eventos','Charlas, talleres y actividades','calendar','#FF7A3D','Buscar evento'],
- atencion:['Puntos de atención','Seguridad e información','info','#7C5CE0','Buscar punto de atención']
+ atencion:['Seguridad e información','Vigilancia, orientación y ayuda','info','#7C5CE0','Buscar seguridad o información']
 };
 
-// Filtros de la lista de Lugares: [clave de `c`, texto]. "todos" no filtra.
-var CATEGORIAS=[['todos','Todos'],['salon','Salones'],['oficina','Oficinas'],['lab','Lab.']];
+// Filtros de la lista de Lugares: [clave de `c`, texto]. "todos" no filtra. Sin abreviaturas ("Lab." se leía cortado).
+// Se combinan con los filtros de edificio y piso (app.js). Plaza central ('otro') solo sale en "Todos".
+var CATEGORIAS=[['todos','Todos'],['salon','Salones'],['oficina','Oficinas'],['lab','Laboratorios'],['servicio','Servicios']];
 
 // Tipos de evento al crearlo: [clave, texto].
 var TIPOS=[['evento','Evento'],['charla','Charla'],['taller','Taller']];
@@ -135,14 +145,15 @@ var NIVELES=[
 // Duración de la ubicación compartida: [minutos, texto]. Al terminar se apaga sola.
 var DURACIONES=[[30,'30 minutos'],[60,'1 hora'],[120,'2 horas'],[240,'4 horas']];
 
-// Formas de entrar: clave → [título, subtítulo, icono, color].
+// Roles: clave → [nombre que ve la persona, subtítulo, icono, color]. El rol se toma de la cuenta (USUARIOS), ya no se
+// elige al entrar. "Personal autorizado" era un término interno: se cambió a "Profesor o personal" (Tabla I, H2).
 var ROLES={
  visitante:['Visitante','Sin iniciar sesión','user','#64748B'],
  estudiante:['Estudiante','Con sesión','cap','#3B82F6'],
- personal:['Personal autorizado','Con sesión','briefcase','#14B8A6']
+ personal:['Profesor o personal','Con sesión','briefcase','#14B8A6']
 };
 
-// Cuentas de prueba (inicio de sesión simulado, sin servidor): u = usuario, p = contraseña.
+// Cuentas de prueba (inicio de sesión simulado, sin servidor): u = usuario, p = contraseña, rol = clave de ROLES.
 // La de personal es la del profesor con `u:'personal'` (Prof. Rivas): lo que comparta lo ven los demás.
 var USUARIOS=[
  {u:'estudiante',p:'1234',n:'Ana Pérez',rol:'estudiante'},
@@ -154,9 +165,29 @@ var FRECUENTES=[[4,'book','#E4D9C6'],[5,'coffee','#F0E2CE'],[1,'users','#BFD3E6'
 
 // Puntos de encuentro para elegir la partida: [clave, icono, nombre, detalle].
 // La clave afecta a la distancia en buildSteps (app.js).
-var PUNTOS=[['norte','pin','Entrada norte','Punto de encuentro · PB'],['sur','pin','Entrada sur','Punto de encuentro · PB']];
+var PUNTOS=[['norte','pin','Entrada norte','Punto de encuentro · Planta baja'],['sur','pin','Entrada sur','Punto de encuentro · Planta baja']];
+
+/*
+ * Tutorial de la guía AR (RF-26): se muestra la primera vez que se usa la guía, con opción de saltarlo, y se puede
+ * volver a ver desde Ayuda. Cada paso: [icono, título, texto]. El último es el aviso de seguridad al caminar.
+ */
+var TUTORIAL=[
+ ['camera','Apunta la cámara al frente','La guía dibuja las flechas sobre lo que ve tu cámara. Sostén el teléfono con las dos manos, a la altura del pecho.'],
+ ['arrow-up','Sigue las flechas','Camina hacia donde apuntan. Si cambias de piso o debes girar, la guía te lo indica con tiempo.'],
+ ['map','Si pierdes la señal, usa el mapa','Cuando la guía no sepa dónde estás te lo dirá. Puedes reintentar o pasar a la vista de mapa en cualquier momento.'],
+ ['alert','Mira por dónde caminas','La guía es una ayuda, no un reemplazo de tus ojos. Detente para mirar la pantalla y cuida las escaleras y las puertas.']
+];
+
+// Preguntas frecuentes de la pantalla Ayuda: [pregunta, respuesta].
+var AYUDA=[
+ ['¿Cómo llego a un lugar?','Busca el lugar, ábrelo y toca "Cómo llegar". Elige desde dónde sales y sigue la ruta en el mapa o con la guía AR.'],
+ ['¿Qué es la guía AR?','Muestra flechas sobre la imagen de tu cámara para que sigas el camino. Solo está disponible en teléfonos y tabletas.'],
+ ['¿Por qué me piden la ubicación?','Para saber desde dónde sales. Si prefieres no darla, elige una entrada o un lugar como punto de partida.'],
+ ['¿Quién ve mi ubicación?','Solo la comparte el personal que lo decide, y únicamente la ven quienes tienen sesión iniciada. Se apaga sola al terminar el tiempo elegido.'],
+ ['No funciona la cámara o la ubicación','Revisa los permisos en Ajustes. Si no hay conexión, la ruta no se puede calcular hasta que vuelva.']
+];
 
 window.PN_DATOS={ICONOS:ICONOS,PIN:PIN,LUGARES:LUGARES,ATENCION:ATENCION,PROFESORES:PROFESORES,EVENTOS:EVENTOS,
   GRUPOS:GRUPOS,CATEGORIAS:CATEGORIAS,TIPOS:TIPOS,NIVELES:NIVELES,DURACIONES:DURACIONES,
-  FRECUENTES:FRECUENTES,PUNTOS:PUNTOS,ROLES:ROLES,USUARIOS:USUARIOS};
+  FRECUENTES:FRECUENTES,PUNTOS:PUNTOS,ROLES:ROLES,USUARIOS:USUARIOS,TUTORIAL:TUTORIAL,AYUDA:AYUDA};
 })();

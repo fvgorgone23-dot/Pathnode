@@ -26,8 +26,8 @@ button,input,select,textarea{font-family:inherit}
 .stage{height:100%}
 
 .app{
-  --ink:#0F1E2B; --ink2:#667583; --card:#fff; --line:#E4EAEE; --soft:#F6F8F9;
-  --teal:#14B8A6; --teal-d:#0E9F8E; --orange:#FF7A3D; --blue:#2F6FDB;
+  --ink:#0F1E2B; --ink2:#5A6876; --card:#fff; --line:#E4EAEE; --soft:#F6F8F9;
+  --teal:#14B8A6; --teal-d:#0A7A6E; --orange:#FF7A3D; --blue:#2F6FDB;
   position:relative;width:100%;height:100%;overflow:hidden;
   background:var(--soft);color:var(--ink);color-scheme:light;font-size:15px;line-height:1.35
 }
@@ -79,7 +79,7 @@ button,input,select,textarea{font-family:inherit}
 .ib:hover{background:rgba(15,30,43,.06)}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;height:54px;width:100%;border:0;border-radius:14px;font-size:17px;font-weight:700;cursor:pointer}
 .btn-or{background:var(--orange);color:#0E1B27;box-shadow:0 8px 18px -6px rgba(255,122,61,.55)}
-.btn-teal{background:var(--teal);color:#fff}
+.btn-teal{background:var(--teal);color:#0E1B27}
 .btn-soft{background:#E8EDF0;color:var(--ink)}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
 .foot{padding:14px 16px calc(18px + env(safe-area-inset-bottom,0px));margin-top:auto;display:grid;gap:10px}
@@ -100,7 +100,7 @@ button,input,select,textarea{font-family:inherit}
 .li .tx{flex:1;min-width:0}
 .li b{display:block;font-size:15.5px}
 .li small{display:block;color:var(--ink2);font-size:13px}
-.li>.ic{width:18px;height:18px;color:#7B8995}
+.li>.ic{width:18px;height:18px;color:#5B6975}
 .li.off{cursor:default;opacity:.75}
 .none{text-align:center;color:var(--ink2);padding:30px 10px}
 .vis{display:flex;align-items:center;gap:10px;margin:0 16px;padding:14px 4px calc(16px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);color:var(--ink2);font-size:14px}
@@ -193,7 +193,7 @@ button.search{margin:0;width:100%;border:0;text-align:left;font-size:15px;cursor
 .card .tx{flex:1;min-width:0}
 .card b{display:block;font-size:17px}
 .card small{display:block;color:var(--ink2);font-size:13px}
-.card>.ic{width:20px;height:20px;color:#7B8995}
+.card>.ic{width:20px;height:20px;color:#5B6975}
 .sec{font-size:17px;font-weight:700;margin:20px 0 10px}
 .freq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .fq{border:0;background:var(--card);border-radius:14px;padding:0;overflow:hidden;cursor:pointer;color:inherit;font-size:12.5px;font-weight:600;text-align:left;box-shadow:0 0 0 1px rgba(15,30,43,.05)}
@@ -204,7 +204,7 @@ button.search{margin:0;width:100%;border:0;text-align:left;font-size:15px;cursor
   border-top:1px solid rgba(255,255,255,.6);box-shadow:0 -1px 0 var(--line);margin-inline:calc(var(--gx) * -1);padding:8px calc(var(--gx) + 8px) calc(10px + env(safe-area-inset-bottom,0px));flex:none;align-self:stretch}
 @media (prefers-reduced-transparency:reduce){.tabs{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media (prefers-contrast:more){.tabs{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;border-top-color:var(--ink)}}
-.tab{flex:1;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:#7B8995;cursor:pointer;padding:4px 0}
+.tab{flex:1;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:600;color:#5B6975;cursor:pointer;padding:4px 0}
 .tab[aria-current="page"]{color:var(--teal-d)}
 .tab .ic{width:24px;height:24px}
 .note{margin:12px 16px 0;color:var(--ink2);font-size:13.5px}
@@ -270,3 +270,96 @@ button.search{margin:0;width:100%;border:0;text-align:left;font-size:15px;cursor
 .resumen dt{width:92px;flex:none;color:var(--ink2);font-size:13.5px}
 .resumen dd{margin:0;font-size:14.5px;font-weight:600}
 .btn.danger{color:#B42318}
+
+/*
+ * Nuevo prototipo (Tablas I a IV). Todo lo de abajo sale de la revisión de usabilidad:
+ *  - áreas táctiles de 44 px o más: filtros, selector de piso, Editar/Eliminar (ley de Fitts);
+ *  - estados vacíos y de error con un solo estilo (.none, .perm + .checkc.warn);
+ *  - guía AR: estado del seguimiento, pérdida de posición y aviso de seguridad;
+ *  - hoja de confirmación (.sheet) que reemplaza a confirm().
+ * Contraste medido el 2026-10-31 (WCAG AA = 4,5:1): ver los colores corregidos en :root de .app (--ink2, --teal-d).
+ */
+.hd h2{flex:1}
+.ib{position:relative}
+.brand .ib+.ib{margin-left:0}
+.pdot{position:absolute;right:5px;top:5px;margin:0;width:11px;height:11px;border:2px solid var(--soft);box-sizing:content-box}
+.splash .who{margin:0 0 4px;text-align:center;color:#D7E4EE;font-size:14px}
+.eb{margin:6px 20px 6px;font-size:12.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2)}
+
+/* filtros: más altos, y la fila se desliza si no caben (el último queda cortado a propósito: avisa que hay más) */
+.chips{align-items:center}
+.chips::after{content:"";flex:0 0 8px}
+.chip{height:44px;padding:0 16px;font-size:14px}
+.chip[aria-pressed="false"]{color:#4F5D69}
+.selrow{display:flex;gap:8px;padding:10px 16px 0}
+.selrow .dur{flex:1;min-width:0;height:48px;padding:0 10px}
+.selrow .dur select{min-width:0;text-overflow:ellipsis}
+.list>.sec:first-child{margin-top:4px}
+
+/* estado vacío dentro de una lista */
+.none{display:grid;justify-items:center;gap:10px;padding:34px 16px;text-align:center;color:var(--ink2)}
+.none .ic{width:38px;height:38px;stroke-width:1.6}
+.none p{margin:0;max-width:30ch}
+.none .btn{width:auto;min-width:180px;height:48px;padding:0 22px;font-size:15px;margin-top:4px}
+
+/* pantallas de estado: permiso, error, sin conexión */
+.checkc.warn{background:#FDECEA;color:#B42318}
+.perm .dots{margin-top:14px}
+.perm .dots.lt i{background:#C3CCD2}
+.perm .dots.lt i.on{background:var(--teal-d);box-shadow:none}
+
+/* selector de piso: botones de 48 px y separados del plano */
+.mapbox{gap:12px;min-height:216px}
+.floors{width:76px;gap:8px}
+.floors button{min-height:48px;max-height:none;font-size:13px;line-height:1.15}
+
+/* perfil, ayuda y ajustes */
+.menu{display:grid;gap:8px;margin-top:16px}
+.faq{margin-top:8px;border-radius:14px;background:var(--card);box-shadow:0 0 0 1px rgba(15,30,43,.05)}
+.faq summary{min-height:48px;padding:13px 14px;font-size:15.5px;font-weight:600;cursor:pointer}
+.faq p{margin:0;padding:0 14px 14px;color:var(--ink2);font-size:14px}
+.body>.faq:first-child{margin-top:12px}
+.opt .tg{margin-left:auto;flex:none;position:relative;width:46px;height:28px;border-radius:999px;background:#7C8A96}
+.opt .tg::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}
+.opt[aria-checked="true"] .tg{background:var(--teal-d)}
+.opt[aria-checked="true"] .tg::after{transform:translateX(18px)}
+.offbar{display:flex;align-items:center;gap:8px;margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#FFF4E5;color:#7A3E00;font-size:13.5px;font-weight:600}
+.offbar .ic{width:18px;height:18px}
+
+/* ubicación compartida y eventos del personal */
+.live .link{min-height:44px}
+.resumen.sm{position:relative;margin-top:12px}
+.resumen.sm dd{padding-right:72px}
+.resumen.sm .link{position:absolute;right:6px;top:2px;min-height:44px}
+.evrow{display:grid;gap:6px}
+.acts{display:flex;gap:8px;padding:0 4px 6px}
+.btn-mini{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:1;height:44px;border:0;border-radius:12px;background:#E3E9ED;color:var(--ink);font-size:14px;font-weight:700;cursor:pointer}
+.btn-mini .ic{width:18px;height:18px}
+.btn-mini.danger{color:#B42318}
+
+/* guía AR: estado del seguimiento (RF-19), pérdida de posición y aviso de seguridad (RF-26) */
+.trk{position:absolute;left:10px;top:44px;display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;background:rgba(12,26,38,.82);color:#fff;font-size:12px;font-weight:700}
+.trk::before{content:"";width:8px;height:8px;border-radius:50%;background:#2FD6C3}
+.trk.ubicando::before{background:#FFC24D;animation:pulse 1.2s ease-in-out infinite}
+.trk.perdida{background:#B42318}
+.trk.perdida::before{background:#fff}
+@media (prefers-reduced-motion:reduce){.trk.ubicando::before{animation:none}}
+.sim{position:absolute;right:10px;top:44px;height:32px;padding:0 12px;border:0;border-radius:999px;background:rgba(12,26,38,.82);color:#BCCBD6;font-size:12px;font-weight:700;cursor:pointer}
+.safe{position:absolute;left:10px;right:10px;bottom:10px;display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 10px;border-radius:999px;background:rgba(12,26,38,.82);color:#FFD9A0;font-size:12.5px;font-weight:700}
+.safe .ic{width:15px;height:15px}
+.lost{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:8px;padding:16px;text-align:center;background:rgba(12,26,38,.9);color:#fff}
+.lost .ic{width:38px;height:38px;color:#FFC24D}
+.lost b{font-size:18px}
+.lost p{margin:0;color:#D4E0E8;font-size:14px}
+.lost .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin-top:6px}
+.lost .btn{height:48px;font-size:15px}
+
+/* hoja de confirmación */
+.scrim{position:absolute;inset:0;z-index:29;background:rgba(10,19,23,.5);animation:fade .2s ease both}
+.sheet{position:absolute;left:var(--gx);right:var(--gx);bottom:0;z-index:30;display:grid;gap:10px;padding:22px 16px calc(18px + env(safe-area-inset-bottom,0px));border-radius:22px 22px 0 0;background:#fff;box-shadow:0 -12px 40px -12px rgba(10,19,23,.45);animation:sheet .28s cubic-bezier(.22,1,.36,1) both}
+.sheet h2{margin:0;font-size:20px;font-weight:800;letter-spacing:-.015em}
+.sheet p{margin:0 0 4px;color:var(--ink2)}
+@keyframes sheet{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.sheet{animation:fade .2s ease both}}
+/* los iconos dentro de la caja AR no son el dibujo del pasillo: `.ar svg` (posición absoluta, 100 %) no les aplica */
+.ar svg.ic{position:static;inset:auto}
