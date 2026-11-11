@@ -180,7 +180,7 @@ var TUTORIAL=[
 
 // Preguntas frecuentes de la pantalla Ayuda: [pregunta, respuesta].
 var AYUDA=[
- ['¿Cómo llego a un lugar?','Busca el lugar, ábrelo y toca "Cómo llegar". Elige desde dónde sales y sigue la ruta en el mapa o con la guía AR.'],
+ ['¿Cómo llego a un lugar?','Busca el lugar y tócalo. Si das tu ubicación, la guía empieza sola desde ahí; si no, elige una entrada o un lugar como punto de partida. Sigue el recorrido en el mapa o con la guía AR: puedes cambiar entre las dos cuando quieras.'],
  ['¿Qué es la guía AR?','Muestra flechas sobre la imagen de tu cámara para que sigas el camino. Solo está disponible en teléfonos y tabletas.'],
  ['¿Por qué me piden la ubicación?','Para saber desde dónde sales. Si prefieres no darla, elige una entrada o un lugar como punto de partida.'],
  ['¿Quién ve mi ubicación?','Solo la comparte el personal que lo decide, y únicamente la ven quienes tienen sesión iniciada. Se apaga sola al terminar el tiempo elegido.'],

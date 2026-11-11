@@ -3,9 +3,9 @@
  * usuarios de ejemplo) viven en datos.js, que se carga antes y publica `window.PN_DATOS`.
  *
  * Flujo de pantallas (S.screen):
- *   entrada → (login) → home ⇄ lista → (ficha: solo eventos y profesores) → (permiso) → (partida) → route → nav → done
+ *   entrada → (login) → home ⇄ lista → (ficha: solo eventos y profesores) → (permiso) → (partida) → nav → done
  *   (con sesión recordada se arranca en home; lugares y puntos de atención saltan la ficha; con el permiso de ubicación dado
- *   se salta también la partida: se sale de "Tu ubicación" y "Cambiar inicio" está en la ruta. Recortes del 2026-11-11.)
+ *   se salta también la partida: se sale de "Tu ubicación" y "Cambiar inicio" está en la hoja de la X de la guía; no hay vista previa de la ruta. Recortes del 2026-11-11.)
  *                                  ↘ mapa / recientes (pestañas de la barra inferior) / perfil → ayuda, ajustes, tutorial
  *   Solo profesores y personal, desde tarjetas de home (un solo nivel global: la barra inferior):
  *     ubicacion                  (compartir la ubicación, con su nivel de detalle y duración en la misma pantalla)
@@ -25,6 +25,11 @@
  * Los permisos de ubicación (S.geo) y de cámara (S.cam) se piden ANTES de la pantalla que los usa: la ubicación antes
  * de "Punto de partida", la cámara al abrir la guía AR. Todo está simulado: no hay geolocalización, ni cámara AR, ni
  * servidor. Las respuestas se recuerdan mientras la página esté abierta y se cambian en Ajustes.
+ *
+ * La guía (pantalla nav) es una simulación que avanza SOLA, como un GPS, en sus dos vistas (Mapa y Guía AR, se cambia entre
+ * ellas con el selector de arriba): la persona "camina" por la ruta (S.pos metros), las indicaciones cambian al llegar a cada
+ * tramo y al final llega automáticamente (2026-11-11: se quitaron Anterior / Siguiente / "Sí, llegué" / "Todavía no"). En la
+ * vista AR espera a que el seguimiento esté activo (S.track) antes de caminar.
  *
  * Cómo funciona: una sola función render() vuelve a pintar #app con el HTML de la pantalla
  * actual (PANTALLAS[S.screen]). Los botones llevan data-a (acción) y data-v (valor) y un único
@@ -105,16 +110,17 @@ var SES=sesionGuardada();
  *   screen   pantalla visible          group    grupo de la lista actual ('todo' = búsqueda global)
  *   user     {n,rol,u} con sesión, o null (visitante)   recordada  true si había una sesión (o visita) guardada
  *   from     pantalla desde la que se eligió el destino (a ella vuelve "Volver")
- *   query    texto del buscador        cat, edif, pis  filtros combinables de Lugares ('todos' = sin filtro)
+ *   query    texto del buscador        cat  categoría de Lugares ('todos' = sin filtro; edificio y piso se buscan escribiéndolos)
  *   ev       pestaña de Eventos ('hoy' | 'semana')
  *   place    destino elegido (ver byId)   geo, cam  permisos simulados: null (sin preguntar) | 'ok' | 'no'
  *   sel      opción marcada en "Punto de partida": 'aqui' | 'norte' | 'sur' | 'lugar' (olugar = id del lugar elegido)
  *   origin   partida confirmada: {t:'aqui'} | {t:'punto',k} | {t:'lugar',id}      qp  buscador del selector de lugar
  *   modo     'plano' (mapa 2D) | 'ar' (guía AR simulada)       vista  piso que se dibuja en el mapa     f0  piso de partida
- *   steps    pasos de la ruta (buildSteps)   step  índice del paso actual   recalc  true mientras "recalcula"
- *   pinMapa  destino que resalta la pestaña Mapa tras "Ver en el mapa" (o null)
  *   track    estado del seguimiento AR: 'ubicando' | 'activo' | 'perdida'      retorno  pantalla a la que vuelve la guía AR
- *   tutVuelta  pantalla a la que vuelve el tutorial si se abrió desde Ayuda (o null)   viaPartida  true si en este viaje se pasó por "Punto de partida"
+ *   tutVuelta  pantalla a la que vuelve el tutorial si se abrió desde Ayuda (o null)
+ *   steps    pasos de la ruta (buildSteps)   step  índice del paso actual (sale de pos)
+ *   pos      metros ya recorridos en la guía simulada   hold  ticks de espera antes de empezar a caminar   esperaLleg  ticks desde que llegó
+ *   viaPartida  true si en este viaje se pasó por "Punto de partida"
  *   offline  true si no hay conexión (real o simulada en Ajustes)   pend  acción que "Reintentar" repite   modal  hoja abierta
  *   ayVuelta, offVuelta, ajVuelta  pantallas de las que se llegó a Ayuda, a "Sin conexión" y a Ajustes   offNota  "sigue sin conexión"
  *   lu       usuario escrito en el último intento de inicio de sesión fallido (para no obligar a escribirlo de nuevo)
@@ -123,10 +129,10 @@ var SES=sesionGuardada();
  *   mtab     filtro de Mis eventos   ed  borrador del evento que se crea/edita (o null)
  *   _focus   pide enfocar el buscador en el próximo render (se apaga solo)
  */
-var S={screen:SES.recordada?'home':'entrada',group:'lugares',user:SES.user,recordada:SES.recordada,err:'',from:'home',query:'',cat:'todos',edif:'todos',pis:'todos',
-  ev:'hoy',place:null,geo:null,cam:null,sel:'aqui',olugar:0,origin:null,qp:'',modo:'plano',vista:0,f0:0,step:0,steps:[],recalc:false,
-  track:'ubicando',retorno:'route',tutVuelta:null,viaPartida:false,offline:navigator.onLine===false,pend:null,modal:null,ayVuelta:'perfil',
-  offVuelta:'home',offNota:false,ajVuelta:'perfil',lu:'',pinMapa:null,recents:[],
+var S={screen:SES.recordada?'home':'entrada',group:'lugares',user:SES.user,recordada:SES.recordada,err:'',from:'home',query:'',cat:'todos',
+  ev:'hoy',place:null,geo:null,cam:null,sel:'aqui',olugar:0,origin:null,qp:'',modo:'plano',vista:0,f0:0,step:0,steps:[],pos:0,hold:0,esperaLleg:0,
+  track:'ubicando',retorno:'nav',tutVuelta:null,viaPartida:false,offline:navigator.onLine===false,pend:null,modal:null,ayVuelta:'perfil',
+  offVuelta:'home',offNota:false,ajVuelta:'perfil',pfVuelta:'home',lu:'',recents:[],
   loc:{on:false,nivel:'edificio',dur:60,hasta:0},mtab:'todos',ed:null,ed0:null,toast:null,undo:null};
 
 function esPersonal(){return !!S.user&&S.user.rol==='personal'}
@@ -191,6 +197,7 @@ function subT(p){
 }
 function sub(p){return esc(subT(p))}
 
+
 // La guía AR solo existe en teléfono y tableta (puntero táctil); en escritorio (ratón) solo hay Mapa 2D.
 var ESCRITORIO=window.matchMedia('(hover:hover) and (pointer:fine)');
 function modo(){return ESCRITORIO.matches?'plano':S.modo}
@@ -216,7 +223,68 @@ function buildSteps(){
   S.steps=st;S.f0=f0;
 }
 function total(){return S.steps.reduce(function(a,s){return a+s.m},0)}
-function remaining(){return S.steps.slice(S.step).reduce(function(a,s){return a+s.m},0)}
+
+/*
+ * Guía simulada. Cada tick (250 ms) la persona avanza 1 m por la ruta: unos 4 m/s, a propósito más rápido que caminar para que
+ * una demostración de 20-80 m dure 5-20 s. Antes de empezar espera 4 ticks (1 s) para que se lea la primera indicación. Mientras
+ * hay una hoja abierta (¿Terminar la guía?) o se está en otra pantalla, no avanza. El punto se mueve por el plano de ejemplo
+ * siguiendo la misma ruta que dibuja mapSVG; el cambio de indicación repinta la pantalla y el resto solo actualiza textos y el punto.
+ */
+var tSim=0;
+function inicios(){var t=0;return S.steps.map(function(s){var a=t;t+=s.m;return a})}
+function pasoEn(pos){var c=inicios(),k=0;c.forEach(function(a,i){if(pos>=a)k=i});return k}
+function restante(){return Math.max(0,Math.ceil(total()-S.pos))}
+// Tramo del plano (puntos [x,y]) que recorre cada paso; coincide con la ruta de mapSVG (escalera en (150,90), destino en (249,52)).
+function tramo(i){
+  var s=S.steps[i], esc=S.steps.some(function(x){return x.i==='stairs'});
+  if(s.i==='pin')return [[249,52]];
+  if(s.i==='arrow-up')return [[40,90],esc?[150,90]:[249,90]];
+  if(s.i==='stairs')return [[150,90]];
+  return esc?[[150,90],[249,90],[249,52]]:[[249,90],[249,52]];
+}
+function puntoEn(pts,f){
+  if(pts.length===1)return pts[0];
+  var L=0,k;
+  for(k=1;k<pts.length;k++)L+=Math.abs(pts[k][0]-pts[k-1][0])+Math.abs(pts[k][1]-pts[k-1][1]);
+  L*=f;
+  for(k=1;k<pts.length;k++){
+    var d=Math.abs(pts[k][0]-pts[k-1][0])+Math.abs(pts[k][1]-pts[k-1][1]);
+    if(L<=d||k===pts.length-1){var t=d?Math.min(1,L/d):1;return [pts[k-1][0]+(pts[k][0]-pts[k-1][0])*t,pts[k-1][1]+(pts[k][1]-pts[k-1][1])*t]}
+    L-=d;
+  }
+}
+function posXY(){
+  var i=pasoEn(S.pos), s=S.steps[i];
+  return puntoEn(tramo(i),s.m?Math.min(1,(S.pos-inicios()[i])/s.m):1);
+}
+// Segunda línea de la indicación: la fija del paso (escaleras), "Ya casi llegas" al final o los metros que faltan para el giro.
+function subPaso(i){
+  var s=S.steps[i];
+  if(s.d)return s.d;
+  if(!s.m)return 'Ya casi llegas';
+  return 'en '+Math.max(1,Math.ceil(inicios()[i]+s.m-S.pos))+' m';
+}
+function pintarSim(){
+  var m=$('#sim-m');if(!m)return;
+  m.textContent=restante();
+  var mn=$('#sim-min');if(mn)mn.textContent=Math.max(1,Math.ceil(restante()/30));
+  var d=$('#sim-d');if(d)d.textContent=subPaso(S.step);
+  var y=$('#you');if(y){var q=posXY();y.setAttribute('transform','translate('+q[0]+' '+q[1]+')')}
+}
+function simTick(){
+  if(S.screen!=='nav'||S.modal)return;
+  if(modo()==='ar'&&S.track!=='activo')return;   // en la vista AR no se camina mientras se ubica o se pierde la posición
+  if(S.hold>0){S.hold--;return}
+  if(S.pos>=total()){
+    if(++S.esperaLleg>=6)ACCIONES.arrive();   // 1,5 s mostrando "Tu destino está adelante" y llega solo
+    return;
+  }
+  S.pos=Math.min(total(),S.pos+1);
+  var i=pasoEn(S.pos);
+  if(i!==S.step){S.step=i;S.vista=pisoPaso();render()}else pintarSim();
+}
+function iniciarSim(){clearInterval(tSim);tSim=setInterval(simTick,250)}
+function detenerSim(){clearInterval(tSim);tSim=0}
 function nombreOrigen(){
   var o=S.origin||{t:'aqui'};
   if(o.t==='lugar')return lugById(o.id).n;
@@ -232,6 +300,17 @@ function pisoPaso(){
 
 /* ---------- Piezas de HTML que se repiten entre pantallas ---------- */
 
+/*
+ * Barra superior FIJA (decisión 2026-11-11, consistencia): logo "Pathnode" (siempre lleva al inicio), Ayuda y Perfil, idéntica
+ * en todas las pantallas, también en la guía. Va fuera de la pantalla que se desliza, así que no se mueve al navegar. En la guía,
+ * el logo abre la hoja "¿Terminar la guía?" en vez de salir de golpe. Las cabeceras de cada pantalla ("Volver" + título) quedan debajo.
+ */
+function barraSup(){
+  var u=S.user, oscuro=S.screen==='nav';
+  return '<header class="topbar"><button class="logo" data-a="logo" aria-label="Pathnode, ir al inicio">'+pinLogo(22,26,oscuro?'#1A2630':'#F6F8F9')+'<span>Pathnode</span></button>'+
+    '<button class="ib" data-a="ayuda" aria-label="Ayuda">'+ic('help')+'</button>'+
+    '<button class="ib" data-a="perfil" aria-label="Perfil de '+esc(u?u.n:'visitante')+'">'+ic('user-circle')+(esPersonal()&&locActiva()?'<i class="dot on pdot" role="img" aria-label="ubicación compartida"></i>':'')+'</button></header>';
+}
 // Cabecera con botón "Volver" a la pantalla `back`.
 function header(title,back){return '<header class="hd"><button class="ib" data-a="to" data-v="'+back+'" aria-label="Volver">'+ic('chev-l')+'</button><h2>'+title+'</h2></header>'}
 function titleHeader(title){return '<header class="hd"><h2 style="padding-left:12px">'+title+'</h2></header>'}
@@ -288,10 +367,6 @@ function estadoPantalla(back,icono,titulo,texto,botones,tono){
   return '<section class="screen">'+header('',back)+'<div class="perm" role="alert"><span class="checkc '+(tono||'')+'">'+ic(icono)+'</span><h2>'+titulo+'</h2><p>'+texto+'</p></div>'+
     '<div class="foot">'+botones+'</div></section>';
 }
-// Botón principal de la guía; con `conAtras` lo acompaña "Anterior" (Shneiderman 6/7: se puede retroceder una indicación).
-function fila2(conAtras,principal){
-  return conAtras?'<div class="fila"><button class="btn btn-soft" data-a="prev">'+ic('chev-l')+'Anterior</button>'+principal+'</div>':principal;
-}
 function btn(cls,a,v,txt,ico){return '<button class="btn btn-'+cls+'" data-a="'+a+'"'+(v?' data-v="'+v+'"':'')+'>'+txt+(ico?' '+ic(ico):'')+'</button>'}
 // Fila "etiqueta / valor" del resumen de la ficha.
 function fila(a,b){return '<div><dt>'+a+'</dt><dd>'+esc(b)+'</dd></div>'}
@@ -335,20 +410,7 @@ function porEdificio(r){
   r.forEach(function(p){if(p.b!==b){b=p.b;h+='<h3 class="sec">'+esc(b)+'</h3>'}h+=item(p)});
   return h;
 }
-function hayFiltros(){return !!S.query.trim()||(S.group==='lugares'&&(S.cat!=='todos'||S.edif!=='todos'||S.pis!=='todos'))}
-// Selector desplegable de un filtro; `ops` = [[valor, texto]]. Cambiarlo repinta solo la lista (copiar()).
-function selFiltro(k,icono,etq,ops,val){
-  return '<label class="dur">'+ic(icono)+'<select data-flt="'+k+'" aria-label="'+etq+'">'+ops.map(function(o){
-    return '<option value="'+esc(o[0])+'"'+(val===o[0]?' selected':'')+'>'+esc(o[1])+'</option>'}).join('')+'</select></label>';
-}
-// Filtros de edificio y piso de Lugares; se combinan entre sí y con la categoría (Tabla III, búsqueda).
-function filtrosLugar(){
-  var ed=[],pi=[];
-  D.LUGARES.forEach(function(p){if(ed.indexOf(p.b)<0)ed.push(p.b);if(pi.indexOf(p.f)<0)pi.push(p.f)});
-  ed.sort(function(a,b){return a.localeCompare(b,'es')});pi.sort(function(a,b){return a-b});
-  return '<div class="selrow">'+selFiltro('edif','building','Edificio',[['todos','Edificio: todos']].concat(ed.map(function(b){return [b,b]})),S.edif)+
-    selFiltro('pis','stairs','Piso',[['todos','Piso: todos']].concat(pi.map(function(f){return [String(f),piso(f)]})),S.pis)+'</div>';
-}
+function hayFiltros(){return !!S.query.trim()||(S.group==='lugares'&&S.cat!=='todos')}
 function results(){
   var q=norm(S.query).split(/\s+/).filter(Boolean);
   function ok(p){var h=norm(p.n+' '+subT(p)+(p.g==='eventos'?' '+diaTxt(p.e.fecha):''));return q.every(function(w){return h.indexOf(w)>-1})}
@@ -362,11 +424,11 @@ function results(){
   }
   var r=visibles(S.group).filter(ok);
   if(S.group==='lugares')r=r.filter(function(p){
-    return (S.cat==='todos'||p.c===S.cat)&&(S.edif==='todos'||p.b===S.edif)&&(S.pis==='todos'||String(p.f)===S.pis)});
+    return S.cat==='todos'||p.c===S.cat});
   if(S.group==='eventos')r=r.filter(function(p){return enRango(p.e,S.ev)});
   if(!r.length){
     if(S.group==='eventos')return S.ev==='hoy'?sinResultados('No hay eventos hoy.',['ev','Ver esta semana','semana']):sinResultados('No hay eventos esta semana.');
-    return sinResultados('No encontramos resultados con esos filtros.',hayFiltros()?['limpiar',S.group==='lugares'?'Quitar filtros':'Borrar búsqueda']:null);
+    return sinResultados(S.query.trim()?'No encontramos resultados. Prueba con otra palabra.':'No encontramos resultados con ese filtro.',hayFiltros()?['limpiar',S.query.trim()?'Borrar búsqueda':'Quitar filtro']:null);
   }
   if(S.group==='lugares')return porEdificio(r);
   return r.map(function(p){return item(p,S.group==='eventos'&&S.ev==='hoy')}).join('');
@@ -384,7 +446,7 @@ function listaPartida(){
  * Planos de ejemplo (siempre el mismo dibujo; el piso solo cambia qué se marca).
  *   piso     piso que se dibuja               ruta     true: dibuja la ruta de S.place desde S.f0 (con la escalera
  *   destino  destino a resaltar sin ruta        si cambia el piso: sube por (150,90), a mitad del pasillo)
- *   yo       [x,y] punto de partida de ejemplo   yoPin  [x,y] pin de "estás aquí" (Compartir mi ubicación)
+ *   yo       [x,y] punto de partida de ejemplo   you  [x,y] punto móvil de la guía (id=you, simTick lo mueve) y youF su piso
  */
 function mapSVG(o){
   var f=o.piso, p=o.ruta?S.place:o.destino, fin=!!p&&p.f===f;
@@ -398,11 +460,10 @@ function mapSVG(o){
    '<rect x="8" y="76" width="284" height="28" fill="#FAFBFC"/>'+
    (d?'<path class="route" d="'+d+'" fill="none" stroke="#14B8A6" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"/>':'')+
    (mid&&(ini||fin)?'<g transform="translate(150 90)"><rect x="-12" y="-12" width="24" height="24" rx="7" fill="#fff" stroke="#14B8A6" stroke-width="2"/><path d="M-6 6h4v-4h4v-4h4" fill="none" stroke="#0E9F8E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>':'')+
-   (ini?'<circle cx="40" cy="90" r="11" fill="#14B8A6" opacity=".25"/><circle cx="40" cy="90" r="6.5" fill="#14B8A6" stroke="#fff" stroke-width="2.6"/>':'')+
+   (o.you&&o.youF===f?'<g id="you" transform="translate('+o.you[0]+' '+o.you[1]+')"><circle r="11" fill="#14B8A6" opacity=".25"/><circle r="6.5" fill="#14B8A6" stroke="#fff" stroke-width="2.6"/></g>':'')+
    (o.yo?'<circle cx="'+o.yo[0]+'" cy="'+o.yo[1]+'" r="11" fill="#14B8A6" opacity=".25"/><circle cx="'+o.yo[0]+'" cy="'+o.yo[1]+'" r="6.5" fill="#14B8A6" stroke="#fff" stroke-width="2.6"/>':'')+
-   (o.yoPin?'<circle class="halo" cx="'+o.yoPin[0]+'" cy="'+o.yoPin[1]+'" r="26" fill="#14B8A6" opacity=".22"/><g transform="translate('+o.yoPin[0]+' '+(o.yoPin[1]+6)+')"><path d="'+PIN+'" fill="#0F1E2B" stroke="#fff" stroke-width="1.6"/><circle cy="-19" r="4" fill="#fff"/></g>':'')+
    (fin?'<g transform="translate(249 56)"><path d="'+PIN+'" fill="#FF7A3D" stroke="#fff" stroke-width="1.6"/><circle cy="-19" r="4" fill="#fff"/></g>':'')+'</svg>'+
-   (o.yoPin||o.yo?'':'<span class="chipf">'+piso(f)+'</span>');
+   (o.yo?'':'<span class="chipf">'+piso(f)+'</span>');
 }
 // Selector de piso: planta baja y pisos 1 a 3 (los de los datos de ejemplo). Botones de 48 px de alto como mínimo (ley de Fitts).
 function pisos(sel){return '<div class="floors" role="group" aria-label="Piso">'+[3,2,1,0].map(function(n){return '<button data-a="piso" data-v="'+n+'" aria-pressed="'+(n===sel)+'">'+piso(n)+'</button>'}).join('')+'</div>'}
@@ -453,7 +514,7 @@ function arBox(s,vivo){
 
 // A dónde vuelve "Volver" desde el permiso y la partida: lugares y puntos de atención no tienen ficha, así que vuelve a la lista.
 function atrasFicha(){return S.place&&(S.place.g==='lugares'||S.place.g==='atencion')?S.from:'ficha'}
-// Desde la ruta: a la partida solo si se pasó por ella en este viaje.
+// Desde la guía: a la partida solo si se pasó por ella en este viaje.
 function atrasRuta(){return S.viaPartida?'partida':atrasFicha()}
 // Pestaña de la barra inferior que se marca en una pantalla de detalle: la de donde se llegó, o Inicio.
 function tabDe(desde){return desde==='mapa'||desde==='recientes'?desde:'home'}
@@ -461,10 +522,10 @@ function tabDe(desde){return desde==='mapa'||desde==='recientes'?desde:'home'}
 var PANTALLAS={
   // Entrada (Tabla II, ley de Jakob): como en las apps conocidas, se entra sin cuenta o se inicia sesión; el rol sale de la cuenta.
   entrada:function(){
-    return '<section class="screen"><div class="body"><div class="brand">'+pinLogo(26,30,'#F6F8F9')+'<h1>Pathnode</h1></div><p class="note" style="margin:0 0 4px">Tu guía dentro de cualquier edificio</p><h2 class="ask">¿Cómo quieres entrar?</h2>'+
+    return '<section class="screen"><div class="body"><p class="note" style="margin:0 0 4px">Tu guía dentro de cualquier edificio</p><h2 class="ask">¿Cómo quieres entrar?</h2>'+
       '<div class="cards">'+card('visitante','','#64748B','user','Entrar como visitante','Lugares, eventos y seguridad e información, sin cuenta')+
       card('login','','#0F766E','lock','Iniciar sesión','Estudiantes, profesores y personal')+'</div>'+
-      (S.user?'<button class="btn btn-soft" data-a="to" data-v="home" style="margin-top:16px">Cancelar</button>':'')+'</div></section>';
+      '</div></section>';
   },
   login:function(){
     return '<section class="screen">'+header('Iniciar sesión','entrada')+'<form class="form" data-f="login">'+
@@ -472,7 +533,7 @@ var PANTALLAS={
       '<label class="fld"><span>Contraseña</span><input name="p" type="password" autocomplete="off" required></label>'+
       (S.err?'<p class="err" role="alert">'+S.err+'</p>':'')+
       '<p class="note" style="margin:0">Tu rol se toma de la cuenta y tu sesión se recuerda en este dispositivo. Cuentas de prueba: <b>estudiante</b> o <b>personal</b>, con la clave <b>1234</b>.</p>'+
-      '<div class="foot" style="padding:0;margin-top:auto"><button class="btn btn-or" type="submit">Entrar</button></div></form></section>';
+      '<div class="foot"><button class="btn btn-or" type="submit">Entrar</button></div></form></section>';
   },
   home:function(){
     var ph=S.user?'Buscar lugar, profesor o evento…':'Buscar lugar o evento…';
@@ -481,9 +542,7 @@ var PANTALLAS={
     if(esPersonal())tarjetas+=card('to','ubicacion','#0F766E','pin','Ubicación',locActiva()?'Compartiendo · quedan '+restoTxt():'Pausada · nadie te ve')+
       card('to','miseventos','#64748B','calendar','Mis eventos','Crea, edita y elimina tus eventos');
     var frec=FRECUENTES.filter(function(f){return byId(f[0])}).map(function(f){var q=byId(f[0]);return '<button class="fq" data-a="pick" data-v="'+q.id+'"><span class="th" style="background:'+f[2]+'">'+ic(f[1])+'</span><span class="l">'+esc(q.n)+'</span></button>'}).join('');
-    return '<section class="screen"><div class="body"><div class="brand">'+pinLogo(26,30,'#F6F8F9')+'<h1>Pathnode</h1>'+
-      '<button class="ib" data-a="ayuda" aria-label="Ayuda">'+ic('help')+'</button>'+
-      '<button class="ib" data-a="to" data-v="perfil" aria-label="Perfil de '+esc(S.user?S.user.n:'visitante')+'">'+ic('user-circle')+(esPersonal()&&locActiva()?'<i class="dot on pdot" role="img" aria-label="ubicación compartida"></i>':'')+'</button></div>'+
+    return '<section class="screen"><div class="body">'+
       '<h2 class="ask">¿Qué deseas encontrar?</h2>'+
       '<button class="search" data-a="open" data-v="todo" data-focus="1">'+ic('search')+ph+'</button>'+
       (S.offline?'<p class="offbar" role="status">'+ic('wifi-off')+'Sin conexión. La ruta se calculará cuando vuelvas a conectarte.</p>':'')+
@@ -493,15 +552,14 @@ var PANTALLAS={
   // Perfil (Tabla III: destino que no estaba diseñado): quién eres, la ubicación compartida y las opciones de la cuenta.
   perfil:function(){
     var u=S.user;
-    return '<section class="screen">'+header('Perfil','home')+'<div class="body"><div class="avbig"><span>'+ic('user-circle')+'</span><h2>'+esc(u?u.n:'Visitante')+'</h2><p>'+(u?ROLES[u.rol][0]:'Sin iniciar sesión')+'</p></div>'+
+    return '<section class="screen">'+header('Perfil',S.pfVuelta||'home')+'<div class="body"><div class="avbig"><span>'+ic('user-circle')+'</span><h2>'+esc(u?u.n:'Visitante')+'</h2><p>'+(u?ROLES[u.rol][0]:'Sin iniciar sesión')+'</p></div>'+
       (esPersonal()?estadoUbic():'')+
-      '<div class="menu">'+filaMenu('ayuda','','help','Ayuda')+filaMenu('vertut','','camera','Tutorial de la guía AR')+filaMenu('ajustes','perfil','settings','Ajustes y permisos')+
-      (u?filaMenu('cambiarrol','','swap','Cambiar de rol')+filaMenu('sesion','','logout','Cerrar sesión'):filaMenu('login','','lock','Iniciar sesión'))+'</div></div>'+tabsBar('home')+'</section>';
+      '<div class="menu">'+filaMenu('ayuda','','help','Ayuda')+filaMenu('ajustes','perfil','settings','Ajustes y permisos')+
+      (u?filaMenu('sesion','','logout','Cerrar sesión'):filaMenu('login','','lock','Iniciar sesión'))+'</div></div>'+tabsBar('home')+'</section>';
   },
   mapa:function(){
-    var p=S.pinMapa;
-    return '<section class="screen">'+titleHeader('Mapa')+mapBox({piso:S.vista,destino:p})+
-      '<p class="note">'+(p?'Destino: <b>'+esc(p.n)+'</b> · '+esc(ubic(p.b,p.f))+'.':'Plano de ejemplo del edificio. Busca un lugar para ver tu ruta sobre el plano.')+'</p>'+
+    return '<section class="screen">'+titleHeader('Mapa')+mapBox({piso:S.vista})+
+      '<p class="note">Plano de ejemplo del edificio. Busca un lugar para ver tu ruta sobre el plano.</p>'+
       '<div class="foot"><button class="btn btn-or" data-a="open" data-v="lugares" data-focus="1">Buscar un lugar</button></div>'+tabsBar('mapa')+'</section>';
   },
   recientes:function(){
@@ -514,7 +572,7 @@ var PANTALLAS={
     var G=GRUPOS[S.group], ph=G?G[4]:S.user?'Buscar lugar, profesor o evento…':'Buscar lugar o evento…';
     return '<section class="screen">'+header(G?G[0]:'Buscar','home')+
       (S.group==='eventos'?'':'<label class="search">'+ic('search')+'<input id="q" type="text" autocomplete="off" placeholder="'+ph+'" value="'+esc(S.query)+'" aria-label="'+ph+'"></label>')+
-      (S.group==='lugares'?chips('cat',S.cat,CATEGORIAS)+filtrosLugar():'')+
+      (S.group==='lugares'?chips('cat',S.cat,CATEGORIAS):'')+
       (S.group==='eventos'?seg('ev',S.ev,[['hoy','Hoy'],['semana','Esta semana']]):'')+
       '<div class="list" id="list">'+results()+'</div>'+
       (S.group==='atencion'?'<p class="vis">'+ic('info')+'Visible para todos</p>':'')+tabsBar('home')+'</section>';
@@ -564,29 +622,19 @@ var PANTALLAS={
       '<label class="search">'+ic('search')+'<input id="qp" type="text" autocomplete="off" placeholder="Buscar un lugar" value="'+esc(S.qp)+'" aria-label="Buscar lugar de inicio"></label>'+
       '<div class="list" id="listp">'+listaPartida()+'</div></section>';
   },
-  route:function(){
-    var ar=modo()==='ar';
-    return '<section class="screen rt">'+headerModo(atrasRuta(),'Volver','Ruta a tu destino')+destCard(S.place)+
-      '<div class="from"><span>Desde</span><b>'+esc(nombreOrigen())+'</b><button class="link" data-a="to" data-v="partida">Cambiar inicio</button></div>'+
-      '<div class="stats"><div style="display:flex;gap:10px;align-items:center">'+ic('clock')+'<div><b>'+Math.max(1,Math.ceil(total()/30))+' min</b><small>Tiempo estimado</small></div></div><div style="display:flex;gap:10px;align-items:center">'+ic('route')+'<div><b>'+total()+' m</b><small>Distancia total</small></div></div></div>'+
-      (ar?arBox(S.steps[0]):mapBox({piso:S.vista,ruta:true}))+
-      '<div class="foot"><button class="btn btn-or" data-a="go">'+(S.step>0?'Continuar guía · paso '+(S.step+1)+' de '+S.steps.length:'Iniciar guía')+' '+ic('arrow-r')+'</button>'+
-      (S.step>0?'<button class="btn btn-soft" data-a="reiniciar">Empezar de nuevo</button>':'')+'</div></section>';
-  },
+  // Guía simulada, en vista Mapa o Guía AR: sin botones de avance; el recorrido avanza solo (ver simTick). La X abre la hoja de terminar/cambiar; el logo también.
   nav:function(){
-    var p=S.place, s=S.steps[S.step], last=S.step===S.steps.length-1, ar=modo()==='ar';
-    var cab=headerModo('route','Volver a la ruta','Guía paso a paso',true);
-    var banner='<div class="banner"><div class="t"><b>'+esc(p.n)+'</b><span>'+esc(ubic(p.b,p.f))+'</span></div><div class="d"><b>'+remaining()+' m</b><span>restantes</span></div></div>';
-    if(S.recalc)return '<section class="screen nav">'+cab+banner+'<div class="big" role="status"><div class="circle">'+ic('route')+'</div><h2>Recalculando ruta…</h2><p>'+(S.geo==='ok'?'Desde tu ubicación actual':'Desde '+esc(nombreOrigen()))+'</p></div></section>';
-    return '<section class="screen nav'+(ar?'':' np')+'">'+cab+banner+(ar?arBox(s,true):mapBox({piso:S.vista,ruta:true}))+
-      '<div class="inst" role="status" aria-live="polite">'+ic(s.i)+'<div><b>'+s.t+'</b><small>'+(s.d||(s.m?'durante '+s.m+' m':'Ya casi llegas'))+'</small></div></div>'+
-      '<div class="dots" role="img" aria-label="Indicación '+(S.step+1)+' de '+S.steps.length+'">'+S.steps.map(function(_,i){return '<i class="'+(i<=S.step?'on':'')+'"></i>'}).join('')+'</div>'+
-      '<div class="foot">'+fila2(S.step>0,last?'<button class="btn btn-teal" data-a="arrive">Sí, llegué '+ic('check')+'</button>'
-        :'<button class="btn btn-teal" data-a="next">Siguiente '+ic('arrow-r')+'</button>')+(last?'<button class="btn btn-soft" data-a="again">Todavía no</button>':'')+'</div></section>';
+    var p=S.place, s=S.steps[S.step], ar=modo()==='ar';
+    var cab=headerModo(atrasRuta(),'Volver','Guía paso a paso',true);
+    var banner='<div class="banner"><div class="t"><b>'+esc(p.n)+'</b><span>'+esc(ubic(p.b,p.f))+'</span></div>'+
+      '<div class="d"><b><i id="sim-m">'+restante()+'</i> m</b><span>restantes · <i id="sim-min">'+Math.max(1,Math.ceil(restante()/30))+'</i> min</span></div></div>';
+    return '<section class="screen nav'+(ar?'':' np')+'">'+cab+banner+(ar?arBox(s,true):mapBox({piso:S.vista,ruta:true,you:posXY(),youF:pisoPaso()}))+
+      '<div class="inst" role="status" aria-live="polite">'+ic(s.i)+'<div><b>'+s.t+'</b><small id="sim-d">'+subPaso(S.step)+'</small></div></div>'+
+      '<div class="dots" role="img" aria-label="Indicación '+(S.step+1)+' de '+S.steps.length+'">'+S.steps.map(function(_,i){return '<i class="'+(i<=S.step?'on':'')+'"></i>'}).join('')+'</div></section>';
   },
   done:function(){
     return '<section class="screen done"><div class="checkc">'+ic('check')+'</div><h1>¡Llegaste!</h1>'+destCard(S.place)+
-      '<div class="foot"><button class="btn btn-teal" data-a="vermapa">Ver en el mapa</button><button class="btn btn-soft" data-a="to" data-v="home">Volver al inicio</button></div></section>';
+      '<div class="foot"><button class="btn btn-teal" data-a="to" data-v="home">Volver al inicio</button></div></section>';
   },
 
   /* ----- Guía AR: tutorial y permiso de cámara (RF-26, RF-22) ----- */
@@ -625,8 +673,7 @@ var PANTALLAS={
   ayuda:function(){
     return '<section class="screen">'+header('Ayuda',S.ayVuelta)+'<div class="body">'+
       AYUDA.map(function(q){return '<details class="faq"><summary>'+esc(q[0])+'</summary><p>'+esc(q[1])+'</p></details>'}).join('')+
-      '<div class="cards">'+card('vertut','','#0F766E','camera','Tutorial de la guía AR','Cómo seguir las flechas con seguridad')+
-      card('ajustes','ayuda','#64748B','settings','Ajustes y permisos','Ubicación, cámara y conexión')+'</div></div>'+tabsBar('home')+'</section>';
+      '<div class="cards">'+card('vertut','','#0F766E','camera','Tutorial de la guía AR','Cómo seguir las flechas con seguridad')+'</div></div>'+tabsBar('home')+'</section>';
   },
   // Ajustes simulados: reemplazan los del teléfono para poder probar permisos denegados y la falta de conexión.
   ajustes:function(){
@@ -667,7 +714,7 @@ var PANTALLAS={
       '<label class="fld"><span>Descripción (opcional)</span><textarea name="d" data-ed="d" rows="2" placeholder="Añade una descripción…">'+esc(e.d)+'</textarea></label>'+
       (e.err?'<p class="err" role="alert">'+e.err+'</p>':'')+
       // Eliminar vive aquí dentro, no en la lista (decisión 2026-11-11); type=button para que no envíe el formulario.
-      '<div class="foot" style="padding:0;margin-top:auto"><button class="btn btn-or" type="submit">'+(e.id?'Guardar cambios':'Publicar evento')+'</button>'+
+      '<div class="foot"><button class="btn btn-or" type="submit">'+(e.id?'Guardar cambios':'Publicar evento')+'</button>'+
       (e.id?'<button class="btn btn-soft danger" type="button" data-a="pedirborrar" data-v="'+e.id+'">Eliminar evento</button>':'')+'</div></form></section>';   // sin barra inferior: así todo cabe y no se sale del formulario por error
   }
 };
@@ -695,8 +742,8 @@ function modalHTML(){
   var m=S.modal, c;
   if(!m)return '';
   if(m.t==='terminar')
-    c='<h2 id="mt">¿Terminar la guía?</h2><p>Vas hacia <b>'+esc(S.place.n)+'</b>. Puedes seguir, elegir otro destino o terminar.</p>'+
-      btn('teal','cerrarmodal','','Seguir con la guía')+btn('soft','cambiardestino','','Cambiar de destino')+btn('soft danger','terminarok','','Terminar guía');
+    c='<h2 id="mt">¿Terminar la guía?</h2><p>Vas hacia <b>'+esc(S.place.n)+'</b> desde '+esc(nombreOrigen())+'. Puedes seguir, cambiar el inicio, elegir otro destino o terminar.</p>'+
+      btn('teal','cerrarmodal','','Seguir con la guía')+btn('soft','cambiarinicio','','Cambiar punto de inicio')+btn('soft','cambiardestino','','Cambiar de destino')+btn('soft danger','terminarok','','Terminar guía');
   else if(m.t==='descartar')
     c='<h2 id="mt">¿Salir sin guardar?</h2><p>Los cambios que hiciste no se guardarán.</p>'+
       btn('teal','cerrarmodal','','Seguir editando')+btn('soft danger','descartarok','','Salir sin guardar');
@@ -711,13 +758,14 @@ function modalHTML(){
 
 // Profundidad en el flujo: más profunda entra por la derecha (.fwd), menos profunda por la izquierda (.rev).
 var PROFUNDIDAD={entrada:1,login:2,home:3,mapa:3,recientes:3,perfil:4,lista:4,ubicacion:4,miseventos:4,ayuda:5,ajustes:6,
-  ficha:5,sinpermiso:5,crear:5,permiso:6,permisonegado:6,partida:7,elegirlugar:8,route:9,nav:10,done:11,
+  ficha:5,sinpermiso:5,crear:5,permiso:6,permisonegado:6,partida:7,elegirlugar:8,nav:10,done:11,
   tutorial:11,permisocam:11,camaranegada:11,offline:11};
 
 var ultima='';
 function render(){
   var vista=PANTALLAS[S.screen];
-  $('#app').innerHTML=(vista?vista():'')+modalHTML()+toastHTML();
+  $('#app').classList.toggle('osc',S.screen==='nav');
+  $('#app').innerHTML=barraSup()+(vista?vista():'')+modalHTML()+toastHTML();
   // Volver a pintar la misma pantalla (cambiar de piso, de filtro…) no repite la animación de entrada.
   var el=$('#app .screen');
   if(el&&ultima===S.screen)el.classList.add('same');
@@ -733,6 +781,7 @@ function mostrar(scr){
   var d=PROFUNDIDAD[scr]-PROFUNDIDAD[S.screen];
   if(scr!==S.screen){S.toast=null;S.undo=null;clearTimeout(tToast)}   // un aviso pertenece a la pantalla donde salió: no tapa la siguiente
   if(scr==='partida')S.viaPartida=true;
+  if(scr==='nav')iniciarSim();else detenerSim();   // la guía camina sola mientras se ve; fuera de ella se pausa
   S.modal=null;S.screen=scr;render();
   var el=$('#app .screen');
   if(el&&d)el.classList.add(d>0?'fwd':'rev');
@@ -766,16 +815,16 @@ function to(scr,reemplazar,forzar){
  */
 var EST='pn_estado';
 function guardarEstado(){
-  try{sessionStorage.setItem(EST,JSON.stringify({screen:S.screen,group:S.group,from:S.from,query:S.query,cat:S.cat,edif:S.edif,
-    pis:S.pis,ev:S.ev,place:S.place?S.place.id:0,geo:S.geo,cam:S.cam,sel:S.sel,olugar:S.olugar,origin:S.origin,qp:S.qp,modo:S.modo,
-    vista:S.vista,step:S.step,recents:S.recents,tutVuelta:S.tutVuelta,viaPartida:S.viaPartida,retorno:S.retorno,ayVuelta:S.ayVuelta,
-    offVuelta:S.offVuelta,ajVuelta:S.ajVuelta,pinMapa:S.pinMapa?S.pinMapa.id:0,loc:S.loc,mtab:S.mtab,ed:S.ed,ed0:S.ed0}))}catch(e){}
+  try{sessionStorage.setItem(EST,JSON.stringify({screen:S.screen,group:S.group,from:S.from,query:S.query,cat:S.cat,
+    ev:S.ev,place:S.place?S.place.id:0,geo:S.geo,cam:S.cam,sel:S.sel,olugar:S.olugar,origin:S.origin,qp:S.qp,modo:S.modo,
+    vista:S.vista,pos:S.pos,recents:S.recents,tutVuelta:S.tutVuelta,viaPartida:S.viaPartida,retorno:S.retorno,ayVuelta:S.ayVuelta,pfVuelta:S.pfVuelta,
+    offVuelta:S.offVuelta,ajVuelta:S.ajVuelta,loc:S.loc,mtab:S.mtab,ed:S.ed,ed0:S.ed0}))}catch(e){}
 }
 // Pantalla a la que se puede ir de verdad con el estado actual: si falta lo que necesita (destino, borrador…), la más cercana.
 function valida(scr){
   if(!PANTALLAS[scr])return 'home';
   if(SOLO_PERSONAL.indexOf(scr)>-1&&!esPersonal())return 'sinpermiso';
-  if(['ficha','permiso','permisonegado','partida','elegirlugar','route','nav','done'].indexOf(scr)>-1&&!S.place)return 'home';
+  if(['ficha','permiso','permisonegado','partida','elegirlugar','nav','done'].indexOf(scr)>-1&&!S.place)return 'home';
   if(scr==='crear'&&!S.ed)return 'miseventos';
   if(scr==='offline')return S.offVuelta||'home';   // la acción pendiente no sobrevive: no se queda una pantalla sin salida
   return scr;
@@ -784,20 +833,19 @@ function restaurar(){
   var g;
   try{g=JSON.parse(sessionStorage.getItem(EST))}catch(e){g=null}
   if(!g)return;
-  ['group','from','query','cat','edif','pis','ev','geo','cam','sel','olugar','origin','qp','modo','vista','recents','tutVuelta','viaPartida',
-   'retorno','ayVuelta','offVuelta','ajVuelta','loc','mtab','ed','ed0'].forEach(function(k){if(g[k]!==undefined)S[k]=g[k]});
+  ['group','from','query','cat','ev','geo','cam','sel','olugar','origin','qp','modo','vista','recents','tutVuelta','viaPartida',
+   'retorno','ayVuelta','pfVuelta','offVuelta','ajVuelta','loc','mtab','ed','ed0'].forEach(function(k){if(g[k]!==undefined)S[k]=g[k]});
   S.place=g.place?byId(g.place)||null:null;
-  S.pinMapa=g.pinMapa?byId(g.pinMapa)||null:null;
   if(S.loc.on&&Date.now()<S.loc.hasta)programar();else S.loc.on=false;
-  if(S.place){buildSteps();S.step=Math.min(Math.max(+g.step||0,0),S.steps.length-1)}
+  if(S.place){buildSteps();S.pos=Math.min(Math.max(+g.pos||0,0),total());S.step=pasoEn(S.pos)}
   S.screen=valida(g.screen);
-  if(S.screen==='nav'&&modo()==='ar')seguimiento();
+  if(S.screen==='nav'){if(modo()==='ar')seguimiento();iniciarSim()}
 }
 // Atrás / Adelante del navegador: se muestra la pantalla guardada en esa entrada del historial.
 window.addEventListener('popstate',function(e){
   var s=e.state&&e.state.s;
   if(!s)return;
-  clearTimeout(tTrack);S.recalc=false;
+  clearTimeout(tTrack);
   var v=valida(s);
   if(v!==S.screen&&sinGuardar()){history.pushState({s:S.screen},'');S.modal={t:'descartar',dest:v};render();return}
   if(v!==s)history.replaceState({s:v},'');
@@ -817,8 +865,9 @@ function reintentar(){
   var f=S.pend;S.pend=null;
   if(f)f();else to(S.offVuelta);
 }
-// Una ruta nueva (destino o partida elegidos) empieza en el paso 0; volver a una ya empezada conserva el paso (ver `go`).
-function ruta(reemplazar){conRed(function(){buildSteps();S.step=0;S.vista=S.place.f;to('route',reemplazar)})}
+// Una ruta nueva (destino o partida elegidos) empieza la guía en el paso 0, sin pantalla de vista previa (se quitó el
+// 2026-11-11: obligaba a tocar "Iniciar guía" justo después de dar el punto de partida). El tiempo estimado está en el banner.
+function ruta(reemplazar){conRed(function(){buildSteps();S.pos=0;S.step=0;S.hold=4;S.esperaLleg=0;S.vista=pisoPaso();if(modo()==='ar')seguimiento();to('nav',reemplazar)})}
 /*
  * Entrar a "Punto de partida". El permiso de ubicación se pide ANTES de esta pantalla (Tabla III, prioridad alta):
  * sin preguntar → pantalla de permiso; ya dado → directo a la ruta desde "Tu ubicación"; ya rechazado → parte una entrada
@@ -836,7 +885,7 @@ function abrirPartida(){
 /* ---------- Guía AR: tutorial → cámara → seguimiento ---------- */
 
 /*
- * Pasa a la guía AR desde Ruta o Navegación (S.retorno). Orden: tutorial la primera vez (se recuerda en TUTO) → permiso de
+ * Pasa a la guía AR desde la navegación (S.retorno). Orden: tutorial la primera vez (se recuerda en TUTO) → permiso de
  * cámara (S.cam) → vista AR. Cada paso llama de nuevo a continuarAR() al terminar. Rechazar la cámara no bloquea la app:
  * siempre queda el mapa.
  */
@@ -858,15 +907,21 @@ function seguimiento(){
 // t = el botón pulsado (t.dataset.v es su valor, t.dataset.focus pide enfocar el buscador).
 var ACCIONES={
   to:function(t){to(t.dataset.v)},
-  tab:function(t){S.pinMapa=null;to(t.dataset.v)},
+  tab:function(t){to(t.dataset.v)},
 
   // Sesión: el rol sale de la cuenta (ver FORMULARIOS.login). Se recuerda hasta cerrar sesión (H8).
   visitante:function(){S.user=null;S.recordada=true;escribir(SESION,{visitante:true});to('home',true)},
   login:function(){S.err='';S.lu='';to('login')},
-  cambiarrol:function(){to('entrada')},
   sesion:function(){S.user=null;S.recordada=false;escribir(SESION,null);to('entrada')},
 
-  ayuda:function(){S.ayVuelta=S.screen;to('ayuda')},
+  // Logo: al inicio (o a la entrada si aún no se ha elegido cómo entrar); en la guía abre la hoja de terminar.
+  logo:function(){
+    if(S.screen==='nav'){S.modal={t:'terminar'};render();return}
+    to(S.recordada?'home':'entrada');
+  },
+  // Ayuda y Perfil guardan de dónde se vino (también desde la guía: "Volver" regresa a ella con su progreso).
+  ayuda:function(){if(S.screen!=='ayuda')S.ayVuelta=S.screen;to('ayuda')},
+  perfil:function(){if(S.screen!=='perfil')S.pfVuelta=S.screen;to('perfil')},
   ajustes:function(t){S.ajVuelta=t.dataset.v||S.screen;to('ajustes')},
   // Interruptores de Ajustes (simulados): ubicación y cámara alternan permitida/denegada; conexión, con/sin.
   aj:function(t){
@@ -885,11 +940,11 @@ var ACCIONES={
   },
   reintentar:function(){reintentar()},
 
-  open:function(t){S.group=t.dataset.v;S.query='';S.cat='todos';S.edif='todos';S.pis='todos';S.ev='hoy';S._focus=t.dataset.focus==='1';to('lista')},
+  open:function(t){S.group=t.dataset.v;S.query='';S.cat='todos';S.ev='hoy';S._focus=t.dataset.focus==='1';to('lista')},
   cat:function(t){S.cat=t.dataset.v;render()},
   ev:function(t){S.ev=t.dataset.v;render()},
   // "Quitar filtros" / "Borrar búsqueda" del estado sin resultados.
-  limpiar:function(){S.query='';S.cat='todos';S.edif='todos';S.pis='todos';render()},
+  limpiar:function(){S.query='';S.cat='todos';render()},
   limpiarqp:function(){S.qp='';render()},
   pick:function(t){
     var p=byId(t.dataset.v); if(!p) return;
@@ -941,27 +996,20 @@ var ACCIONES={
   reubicar:function(){seguimiento();render()},
 
   piso:function(t){S.vista=+t.dataset.v;render()},
-  go:function(){if(S.step>=S.steps.length)S.step=0;S.recalc=false;S.vista=pisoPaso();if(modo()==='ar')seguimiento();to('nav')},
-  next:function(){S.step++;S.vista=pisoPaso();render()},
-  prev:function(){if(S.step>0)S.step--;S.vista=pisoPaso();render()},
-  reiniciar:function(){S.step=0;S.vista=pisoPaso();render()},
-  // "Todavía no": recalcula y retoma la navegación. Solo parte de "Tu ubicación" si el permiso está dado; si se negó, conserva
-  // la partida que la persona eligió (antes la cambiaba en silencio a "Tu ubicación"; lección 2026-11-11).
-  again:function(){
-    if(S.geo==='ok')S.origin={t:'aqui'};
-    buildSteps();S.step=0;S.vista=pisoPaso();S.recalc=true;render();
-    setTimeout(function(){
-      if(S.recalc){S.recalc=false;if(modo()==='ar')seguimiento();if(S.screen==='nav')render()}
-    },1200);
-  },
-  // Terminar la guía (H3 / RF-20): la hoja ofrece seguir, cambiar de destino o terminar.
+  // Terminar la guía (H3 / RF-20): la hoja (la simulación queda en pausa mientras está abierta) ofrece seguir, cambiar el inicio, cambiar de destino o terminar.
   terminar:function(){S.modal={t:'terminar'};render()},
-  terminarok:function(){clearTimeout(tTrack);S.recalc=false;to('home')},
-  cambiardestino:function(){clearTimeout(tTrack);S.recalc=false;ACCIONES.open({dataset:{v:'todo',focus:'1'}})},
-  cerrarmodal:function(){S.modal=null;render()},
-  // Al llegar, el destino pasa al inicio de "Recientes" sin duplicarse.
+  terminarok:function(){to('home')},
+  // Vuelve a "Punto de partida" con la opción actual marcada; al confirmar, la guía empieza de nuevo desde el nuevo inicio.
+  cambiarinicio:function(){
+    var o=S.origin||{t:'aqui'};
+    S.sel=o.t==='punto'?o.k:o.t==='lugar'?'lugar':'aqui';
+    if(o.t==='lugar')S.olugar=o.id;
+    to('partida');
+  },
+  cambiardestino:function(){ACCIONES.open({dataset:{v:'todo',focus:'1'}})},
+  cerrarmodal:function(){S.modal=null;render()},   // la simulación sigue donde se quedó (simTick no avanza con una hoja abierta)
+  // Al llegar (la guía lo llama sola al terminar el recorrido), el destino pasa al inicio de "Recientes" sin duplicarse.
   arrive:function(){S.recents=[S.place.id].concat(S.recents.filter(function(x){return x!==S.place.id})).slice(0,6);to('done')},
-  vermapa:function(){S.pinMapa=S.place;S.vista=S.place.f;to('mapa')},
 
   // Ubicación del personal (cada acción revisa el rol además de que la pantalla ya esté bloqueada)
   // El nivel y la duración se aplican al instante (no hay "Guardar"): si se está compartiendo, el aviso de arriba lo refleja.
@@ -1033,9 +1081,9 @@ $('#app').addEventListener('submit',function(e){
   e.preventDefault();
   var f=FORMULARIOS[e.target.dataset.f]; if(f) f(e.target);
 });
-// Escribir filtra la lista sin repintar la pantalla (no se pierde el foco); los campos con data-ed / data-cfg
+// Escribir filtra la lista sin repintar la pantalla (no se pierde el foco); los campos con data-ed
 // copian su valor al borrador (S.ed) para que cambiar de pestaña dentro del formulario no los borre; los
-// selectores con data-flt (edificio, piso) cambian el filtro y repintan solo la lista; el de data-loc fija la duración de la ubicación.
+// selector con data-loc fija la duración de la ubicación.
 function copiar(e){
   var t=e.target;
   if(t.dataset.ed&&S.ed)S.ed[t.dataset.ed]=t.value;
@@ -1044,7 +1092,6 @@ function copiar(e){
     if(locActiva()){S.loc.hasta=Date.now()+S.loc.dur*60000;programar()}   // cambiar la duración reinicia el tiempo, como antes al guardar
     render();var sd=$('[data-loc]');if(sd)sd.focus();
   }
-  if(t.dataset.flt){S[t.dataset.flt]=t.value;$('#list').innerHTML=results()}
   guardarEstado();   // escribir no repinta, así que se guarda aquí para que recargar no pierda lo escrito
 }
 $('#app').addEventListener('input',function(e){
