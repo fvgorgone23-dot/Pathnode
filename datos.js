@@ -172,7 +172,7 @@ var PUNTOS=[['norte','pin','Entrada norte','Punto de encuentro · Planta baja'],
  * volver a ver desde Ayuda. Cada paso: [icono, título, texto]. El último es el aviso de seguridad al caminar.
  */
 var TUTORIAL=[
- ['camera','Apunta la cámara al frente','La guía dibuja las flechas sobre lo que ve tu cámara. Sostén el teléfono con las dos manos, a la altura del pecho.'],
+ ['camera','Guía AR simulada','Las flechas aparecen sobre un pasillo dibujado. Esta demostración no enciende tu cámara.'],
  ['arrow-up','Sigue las flechas','Camina hacia donde apuntan. Si cambias de piso o debes girar, la guía te lo indica con tiempo.'],
  ['map','Si pierdes la señal, usa el mapa','Cuando la guía no sepa dónde estás te lo dirá. Puedes reintentar o pasar a la vista de mapa en cualquier momento.'],
  ['alert','Mira por dónde caminas','La guía es una ayuda, no un reemplazo de tus ojos. Detente para mirar la pantalla y cuida las escaleras y las puertas.']
@@ -180,11 +180,11 @@ var TUTORIAL=[
 
 // Preguntas frecuentes de la pantalla Ayuda: [pregunta, respuesta].
 var AYUDA=[
- ['¿Cómo llego a un lugar?','Busca el lugar y tócalo. Si das tu ubicación, la guía empieza sola desde ahí; si no, elige una entrada o un lugar como punto de partida. Sigue el recorrido en el mapa o con la guía AR: puedes cambiar entre las dos cuando quieras.'],
- ['¿Qué es la guía AR?','Muestra flechas sobre la imagen de tu cámara para que sigas el camino. Solo está disponible en teléfonos y tabletas.'],
- ['¿Por qué me piden la ubicación?','Para saber desde dónde sales. Si prefieres no darla, elige una entrada o un lugar como punto de partida.'],
- ['¿Quién ve mi ubicación?','Solo la comparte el personal que lo decide, y únicamente la ven quienes tienen sesión iniciada. Se apaga sola al terminar el tiempo elegido.'],
- ['No funciona la cámara o la ubicación','Revisa los permisos en Ajustes. Si no hay conexión, la ruta no se puede calcular hasta que vuelva.']
+ ['¿Cómo llego a un lugar?','Busca un lugar y selecciónalo. Esta demostración simula la ubicación y el avance de la ruta; también puedes elegir una entrada o un lugar de partida.'],
+ ['¿Qué es la guía AR?','Es una simulación con flechas sobre un pasillo dibujado; no usa la cámara. Está disponible en teléfonos y tabletas.'],
+ ['¿Por qué me piden la ubicación?','El permiso y el punto de partida son simulados: no se obtiene tu ubicación real. Puedes elegir una entrada o un lugar.'],
+ ['¿Quién ve mi ubicación?','Nadie recibe tu ubicación real. El estado de compartir es una simulación local que termina al cumplirse el tiempo elegido.'],
+ ['Cámara, ubicación y conexión','Los permisos de cámara y ubicación en Ajustes son simulados. Puedes probar el estado sin conexión y su recuperación.']
 ];
 
 window.PN_DATOS={ICONOS:ICONOS,PIN:PIN,LUGARES:LUGARES,ATENCION:ATENCION,PROFESORES:PROFESORES,EVENTOS:EVENTOS,

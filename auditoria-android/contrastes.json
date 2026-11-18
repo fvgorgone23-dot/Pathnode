@@ -1,0 +1,73 @@
+{
+  "metodo": "Luminancia relativa sRGB, composici?n alfa por canal; colores inspeccionados en c?digo actual",
+  "casos": [
+    {
+      "nombre": "principal",
+      "frente": "#FFFFFF",
+      "fondo": "#006B60",
+      "ratio": 6.418
+    },
+    {
+      "nombre": "texto secundario",
+      "frente": "#465451",
+      "fondo": "#F5FAF8",
+      "ratio": 7.522
+    },
+    {
+      "nombre": "foco oscuro",
+      "frente": "#66E0CE",
+      "fondo": "#1A2630",
+      "ratio": 9.619
+    },
+    {
+      "nombre": "outline chip",
+      "frente": "#AABCB5",
+      "fondo": "#F5FAF8",
+      "ratio": 1.884
+    },
+    {
+      "nombre": "seleccion segmento",
+      "frente": "#FFFFFF",
+      "fondo": "#E3E9ED",
+      "ratio": 1.225
+    },
+    {
+      "nombre": "texto peligro",
+      "frente": "#B42318",
+      "fondo": "#DCECE6",
+      "ratio": 5.38
+    },
+    {
+      "nombre": "borde campo",
+      "frente": "#71827C",
+      "fondo": "#E5F0EC",
+      "ratio": 3.472
+    },
+    {
+      "nombre": "icono tarjeta turquesa",
+      "frente": "#10202C",
+      "fondo": "#14B8A6",
+      "ratio": 6.669
+    },
+    {
+      "nombre": "Flecha AR",
+      "opacidad": 0.6,
+      "ratio": 2.844
+    },
+    {
+      "nombre": "Flecha AR",
+      "opacidad": 0.7,
+      "ratio": 3.321
+    },
+    {
+      "nombre": "Flecha AR",
+      "opacidad": 0.8,
+      "ratio": 3.851
+    },
+    {
+      "nombre": "Flecha AR",
+      "opacidad": 1,
+      "ratio": 5.078
+    }
+  ]
+}

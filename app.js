@@ -309,7 +309,7 @@ function barraSup(){
   var u=S.user, oscuro=S.screen==='nav';
   return '<header class="topbar"><button class="logo" data-a="logo" aria-label="Pathnode, ir al inicio">'+pinLogo(22,26,oscuro?'#1A2630':'#F6F8F9')+'<span>Pathnode</span></button>'+
     '<button class="ib" data-a="ayuda" aria-label="Ayuda">'+ic('help')+'</button>'+
-    '<button class="ib" data-a="perfil" aria-label="Perfil de '+esc(u?u.n:'visitante')+'">'+ic('user-circle')+(esPersonal()&&locActiva()?'<i class="dot on pdot" role="img" aria-label="ubicación compartida"></i>':'')+'</button></header>';
+    '<button class="ib" data-a="perfil" aria-label="Perfil de '+esc(u?u.n:'visitante')+'">'+ic('user-circle')+(esPersonal()&&locActiva()?'<i class="dot on pdot" role="img" aria-label="ubicación simulada activa"></i>':'')+'</button></header>';
 }
 // Cabecera con botón "Volver" a la pantalla `back`.
 function header(title,back){return '<header class="hd"><button class="ib" data-a="to" data-v="'+back+'" aria-label="Volver">'+ic('chev-l')+'</button><h2>'+title+'</h2></header>'}
@@ -345,17 +345,17 @@ function tabsBar(cur){
 }
 // Pestañas con forma de selector segmentado (type=button: dentro de un formulario no deben enviarlo).
 function seg(accion,actual,opciones){
-  return '<div class="seg" role="radiogroup" aria-label="'+({modo:'Vista de la guía',tipo:'Tipo de evento',ev:'Fecha de los eventos',mtab:'Fecha de los eventos'}[accion]||'Opciones')+'">'+opciones.map(function(o){return '<button type="button" role="radio" tabindex="'+(actual===o[0]?0:-1)+'" aria-checked="'+(actual===o[0])+'" data-a="'+accion+'" data-v="'+o[0]+'">'+o[1]+'</button>'}).join('')+'</div>';
+  return '<div class="seg" role="radiogroup" aria-label="'+({modo:'Vista de la guía',tipo:'Tipo de evento',ev:'Fecha de los eventos',mtab:'Fecha de los eventos'}[accion]||'Opciones')+'">'+opciones.map(function(o){return '<button type="button" role="radio" aria-label="'+esc(o[1])+'" tabindex="'+(actual===o[0]?0:-1)+'" aria-checked="'+(actual===o[0])+'" data-a="'+accion+'" data-v="'+o[0]+'">'+o[1]+'</button>'}).join('')+'</div>';
 }
 // Filtros en píldoras. El texto de cada opción puede llevar HTML.
 function chips(accion,actual,opciones){
-  return '<div class="chips" role="group">'+opciones.map(function(o){return '<button type="button" class="chip" data-a="'+accion+'" data-v="'+o[0]+'" aria-pressed="'+(actual===o[0])+'">'+o[1]+'</button>'}).join('')+'</div>';
+  return '<div class="chips" role="group">'+opciones.map(function(o){return '<button type="button" class="chip" aria-label="'+esc(o[1])+'" data-a="'+accion+'" data-v="'+o[0]+'" aria-pressed="'+(actual===o[0])+'">'+o[1]+'</button>'}).join('')+'</div>';
 }
 // Opción de una lista de selección única (radio).
 function opcion(accion,val,actual,icono,titulo,det){
   return '<button type="button" class="opt" role="radio" tabindex="'+(actual===val?0:-1)+'" aria-checked="'+(actual===val)+'" data-a="'+accion+'" data-v="'+val+'">'+ic(icono)+'<span class="tx"><b>'+titulo+'</b>'+(det?'<small>'+det+'</small>':'')+'</span><span class="rd"></span></button>';
 }
-function campo(id,etq,valor,extra){return '<label class="fld"><span>'+etq+'</span><input name="'+id+'" value="'+esc(valor)+'" autocomplete="'+(id==='u'?'username':'off')+'" '+(extra||'')+'></label>'}
+function campo(id,etq,valor,extra){return '<label class="fld"><span>'+etq+((extra||'').indexOf('required')>=0?' <span aria-hidden="true">*</span>':'')+'</span><input name="'+id+'" value="'+esc(valor)+'" autocomplete="'+(id==='u'?'username':'off')+'" '+(extra||'')+'></label>'}
 // Estado vacío dentro de una lista (H5). `a` = [acción, texto del botón, valor opcional] sugiere qué hacer.
 function sinResultados(t,a){
   return '<div class="none" role="status">'+ic('search')+'<p>'+(t||'No encontramos resultados.')+'</p>'+
@@ -382,8 +382,8 @@ function filaMenu(a,v,icono,titulo){return '<button class="li" data-a="'+a+'"'+(
  */
 function estadoUbic(){
   var on=locActiva();
-  return '<div class="live'+(on?' on':'')+'" role="status"><i class="dot '+(on?'on':'off')+'"></i><div><b>'+(on?'Ubicación compartida':'Ubicación pausada')+'</b><small>'+
-    (on?esc(nombreDe(NIVELES,S.loc.nivel))+' · quedan '+restoTxt()+' (hasta las '+hastaTxt()+')':'Nadie ve dónde estás')+'</small></div>'+
+  return '<div class="live'+(on?' on':'')+'" role="status"><i class="dot '+(on?'on':'off')+'"></i><div><b>'+(on?'Ubicación simulada activa':'Ubicación simulada pausada')+'</b><small>'+
+    (on?esc(nombreDe(NIVELES,S.loc.nivel))+' · quedan '+restoTxt()+' (hasta las '+hastaTxt()+')':'No se comparte tu ubicación real')+'</small></div>'+
     (on?'<button class="link" data-a="apagar">Detener</button>':'')+'</div>';
 }
 // Fila de "Mis eventos": tocarla abre el formulario de edición, donde está "Eliminar evento" (decisión 2026-11-11).
@@ -503,12 +503,13 @@ function arSVG(s,oculto){
 var DEMO=/[?&]demo(&|$)/.test(location.search);
 function arBox(s,vivo){
   var txt={ubicando:'Ubicándote…',activo:'Seguimiento activo',perdida:'Posición perdida'};
-  return '<div class="ar">'+arSVG(s,vivo&&S.track!=='activo')+'<span class="badge">Simulación de guía AR</span>'+
-    (vivo?'<span class="trk '+S.track+'" role="status">'+txt[S.track]+'</span>':'')+
-    (vivo&&S.track==='perdida'?'<div class="lost" role="alert">'+ic('alert')+'<b>Perdimos tu posición</b><p>Apunta la cámara al pasillo y camina despacio, o sigue con el mapa.</p>'+
+  return '<div class="ar">'+arSVG(s,vivo&&S.track!=='activo')+
+    (!(vivo&&S.track==='perdida')?'<span class="badge">Simulación de guía AR</span>':'')+
+    (vivo&&S.track!=='perdida'?'<span class="trk '+S.track+'" role="status">'+txt[S.track]+'</span>':'')+
+    (vivo&&S.track==='perdida'?'<div class="lost" role="alert">'+ic('alert')+'<b>Seguimiento simulado interrumpido</b><p>Reintenta la simulación o sigue con el mapa.</p>'+
       '<div class="two">'+btn('teal','reubicar','','Reintentar')+btn('soft','modo','plano','Ver en el mapa')+'</div></div>':'')+
-    '<span class="safe">'+ic('alert')+'Mira por dónde caminas</span>'+
-    (vivo&&DEMO&&S.track==='activo'?'<button class="sim" data-a="perder">Simular pérdida</button>':'')+'</div>';
+    (vivo&&DEMO&&S.track==='activo'?'<button class="sim" data-a="perder">Simular pérdida</button>':'')+'</div>'+
+    '<span class="safe">'+ic('alert')+'Mira por dónde caminas</span>';
 }
 
 /* ---------- Pantallas: cada una devuelve su HTML a partir de S ---------- */
@@ -529,9 +530,9 @@ var PANTALLAS={
       '</div></section>';
   },
   login:function(){
-    return '<section class="screen">'+header('Iniciar sesión','entrada')+'<form class="form" data-f="login">'+
+    return '<section class="screen">'+header('Iniciar sesión','entrada')+'<form class="form" data-f="login"><p class="required-note">* Campos obligatorios</p>'+
       campo('u','Usuario',S.lu,' autocapitalize="none" required'+(S.err?' aria-invalid="true" aria-describedby="login-error"':''))+
-      '<label class="fld"><span>Contraseña</span><input name="p" type="password" autocomplete="current-password" required'+(S.err?' aria-invalid="true" aria-describedby="login-error"':'')+'></label>'+
+      '<label class="fld"><span>Contraseña <span aria-hidden="true">*</span></span><input name="p" type="password" autocomplete="current-password" required'+(S.err?' aria-invalid="true" aria-describedby="login-error"':'')+'></label>'+
       (S.err?'<p id="login-error" class="err" role="alert">'+S.err+'</p>':'')+
       '<p class="note" style="margin:0">Tu rol se toma de la cuenta y tu sesión se recuerda en este dispositivo. Cuentas de prueba: <b>estudiante</b> o <b>personal</b>, con la clave <b>1234</b>.</p>'+
       '<div class="foot"><button class="btn btn-or" type="submit">Entrar</button></div></form></section>';
@@ -540,7 +541,7 @@ var PANTALLAS={
     var ph=S.user?'Buscar lugar, profesor o evento…':'Buscar lugar o evento…';
     var tarjetas=Object.keys(GRUPOS).filter(function(k){return !GRUPOS[k][5]||S.user}).map(function(k){var g=GRUPOS[k];return card('open',k,g[3],g[2],g[0],g[1])}).join('');
     // Ubicación y Mis eventos son tarjetas del menú, no pestañas: la barra inferior es el único nivel global (Tabla III).
-    if(esPersonal())tarjetas+=card('to','ubicacion','#0F766E','pin','Ubicación',locActiva()?'Compartiendo · quedan '+restoTxt():'Pausada · nadie te ve')+
+    if(esPersonal())tarjetas+=card('to','ubicacion','#0F766E','pin','Ubicación',locActiva()?'Simulación activa · quedan '+restoTxt():'Simulación pausada')+
       card('to','miseventos','#64748B','calendar','Mis eventos','Crea, edita y elimina tus eventos');
     var frec=FRECUENTES.filter(function(f){return byId(f[0])}).map(function(f){var q=byId(f[0]);return '<button class="fq" data-a="pick" data-v="'+q.id+'"><span class="th" style="background:'+f[2]+'">'+ic(f[1])+'</span><span class="l">'+esc(q.n)+'</span></button>'}).join('');
     return '<section class="screen"><div class="body">'+
@@ -648,11 +649,11 @@ var PANTALLAS={
   },
   permisocam:function(){
     return '<section class="screen">'+header('Cámara',S.retorno)+
-      '<div class="perm"><span class="checkc">'+ic('camera')+'</span><h2>Permitir la cámara</h2><p>La guía AR usa la cámara para dibujar las flechas sobre el pasillo. Es una simulación: no se enciende tu cámara.</p></div>'+
+      '<div class="perm"><span class="checkc">'+ic('camera')+'</span><h2>Permitir la cámara</h2><p>Este permiso es simulado: la guía muestra un pasillo dibujado y no enciende tu cámara.</p></div>'+
       '<div class="foot"><button class="btn btn-or" data-a="permitircam">Permitir mientras uso la app</button><button class="btn btn-soft" data-a="rechazarcam">Ahora no</button></div></section>';
   },
   camaranegada:function(){
-    return estadoPantalla(S.retorno,'camera','Sin acceso a la cámara','La guía AR necesita la cámara para funcionar. Actívala en los ajustes o sigue con el mapa.',
+    return estadoPantalla(S.retorno,'camera','Cámara simulada desactivada','Puedes activar el permiso simulado en Ajustes o seguir con el mapa.',
       btn('or','ajustes','camaranegada','Abrir ajustes')+btn('soft','usarmapa','','Seguir con el mapa'),'warn');
   },
 
@@ -678,7 +679,7 @@ var PANTALLAS={
   // Ajustes simulados: reemplazan los del teléfono para poder probar permisos denegados y la falta de conexión.
   ajustes:function(){
     var est=function(v){return v==='ok'?'Permitida':v==='no'?'Denegada':'Aún no se ha pedido'};
-    return '<section class="screen">'+header('Ajustes y permisos',S.ajVuelta)+'<div class="body"><p class="note" style="margin:8px 0 12px">Simulación: estos interruptores reemplazan los ajustes de tu teléfono.</p>'+
+    return '<section class="screen">'+header('Ajustes y permisos',S.ajVuelta)+'<div class="body"><p class="note" style="margin:8px 0 12px">Simulación: estos interruptores no cambian los ajustes de tu teléfono.</p>'+
       '<div class="opts">'+interruptor('aj','geo','pin','Ubicación',est(S.geo),S.geo==='ok')+interruptor('aj','cam','camera','Cámara',est(S.cam),S.cam==='ok')+
       interruptor('aj','red','wifi','Conexión a internet',S.offline?'Sin conexión (simulada)':'Con conexión',!S.offline)+'</div></div>'+
       '<div class="foot">'+btn('or','ajlisto','','Listo')+'</div></section>';
@@ -691,7 +692,7 @@ var PANTALLAS={
     return '<section class="screen">'+header('Ubicación','home')+'<div class="body">'+estadoUbic()+
       '<p class="note">Simulación local: no se obtiene ni se comparte tu ubicación real.</p><h3 class="sec">Qué compartes</h3><div class="opts" role="radiogroup" aria-label="Nivel de detalle">'+NIVELES.map(function(n){return opcion('nivel',n[0],S.loc.nivel,n[3],n[1],esc(n[2]))}).join('')+'</div>'+
       '<h3 class="sec">Durante</h3><label class="dur">'+ic('clock')+'<select data-loc="dur" aria-label="Duración">'+DURACIONES.map(function(d){return '<option value="'+d[0]+'"'+(S.loc.dur===d[0]?' selected':'')+'>'+d[1]+'</option>'}).join('')+'</select></label>'+
-      '<p class="note" style="margin:10px 0 0">Solo la ven las personas con sesión iniciada. Se apaga sola al terminar el tiempo.</p></div>'+
+      '<p class="note" style="margin:10px 0 0">El estado es local y se apaga al terminar el tiempo; nadie recibe tu ubicación.</p></div>'+
       '<div class="foot">'+(on?btn('soft','apagar','','Detener ubicación'):btn('or','compartir','','Compartir ubicación'))+'</div>'+tabsBar('home')+'</section>';
   },
 
@@ -706,9 +707,9 @@ var PANTALLAS={
   crear:function(){
     var e=S.ed;
     return '<section class="screen">'+header(e.id?'Editar evento':'Crear evento','miseventos')+'<form class="form" data-f="evento">'+
-      seg('tipo',e.t,TIPOS)+
+      seg('tipo',e.t,TIPOS)+'<p class="required-note">* Campos obligatorios</p>'+
       campo('n','Nombre del evento',e.n,'data-ed="n" required placeholder="Escribe el nombre…"')+
-      '<label class="fld"><span>Lugar</span><select name="l" data-ed="l" required><option value="">Selecciona un lugar…</option>'+D.LUGARES.map(function(p){return '<option value="'+p.id+'"'+(+e.l===p.id?' selected':'')+'>'+esc(p.n+' · '+piso(p.f))+'</option>'}).join('')+'</select></label>'+
+      '<label class="fld"><span>Lugar <span aria-hidden="true">*</span></span><select name="l" data-ed="l" required><option value="">Selecciona un lugar…</option>'+D.LUGARES.map(function(p){return '<option value="'+p.id+'"'+(+e.l===p.id?' selected':'')+'>'+esc(p.n+' · '+piso(p.f))+'</option>'}).join('')+'</select></label>'+
       campo('fecha','Fecha',e.fecha,'data-ed="fecha" type="date" min="'+hoy()+'" required')+
       campo('h','Hora',e.h,'data-ed="h" type="time" required')+
       '<label class="fld"><span>Descripción (opcional)</span><textarea name="d" data-ed="d" rows="2" placeholder="Añade una descripción…">'+esc(e.d)+'</textarea></label>'+
@@ -737,7 +738,7 @@ function aviso(txt,conDeshacer){
   render();
 }
 function toastHTML(){
-  return S.toast?'<div class="toast" role="status"><span>'+esc(S.toast.t)+'</span>'+(S.toast.u?'<button class="link" data-a="deshacer">Deshacer</button>':'')+'</div>':'';
+  return S.toast?'<div class="toast" role="status"><span>'+esc(S.toast.t)+(S.toast.u?'<small>Alt + Z para ir a Deshacer</small>':'')+'</span>'+(S.toast.u?'<button class="link" data-a="deshacer">Deshacer</button>':'')+'</div>':'';
 }
 function modalHTML(){
   var m=S.modal, c;
@@ -762,7 +763,7 @@ var PROFUNDIDAD={entrada:1,login:2,home:3,mapa:3,recientes:3,perfil:4,lista:4,ub
   ficha:5,sinpermiso:5,crear:5,permiso:6,permisonegado:6,partida:7,elegirlugar:8,nav:10,done:11,
   tutorial:11,permisocam:11,camaranegada:11,offline:11};
 
-var ultima='', focoModal=null;
+var ultima='', focoModal=null, observadorAviso=null;
 function render(){
   var vista=PANTALLAS[S.screen];
   var activo=document.activeElement, accion=activo&&activo.dataset&&activo.dataset.a;
@@ -770,7 +771,13 @@ function render(){
   var focoDeLectura=activo&&activo.matches('h1,h2,.screen');
   var mismoEstado=ultima===S.screen;
   $('#app').classList.toggle('osc',S.screen==='nav');
+  if(observadorAviso){observadorAviso.disconnect();observadorAviso=null}
   $('#app').innerHTML=barraSup()+(vista?vista():'')+modalHTML()+toastHTML();
+  // El aviso puede crecer con texto ampliado; el FAB se desplaza por su altura real.
+  var avisoEl=$('.toast');
+  if(avisoEl&&$('.fab')){observadorAviso=new ResizeObserver(function(){
+    $('#app').style.setProperty('--toast-height',avisoEl.offsetHeight+'px');
+  });observadorAviso.observe(avisoEl)}
   // Volver a pintar la misma pantalla (cambiar de piso, de filtro…) no repite la animación de entrada.
   var el=$('#app .screen');
   if(el){
@@ -1079,6 +1086,8 @@ var ACCIONES={
     var u=S.undo;if(!u)return;
     EVENTOS.splice(u.i,0,u.ev);S.recents=u.rec;S.undo=null;S.toast=null;clearTimeout(tToast);
     guardar();render();aviso('Evento recuperado');
+    var recuperado=Array.from(document.querySelectorAll('[data-a="editarev"]')).find(function(b){return +b.dataset.v===u.ev.id});
+    if(recuperado)recuperado.focus();
   },
   descartarok:function(){var d=S.modal.dest;S.ed0=null;to(d,false,true)}
 };
@@ -1140,6 +1149,10 @@ $('#app').addEventListener('input',function(e){
 });
 $('#app').addEventListener('change',copiar);
 document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'&&e.target.matches('.ib'))e.target.classList.add('tip-oculto');
+  if(!S.modal&&S.undo&&e.altKey&&!e.ctrlKey&&!e.metaKey&&e.key.toLowerCase()==='z'&&!e.target.closest('input,textarea,select,[contenteditable="true"]')){
+    var deshacer=$('[data-a="deshacer"]');if(deshacer){e.preventDefault();deshacer.focus()}return;
+  }
   // Los radios hechos con botones conservan Tab y ofrecen también las flechas esperadas por ARIA.
   var radio=e.target.closest('[role="radio"]');
   if(!S.modal&&radio&&['ArrowRight','ArrowDown','ArrowLeft','ArrowUp','Home','End'].indexOf(e.key)>-1){
@@ -1159,6 +1172,8 @@ document.addEventListener('keydown',function(e){
     else if(!e.shiftKey&&document.activeElement===ultimo){e.preventDefault();primero.focus()}
   }
 });
+$('#app').addEventListener('focusin',function(e){e.target.classList.remove('tip-oculto')});
+$('#app').addEventListener('pointerover',function(e){var b=e.target.closest('.ib');if(b)b.classList.remove('tip-oculto')});
 // Conexión real del navegador: se suma a la simulada en Ajustes. Solo repinta donde se ve el estado.
 function cambioRed(){S.offline=navigator.onLine===false;if(['home','offline','ajustes'].indexOf(S.screen)>-1)render()}
 window.addEventListener('online',cambioRed);

@@ -1,0 +1,156 @@
+{
+  "fecha": "2026-11-18",
+  "commit": "79dae3b0a869256dda228b876fc9daa735218364",
+  "hashes_sha256": {
+    "index.html": "878d4f6460c8227d192dd94be2725d14df3538fc5980790a1f9b4dfcd0564ea7",
+    "datos.js": "7434aae4c3b57424bdc1f91a326d186c34d45a11cdab4b300c9789bb1b2881b8",
+    "app.js": "b265ec312a103b161bb67f07dc73de8734a7b47025631fff7be6c254d168f078",
+    "styles.css": "a485f9f66b3d49518cb0e9c531a9d4716da9cc5b4ee7b2d6499eace540408c40"
+  },
+  "plataforma": "Web en Chromium Windows/Orca, no PWA instalada ni Android nativo",
+  "pantallas": {
+    "entrada": [
+      "Visitante y sesión",
+      "Dos tarjetas de entrada; sin sensores",
+      "Normal; sesión recordada evita entrada"
+    ],
+    "login": [
+      "Sin sesión",
+      "Usuario, contraseña, Entrar",
+      "Obligatorios, error de credenciales, autocompletado"
+    ],
+    "home": [
+      "Visitante, estudiante, personal",
+      "Búsqueda, grupos, frecuentes, navegación",
+      "Profesores solo con sesión; herramientas solo personal; aviso sin red"
+    ],
+    "perfil": [
+      "Todos",
+      "Cuenta, ayuda, ajustes, sesión",
+      "Visitante / cuenta; ubicación compartida simulada"
+    ],
+    "mapa": [
+      "Todos",
+      "Plano SVG, pisos, buscar",
+      "Sin destino; vista por piso; no mapa interior real"
+    ],
+    "recientes": [
+      "Todos",
+      "Destinos recientes y navegación",
+      "Vacío y lista tras llegada; estado de la pestaña"
+    ],
+    "lista": [
+      "Todos según grupo",
+      "Campo de búsqueda, chips o segmentado, filas",
+      "Filtros, sin resultados; profesores sin ubicación deshabilitados"
+    ],
+    "ficha": [
+      "Evento o profesor navegable",
+      "Detalle y Cómo llegar",
+      "Lugares y puntos de atención omiten esta vista"
+    ],
+    "permiso": [
+      "Destino elegido",
+      "Explicación, permitir y rechazar",
+      "Permiso de ubicación simulado, no diálogo Android"
+    ],
+    "permisonegado": [
+      "Destino elegido",
+      "Abrir ajustes y elegir otra partida",
+      "Recuperación de rechazo"
+    ],
+    "partida": [
+      "Destino elegido",
+      "Mapa pequeño, radios, confirmar",
+      "Entrada, ubicación simulada o elegir lugar"
+    ],
+    "elegirlugar": [
+      "Destino elegido",
+      "Buscar y seleccionar lugar inicial",
+      "Filtrado y vacío"
+    ],
+    "nav": [
+      "Ruta calculada de ejemplo",
+      "Mapa/AR, pisos, instrucción, terminar",
+      "Avance automático, seguimiento simulado, hoja de pausa/terminar"
+    ],
+    "done": [
+      "Llegada simulada",
+      "Destino y volver al inicio",
+      "Agrega destino a recientes"
+    ],
+    "tutorial": [
+      "Todos en contexto AR o ayuda",
+      "Consejos y Entendido",
+      "Una página, desplazable y con salida por logo"
+    ],
+    "permisocam": [
+      "Guía AR",
+      "Explicación, permitir y rechazar",
+      "Cámara simulada: no getUserMedia"
+    ],
+    "camaranegada": [
+      "Guía AR",
+      "Ajustes y seguir con mapa",
+      "Recuperación sin acceso a cámara"
+    ],
+    "offline": [
+      "Acción bloqueada por estado sin red",
+      "Reintentar y ajustes",
+      "Red simulada y listener real del navegador; no red física probada"
+    ],
+    "sinpermiso": [
+      "Rol insuficiente",
+      "Mensaje y regreso",
+      "Barrera de interfaz, no autorización de servidor"
+    ],
+    "ayuda": [
+      "Todos",
+      "FAQ details y tutorial",
+      "Texto de algunas respuestas no aclara simulación"
+    ],
+    "ajustes": [
+      "Todos",
+      "Switches de geo, cámara y red, Listo",
+      "Simulados, sin cambiar permisos del sistema"
+    ],
+    "ubicacion": [
+      "Personal",
+      "Nivel, duración, compartir/detener",
+      "Estado local y vencimiento por temporizador, no geolocalización compartida"
+    ],
+    "miseventos": [
+      "Personal",
+      "Periodos, lista, Crear evento",
+      "Vacío, crear, editar y aviso con Deshacer"
+    ],
+    "crear": [
+      "Personal",
+      "Tipo, nombre, lugar, fecha, hora, descripción",
+      "Validación, publicación local, borrador, descartar y eliminar"
+    ]
+  },
+  "capacidades_reales": [
+    "HTML/CSS/JS",
+    "búsqueda local",
+    "persistencia local/sessionStorage",
+    "historial navegador",
+    "eventos locales"
+  ],
+  "simuladas": [
+    "ubicación",
+    "permisos",
+    "cámara/AR",
+    "ruta y avance",
+    "compartición entre usuarios",
+    "cuentas de ejemplo"
+  ],
+  "ausentes": [
+    "backend",
+    "APK/Gradle/AndroidManifest",
+    "notificaciones del sistema",
+    "widgets",
+    "sensores reales",
+    "seguridad de cuentas de producción"
+  ]
+}

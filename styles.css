@@ -3,8 +3,7 @@
  * (.screen) ocupa toda la columna y reemplaza a la anterior. Las secciones siguen el orden
  * del flujo: inicio, búsqueda, partida, ruta, navegación (mapa y guía AR), llegada, menú principal y,
  * al final, las pantallas del personal (ubicación y eventos).
- * Colores de la app en .app (claros siempre: .app fuerza color-scheme:light); solo el fondo
- * de la página (--bg, --fg) cambia con el tema oscuro del sistema.
+ * La interfaz sigue el tema del sistema mediante roles de color; la guía conserva su escenario oscuro.
  */
 [hidden]{display:none!important}
 
@@ -66,7 +65,7 @@ button,input,select,textarea{font-family:inherit}
   transition:transform .12s ease-out,background-color .12s ease-out}
 .app button:active:not([disabled]){transform:scale(.97)}
 .app .li:active,.app .card:active,.app .opt:active,.app .fq:active{transform:scale(.985)}
-@media (prefers-reduced-motion:reduce){.app button:active:not([disabled]){transform:none;opacity:.7}}
+@media (prefers-reduced-motion:reduce){.app button:active:not([disabled]){transform:none;outline:2px solid currentColor;outline-offset:-3px}}
 .ic{width:22px;height:22px;flex:none}
 .app button:focus-visible,.app input:focus-visible,.app select:focus-visible,.app textarea:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 
@@ -95,12 +94,11 @@ button,input,select,textarea{font-family:inherit}
 .li b{display:block;font-size:0.96875rem}
 .li small{display:block;color:var(--ink2);font-size:0.8125rem}
 .li>.ic{width:18px;height:18px;color:#5B6975}
-.li.off{cursor:default;opacity:.75}
+.li.off{cursor:default;opacity:1;outline:1px dashed var(--outline);outline-offset:-1px}
 .none{text-align:center;color:var(--ink2);padding:30px 10px}
 .vis{display:flex;align-items:center;gap:10px;margin:0 16px;padding:14px 4px calc(16px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);color:var(--ink2);font-size:0.875rem}
 .chips{display:flex;gap:8px;padding:12px 16px 0;overflow-x:auto;scrollbar-width:none}
-/* flex:1 0 auto reparte el ancho entre las píldoras (en un teléfono de 360 px caben las tres del menú del personal);
-   si aun así no caben, la fila se desliza en horizontal. */
+/* Las píldoras se reparten el ancho disponible y las reglas finales permiten su reflujo. */
 .chip{flex:1 0 auto;justify-content:center;display:inline-flex;align-items:center;height:36px;padding:0 12px;border:0;border-radius:999px;background:#E3E9ED;color:var(--ink2);font-size:0.84375rem;font-weight:700;white-space:nowrap;cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--ink);color:#fff}
 .chip .dot{margin-left:7px}
@@ -264,7 +262,7 @@ button.search{margin:0;width:100%;border:0;text-align:left;font-size:1rem;cursor
 .pdot{position:absolute;right:5px;top:5px;margin:0;width:11px;height:11px;border:2px solid var(--soft);box-sizing:content-box}
 .eb{margin:6px 20px 6px;font-size:0.78125rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2)}
 
-/* filtros: más altos, y la fila se desliza si no caben (el último queda cortado a propósito: avisa que hay más) */
+/* Filtros con objetivos amplios; las reglas finales permiten ver todas las opciones. */
 .chips{align-items:center}
 .chips::after{content:"";flex:0 0 8px}
 .chip{height:44px;padding:0 16px;font-size:0.875rem}
@@ -312,7 +310,7 @@ button.search{margin:0;width:100%;border:0;text-align:left;font-size:1rem;cursor
 .trk.perdida::before{background:#fff}
 @media (prefers-reduced-motion:reduce){.trk.ubicando::before{animation:none}}
 .sim{position:absolute;right:10px;top:44px;height:32px;padding:0 12px;border:0;border-radius:999px;background:rgba(12,26,38,.82);color:#BCCBD6;font-size:0.75rem;font-weight:700;cursor:pointer}
-.safe{position:absolute;left:10px;right:10px;bottom:10px;display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 10px;border-radius:999px;background:rgba(12,26,38,.82);color:#FFD9A0;font-size:0.78125rem;font-weight:700}
+.safe{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;margin:8px 16px 0;padding:6px 10px;border-radius:999px;background:rgba(12,26,38,.82);color:#FFD9A0;font-size:0.78125rem;font-weight:700}
 .safe .ic{width:15px;height:15px}
 .lost{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:8px;padding:16px;text-align:center;background:rgba(12,26,38,.9);color:#fff}
 .lost .ic{width:38px;height:38px;color:#FFC24D}
@@ -427,6 +425,85 @@ button.search{margin:0;width:100%;border:0;text-align:left;font-size:1rem;cursor
 .floors button{min-height:max(48px,3rem)}
 .mapbox{min-height:max(216px,15rem)}
 .app .link{min-height:48px}
+
+/* La recuperación AR debe crecer con el texto: no recortar sus acciones dentro de la escena. */
+.screen>.ar:has(.lost){flex:none;min-height:240px}
+.ar .lost{position:relative;inset:auto;min-height:200px;align-content:center}
+.lost b,.lost p{max-width:100%;min-width:0;overflow-wrap:anywhere}
+.lost .two{grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr))}
+
+/* Ajustes de lectura, selección y adaptación derivados de la auditoría de 2026-11-18. */
+.app{--field:#E5F0EC;--selected:#BCECE0;--selected-ink:#00201B;--outline:#61756E;--nav-surface:#EAF3EF;--soft-button:#DCECE6;--soft-ink:#164E46;--focus:#006B60;--segment:#DCE9E4;--error:#9D2118}
+.ask{overflow-wrap:anywhere}
+.form .seg{margin-inline:0}
+.required-note{margin:0;color:var(--ink2);font-size:.8125rem}
+.seg{flex-wrap:wrap}
+.seg button{flex:1 1 auto;min-width:0;padding:8px 10px;white-space:normal;overflow-wrap:anywhere;border:1px solid transparent}
+.seg button[aria-checked="true"]{border-color:var(--outline)}
+.seg button[aria-checked="true"]::before,.chip[aria-pressed="true"]::before{content:'✓';margin-right:.4em;font-weight:800}
+.chips{flex-wrap:wrap;overflow:visible}
+.chips::after{content:none}
+.chip{flex:0 1 auto;white-space:normal;min-width:0;border-color:var(--outline);color:var(--ink)}
+.chip[aria-pressed="false"]{color:var(--ink)}
+.chip[aria-pressed="true"]{border-color:#006B60;background:var(--selected);color:var(--selected-ink)}
+.toast small{display:block;font-size:.75rem;font-weight:400}
+.app:has(.toast) .fab{bottom:calc(96px + var(--toast-height,80px) + env(safe-area-inset-bottom,0px))}
+.app:has(.toast) .fabpad{padding-bottom:calc(110px + var(--toast-height,80px))}
+.body:has(.faq),.body:has(.opts){width:100%;max-width:75ch;align-self:center}
+.faq p{max-width:75ch;line-height:1.5}
+.tab[aria-current="page"] .ic{stroke-width:3}
+@media (min-width:840px){
+  .screen:has(>.tabs){padding-left:calc(var(--gx) + 96px)}
+  .screen>.tabs{position:absolute;left:0;top:calc(max(56px,3.5rem) + env(safe-area-inset-top,0px));bottom:0;width:96px;margin:0;padding:16px 4px;display:flex;flex-direction:column;justify-content:flex-start;gap:8px;box-shadow:1px 0 0 var(--line)}
+  .screen>.tabs .tab{flex:none;width:100%;min-height:72px}
+}
+@media (hover:hover){
+  .app :is(.card,.li,.tab,.btn,.chip,.seg button,.opt,.fq,.fab):hover:not(:disabled){filter:brightness(.94)}
+  .app .ib:hover:not(:disabled){background:var(--field)}
+  .app.osc .ib:hover:not(:disabled){background:rgba(255,255,255,.16)}
+}
+.ib::after{content:attr(aria-label);position:absolute;z-index:50;top:100%;right:0;width:max-content;max-width:min(18rem,80vw);padding:6px 9px;border-radius:6px;background:#172120;color:#fff;font-size:.75rem;font-weight:600;line-height:1.3;pointer-events:none;opacity:0;visibility:hidden}
+.ib:focus-visible:not(.tip-oculto)::after{opacity:1;visibility:visible}
+@media (hover:hover){.ib:hover:not(.tip-oculto)::after{opacity:1;visibility:visible}}
+.search,.fld input,.fld select,.fld textarea{background:var(--field)}
+.app input::placeholder,.app textarea::placeholder{color:var(--ink2);opacity:1}
+.fld input,.fld select,.fld textarea{border-bottom-color:var(--outline)}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--focus)}
+.search:focus-within,.fld input:focus,.fld select:focus,.fld textarea:focus{background:var(--card)}
+.li,.card,.dest,.resumen,.live,.faq{box-shadow:0 0 0 1px var(--line)}
+.li>.ic,.card>.ic{color:var(--ink2)}
+.checkc:not(.warn){color:#006B60}
+.btn-soft{background:var(--soft-button);color:var(--soft-ink)}
+.opt[aria-checked="true"],.live.on{background:var(--selected);color:var(--selected-ink);border-color:var(--focus)}
+.opt[aria-checked="true"] small,.live.on small{color:var(--selected-ink)}
+.opt[aria-checked="true"] .ic{color:#006B60}
+.opt[aria-checked="true"] .rd{border-color:#006B60}
+.opt[aria-checked="true"] .rd::after{background:#006B60}
+.opt[role="switch"][aria-checked="true"] .tg{background:#006B60}
+.live.on .link{color:#006B60}
+.chipf{background:#006B60;color:#fff}
+.floors button{background:var(--field);color:var(--ink)}
+.floors button[aria-pressed="true"]{background:var(--selected);color:var(--selected-ink);outline:1px solid #006B60;outline-offset:-1px}
+.tabs{background:var(--nav-surface)}
+.tab{color:var(--ink2)}
+.tab[aria-current="page"]{color:var(--ink)}
+.tab[aria-current="page"] .ic{background:var(--selected);color:var(--selected-ink)}
+.seg{background:var(--segment)}
+.seg button[aria-checked="true"]{background:var(--card);color:var(--ink)}
+.sheet{background:var(--soft)}
+.fab{background:var(--selected);color:var(--selected-ink)}
+.app button:focus-visible,.app input:focus-visible,.app select:focus-visible,.app textarea:focus-visible,.app summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.err,.btn.danger{color:var(--error)}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .app{--ink:#E0EEE9;--ink2:#BACCC5;--soft:#101D1A;--card:#1C2C27;--line:#425B52;--teal:#8CD8C5;--teal-d:#8CD8C5;--field:#263A33;--selected:#BCECE0;--selected-ink:#00201B;--outline:#A4BCB1;--nav-surface:#1B2B26;--soft-button:#30483F;--soft-ink:#E0EEE9;--focus:#8CD8C5;--segment:#263A33;--error:#FFB4AB;color-scheme:dark}
+}
+:root[data-theme="dark"] .app{--ink:#E0EEE9;--ink2:#BACCC5;--soft:#101D1A;--card:#1C2C27;--line:#425B52;--teal:#8CD8C5;--teal-d:#8CD8C5;--field:#263A33;--selected:#BCECE0;--selected-ink:#00201B;--outline:#A4BCB1;--nav-surface:#1B2B26;--soft-button:#30483F;--soft-ink:#E0EEE9;--focus:#8CD8C5;--segment:#263A33;--error:#FFB4AB;color-scheme:dark}
+.nav .seg{background:rgba(255,255,255,.1)}
+.nav .seg button[aria-checked="true"]{background:#fff;color:#0F1E2B}
+.nav .floors button{background:rgba(255,255,255,.1);color:#BCCBD6}
+.nav .floors button[aria-pressed="true"]{background:rgba(255,255,255,.92);color:#0F1E2B}
+.osc .sheet button:focus-visible{outline-color:var(--focus)}
+.osc .screen:not(.nav) button:focus-visible{outline-color:var(--focus)}
 
 /* Alto contraste Windows, comprobado el 2026-11-17: las sombras desaparecen y no delimitan los controles.
    Los estados seleccionados usan pares del sistema; no se conserva la paleta de marca sobre la del usuario. */

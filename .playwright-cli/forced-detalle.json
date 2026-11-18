@@ -1,0 +1,653 @@
+[
+  {
+    "case": "login-error",
+    "target": [
+      "#login-error"
+    ],
+    "reason": "Fix any of the following:\n  Element has insufficient color contrast of 2.06 (foreground color: #9d2118, background color: #202020, font size: 10.1pt (13.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+    "fg": "rgb(255, 255, 255)",
+    "bg": "rgba(32, 32, 32, 0)",
+    "hit": true,
+    "rect": {
+      "x": 16,
+      "y": 314.6499938964844,
+      "width": 358.3999938964844,
+      "height": 18.225000381469727,
+      "top": 314.6499938964844,
+      "right": 374.3999938964844,
+      "bottom": 332.8749942779541,
+      "left": 16
+    },
+    "background_note": "La primera capa es completamente transparente; el fondo de debajo requiere evaluaci?n de ancestros o de la escena."
+  },
+  {
+    "case": "home-sin-red",
+    "target": [
+      "p"
+    ],
+    "reason": "Fix any of the following:\n  Element has insufficient color contrast of 1.95 (foreground color: #7a3e00, background color: #202020, font size: 10.1pt (13.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+    "fg": "rgb(255, 255, 255)",
+    "bg": "rgb(32, 32, 32)",
+    "hit": true,
+    "rect": {
+      "x": 20,
+      "y": 183.3125,
+      "width": 350.3999938964844,
+      "height": 56.45000076293945,
+      "top": 183.3125,
+      "right": 370.3999938964844,
+      "bottom": 239.76250076293945,
+      "left": 20
+    },
+    "background_note": "Color de fondo calculado opaco en el ancestro m?s cercano."
+  },
+  {
+    "case": "partida",
+    "target": [
+      "button[data-v=\"norte\"] > .tx > b"
+    ],
+    "reason": "Fix any of the following:\n  Element has insufficient color contrast of 1.05 (foreground color: #00201b, background color: #202020, font size: 11.6pt (15.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+    "fg": "rgb(255, 255, 255)",
+    "bg": "rgba(32, 32, 32, 0)",
+    "hit": true,
+    "rect": {
+      "x": 68.4000015258789,
+      "y": 490.4250183105469,
+      "width": 104.5374984741211,
+      "height": 20.80000114440918,
+      "top": 490.4250183105469,
+      "right": 172.9375,
+      "bottom": 511.22501945495605,
+      "left": 68.4000015258789
+    },
+    "background_note": "La primera capa es completamente transparente; el fondo de debajo requiere evaluaci?n de ancestros o de la escena."
+  },
+  {
+    "case": "partida-ubicacion",
+    "target": [
+      "button[data-v=\"aqui\"] > .tx > b"
+    ],
+    "reason": "Fix any of the following:\n  Element has insufficient color contrast of 1.05 (foreground color: #00201b, background color: #202020, font size: 11.6pt (15.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+    "fg": "rgb(255, 255, 255)",
+    "bg": "rgba(32, 32, 32, 0)",
+    "hit": true,
+    "rect": {
+      "x": 68.4000015258789,
+      "y": 402.82501220703125,
+      "width": 151.2624969482422,
+      "height": 20.80000114440918,
+      "top": 402.82501220703125,
+      "right": 219.6624984741211,
+      "bottom": 423.62501335144043,
+      "left": 68.4000015258789
+    },
+    "background_note": "La primera capa es completamente transparente; el fondo de debajo requiere evaluaci?n de ancestros o de la escena."
+  },
+  {
+    "case": "nav-mapa",
+    "target": [
+      "button[aria-label=\"Mapa\"]"
+    ],
+    "reason": "Fix any of the following:\n  Element has insufficient color contrast of 1.03 (foreground color: #0f1e2b, background color: #202020, font size: 10.5pt (14px), font weight: bold). Expected contrast ratio of 4.5:1",
+    "fg": "rgb(255, 255, 255)",
+    "bg": "rgb(32, 32, 32)",
+    "hit": true,
+    "rect": {
+      "x": 64,
+      "y": 60,
+      "width": 126.1500015258789,
+      "height": 48,
+      "top": 60,
+      "right": 190.1500015258789,
+      "bottom": 108,
+      "left": 64
+    },
+    "background_note": "Color de fondo calculado opaco en el ancestro m?s cercano."
+  },
+  {
+    "case": "nav-mapa",
+    "target": [
+      "button[data-v=\"0\"]"
+    ],
+    "reason": "Fix any of the following:\n  Element has insufficient color contrast of 1.03 (foreground color: #0f1e2b, background color: #202020, font size: 9.8pt (13px), font weight: bold). Expected contrast ratio of 4.5:1",
+    "fg": "rgb(255, 255, 255)",
+    "bg": "rgba(32, 32, 32, 0.92)",
+    "hit": true,
+    "rect": {
+      "x": 298.3999938964844,
+      "y": 615.7625122070312,
+      "width": 76,
+      "height": 124.0374984741211,
+      "top": 615.7625122070312,
+      "right": 374.3999938964844,
+      "bottom": 739.8000106811523,
+      "left": 298.3999938964844
+    },
+    "background_note": "Capa transl?cida: se debe componer con el fondo subyacente; no interpretar este valor aislado como color final."
+  },
+  {
+    "case": "nav-ar",
+    "target": [
+      "button[aria-label=\"Guía AR\"]"
+    ],
+    "reason": "Fix any of the following:\n  Element has insufficient color contrast of 1.03 (foreground color: #0f1e2b, background color: #202020, font size: 10.5pt (14px), font weight: bold). Expected contrast ratio of 4.5:1",
+    "fg": "rgb(255, 255, 255)",
+    "bg": "rgb(32, 32, 32)",
+    "hit": true,
+    "rect": {
+      "x": 176.46250915527344,
+      "y": 60,
+      "width": 141.9375,
+      "height": 48,
+      "top": 60,
+      "right": 318.40000915527344,
+      "bottom": 108,
+      "left": 176.46250915527344
+    },
+    "background_note": "Color de fondo calculado opaco en el ancestro m?s cercano."
+  },
+  {
+    "case": "nav-ar",
+    "target": [
+      ".badge"
+    ],
+    "reason": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node",
+    "fg": "rgb(255, 255, 255)",
+    "bg": "rgba(32, 32, 32, 0.75)",
+    "hit": true,
+    "rect": {
+      "x": 26,
+      "y": 234.4499969482422,
+      "width": 141.3874969482422,
+      "height": 25.524999618530273,
+      "top": 234.4499969482422,
+      "right": 167.3874969482422,
+      "bottom": 259.97499656677246,
+      "left": 26
+    },
+    "background_note": "Capa transl?cida: se debe componer con el fondo subyacente; no interpretar este valor aislado como color final."
+  },
+  {
+    "case": "nav-ar",
+    "target": [
+      ".trk"
+    ],
+    "reason": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node",
+    "fg": "rgb(255, 255, 255)",
+    "bg": "rgba(32, 32, 32, 0.82)",
+    "hit": true,
+    "rect": {
+      "x": 26,
+      "y": 268.45001220703125,
+      "width": 145.7624969482422,
+      "height": 28.200000762939453,
+      "top": 268.45001220703125,
+      "right": 171.7624969482422,
+      "bottom": 296.6500129699707,
+      "left": 26
+    },
+    "background_note": "Capa transl?cida: se debe componer con el fondo subyacente; no interpretar este valor aislado como color final."
+  },
+  {
+    "case": "nav-ar-perdida",
+    "target": [
+      "button[aria-label=\"Guía AR\"]"
+    ],
+    "reason": "Fix any of the following:\n  Element has insufficient color contrast of 1.03 (foreground color: #0f1e2b, background color: #202020, font size: 10.5pt (14px), font weight: bold). Expected contrast ratio of 4.5:1",
+    "fg": "rgb(255, 255, 255)",
+    "bg": "rgb(32, 32, 32)",
+    "hit": true,
+    "rect": {
+      "x": 176.46250915527344,
+      "y": 60,
+      "width": 141.9375,
+      "height": 48,
+      "top": 60,
+      "right": 318.40000915527344,
+      "bottom": 108,
+      "left": 176.46250915527344
+    },
+    "background_note": "Color de fondo calculado opaco en el ancestro m?s cercano."
+  },
+  {
+    "case": "nav-ar-perdida",
+    "target": [
+      ".lost > b"
+    ],
+    "reason": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node",
+    "fg": "rgb(255, 255, 255)",
+    "bg": "rgba(32, 32, 32, 0)",
+    "hit": true,
+    "rect": {
+      "x": 41.53750228881836,
+      "y": 286.45001220703125,
+      "width": 307.3125,
+      "height": 24.30000114440918,
+      "top": 286.45001220703125,
+      "right": 348.85000228881836,
+      "bottom": 310.75001335144043,
+      "left": 41.53750228881836
+    },
+    "background_note": "La primera capa es completamente transparente; el fondo de debajo requiere evaluaci?n de ancestros o de la escena."
+  },
+  {
+    "case": "nav-ar-perdida",
+    "target": [
+      ".lost > p"
+    ],
+    "reason": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node",
+    "fg": "rgb(255, 255, 255)",
+    "bg": "rgba(32, 32, 32, 0)",
+    "hit": true,
+    "rect": {
+      "x": 58.4375,
+      "y": 318.75,
+      "width": 273.5249938964844,
+      "height": 18.899999618530273,
+      "top": 318.75,
+      "right": 331.9624938964844,
+      "bottom": 337.6499996185303,
+      "left": 58.4375
+    },
+    "background_note": "La primera capa es completamente transparente; el fondo de debajo requiere evaluaci?n de ancestros o de la escena."
+  },
+  {
+    "case": "ajustes-encendidos",
+    "target": [
+      "button[data-v=\"geo\"] > .tx > b"
+    ],
+    "reason": "Fix any of the following:\n  Element has insufficient color contrast of 1.05 (foreground color: #00201b, background color: #202020, font size: 11.6pt (15.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+    "fg": "rgb(255, 255, 255)",
+    "bg": "rgba(32, 32, 32, 0)",
+    "hit": true,
+    "rect": {
+      "x": 68.4000015258789,
+      "y": 180.85000610351562,
+      "width": 74.5374984741211,
+      "height": 20.80000114440918,
+      "top": 180.85000610351562,
+      "right": 142.9375,
+      "bottom": 201.6500072479248,
+      "left": 68.4000015258789
+    },
+    "background_note": "La primera capa es completamente transparente; el fondo de debajo requiere evaluaci?n de ancestros o de la escena."
+  },
+  {
+    "case": "ajustes-encendidos",
+    "target": [
+      "button[data-v=\"geo\"] > .tx > small"
+    ],
+    "reason": "Fix any of the following:\n  Element has insufficient color contrast of 1.05 (foreground color: #00201b, background color: #202020, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1",
+    "fg": "rgb(255, 255, 255)",
+    "bg": "rgba(32, 32, 32, 0)",
+    "hit": true,
+    "rect": {
+      "x": 68.4000015258789,
+      "y": 201.65000915527344,
+      "width": 229.60000610351562,
+      "height": 17.600000381469727,
+      "top": 201.65000915527344,
+      "right": 298.00000762939453,
+      "bottom": 219.25000953674316,
+      "left": 68.4000015258789
+    },
+    "background_note": "La primera capa es completamente transparente; el fondo de debajo requiere evaluaci?n de ancestros o de la escena."
+  },
+  {
+    "case": "ajustes-encendidos",
+    "target": [
+      "button[data-v=\"cam\"] > .tx > b"
+    ],
+    "reason": "Fix any of the following:\n  Element has insufficient color contrast of 1.05 (foreground color: #00201b, background color: #202020, font size: 11.6pt (15.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+    "fg": "rgb(255, 255, 255)",
+    "bg": "rgba(32, 32, 32, 0)",
+    "hit": true,
+    "rect": {
+      "x": 68.4000015258789,
+      "y": 254.0500030517578,
+      "width": 57.32500076293945,
+      "height": 20.80000114440918,
+      "top": 254.0500030517578,
+      "right": 125.72500228881836,
+      "bottom": 274.850004196167,
+      "left": 68.4000015258789
+    },
+    "background_note": "La primera capa es completamente transparente; el fondo de debajo requiere evaluaci?n de ancestros o de la escena."
+  },
+  {
+    "case": "ajustes-encendidos",
+    "target": [
+      "button[data-v=\"cam\"] > .tx > small"
+    ],
+    "reason": "Fix any of the following:\n  Element has insufficient color contrast of 1.05 (foreground color: #00201b, background color: #202020, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1",
+    "fg": "rgb(255, 255, 255)",
+    "bg": "rgba(32, 32, 32, 0)",
+    "hit": true,
+    "rect": {
+      "x": 68.4000015258789,
+      "y": 274.8500061035156,
+      "width": 229.60000610351562,
+      "height": 17.600000381469727,
+      "top": 274.8500061035156,
+      "right": 298.00000762939453,
+      "bottom": 292.45000648498535,
+      "left": 68.4000015258789
+    },
+    "background_note": "La primera capa es completamente transparente; el fondo de debajo requiere evaluaci?n de ancestros o de la escena."
+  },
+  {
+    "case": "ajustes-encendidos",
+    "target": [
+      "button[data-v=\"red\"] > .tx > b"
+    ],
+    "reason": "Fix any of the following:\n  Element has insufficient color contrast of 1.05 (foreground color: #00201b, background color: #202020, font size: 11.6pt (15.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+    "fg": "rgb(255, 255, 255)",
+    "bg": "rgba(32, 32, 32, 0)",
+    "hit": true,
+    "rect": {
+      "x": 68.4000015258789,
+      "y": 327.25,
+      "width": 150.40000915527344,
+      "height": 20.80000114440918,
+      "top": 327.25,
+      "right": 218.80001068115234,
+      "bottom": 348.0500011444092,
+      "left": 68.4000015258789
+    },
+    "background_note": "La primera capa es completamente transparente; el fondo de debajo requiere evaluaci?n de ancestros o de la escena."
+  },
+  {
+    "case": "ajustes-encendidos",
+    "target": [
+      "button[data-v=\"red\"] > .tx > small"
+    ],
+    "reason": "Fix any of the following:\n  Element has insufficient color contrast of 1.05 (foreground color: #00201b, background color: #202020, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1",
+    "fg": "rgb(255, 255, 255)",
+    "bg": "rgba(32, 32, 32, 0)",
+    "hit": true,
+    "rect": {
+      "x": 68.4000015258789,
+      "y": 348.0500183105469,
+      "width": 229.60000610351562,
+      "height": 17.600000381469727,
+      "top": 348.0500183105469,
+      "right": 298.00000762939453,
+      "bottom": 365.6500186920166,
+      "left": 68.4000015258789
+    },
+    "background_note": "La primera capa es completamente transparente; el fondo de debajo requiere evaluaci?n de ancestros o de la escena."
+  },
+  {
+    "case": "ubicacion-pausada",
+    "target": [
+      "button[data-v=\"edificio\"] > .tx > b"
+    ],
+    "reason": "Fix any of the following:\n  Element has insufficient color contrast of 1.05 (foreground color: #00201b, background color: #202020, font size: 11.6pt (15.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+    "fg": "rgb(255, 255, 255)",
+    "bg": "rgba(32, 32, 32, 0)",
+    "hit": true,
+    "rect": {
+      "x": 68.4000015258789,
+      "y": 301.6000061035156,
+      "width": 106.5374984741211,
+      "height": 20.80000114440918,
+      "top": 301.6000061035156,
+      "right": 174.9375,
+      "bottom": 322.4000072479248,
+      "left": 68.4000015258789
+    },
+    "background_note": "La primera capa es completamente transparente; el fondo de debajo requiere evaluaci?n de ancestros o de la escena."
+  },
+  {
+    "case": "ubicacion-pausada",
+    "target": [
+      "button[data-v=\"edificio\"] > .tx > small"
+    ],
+    "reason": "Fix any of the following:\n  Element has insufficient color contrast of 1.05 (foreground color: #00201b, background color: #202020, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1",
+    "fg": "rgb(255, 255, 255)",
+    "bg": "rgba(32, 32, 32, 0)",
+    "hit": true,
+    "rect": {
+      "x": 68.4000015258789,
+      "y": 322.3999938964844,
+      "width": 253.60000610351562,
+      "height": 17.600000381469727,
+      "top": 322.3999938964844,
+      "right": 322.00000762939453,
+      "bottom": 339.9999942779541,
+      "left": 68.4000015258789
+    },
+    "background_note": "La primera capa es completamente transparente; el fondo de debajo requiere evaluaci?n de ancestros o de la escena."
+  },
+  {
+    "case": "ubicacion-activa",
+    "target": [
+      "div > b"
+    ],
+    "reason": "Fix any of the following:\n  Element has insufficient color contrast of 1.05 (foreground color: #00201b, background color: #202020, font size: 11.3pt (15px), font weight: bold). Expected contrast ratio of 4.5:1",
+    "fg": "rgb(255, 255, 255)",
+    "bg": "rgba(32, 32, 32, 0)",
+    "hit": true,
+    "rect": {
+      "x": 60,
+      "y": 136,
+      "width": 226.1999969482422,
+      "height": 20.25,
+      "top": 136,
+      "right": 286.1999969482422,
+      "bottom": 156.25,
+      "left": 60
+    },
+    "background_note": "La primera capa es completamente transparente; el fondo de debajo requiere evaluaci?n de ancestros o de la escena."
+  },
+  {
+    "case": "ubicacion-activa",
+    "target": [
+      "div > small"
+    ],
+    "reason": "Fix any of the following:\n  Element has insufficient color contrast of 1.05 (foreground color: #00201b, background color: #202020, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1",
+    "fg": "rgb(255, 255, 255)",
+    "bg": "rgba(32, 32, 32, 0)",
+    "hit": true,
+    "rect": {
+      "x": 60,
+      "y": 156.25,
+      "width": 226.1999969482422,
+      "height": 35.10000228881836,
+      "top": 156.25,
+      "right": 286.1999969482422,
+      "bottom": 191.35000228881836,
+      "left": 60
+    },
+    "background_note": "La primera capa es completamente transparente; el fondo de debajo requiere evaluaci?n de ancestros o de la escena."
+  },
+  {
+    "case": "ubicacion-activa",
+    "target": [
+      ".link"
+    ],
+    "reason": "Fix any of the following:\n  Element has insufficient color contrast of 2.53 (foreground color: #006b60, background color: #202020, font size: 10.1pt (13.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+    "fg": "rgb(255, 255, 255)",
+    "bg": "rgb(32, 32, 32)",
+    "hit": true,
+    "rect": {
+      "x": 296.20001220703125,
+      "y": 139.6750030517578,
+      "width": 60.20000076293945,
+      "height": 48,
+      "top": 139.6750030517578,
+      "right": 356.4000129699707,
+      "bottom": 187.6750030517578,
+      "left": 296.20001220703125
+    },
+    "background_note": "Color de fondo calculado opaco en el ancestro m?s cercano."
+  },
+  {
+    "case": "ubicacion-activa",
+    "target": [
+      "button[data-v=\"edificio\"] > .tx > b"
+    ],
+    "reason": "Fix any of the following:\n  Element has insufficient color contrast of 1.05 (foreground color: #00201b, background color: #202020, font size: 11.6pt (15.5px), font weight: bold). Expected contrast ratio of 4.5:1",
+    "fg": "rgb(255, 255, 255)",
+    "bg": "rgba(32, 32, 32, 0)",
+    "hit": true,
+    "rect": {
+      "x": 68.4000015258789,
+      "y": 319.1499938964844,
+      "width": 106.5374984741211,
+      "height": 20.80000114440918,
+      "top": 319.1499938964844,
+      "right": 174.9375,
+      "bottom": 339.94999504089355,
+      "left": 68.4000015258789
+    },
+    "background_note": "La primera capa es completamente transparente; el fondo de debajo requiere evaluaci?n de ancestros o de la escena."
+  },
+  {
+    "case": "ubicacion-activa",
+    "target": [
+      "button[data-v=\"edificio\"] > .tx > small"
+    ],
+    "reason": "Fix any of the following:\n  Element has insufficient color contrast of 1.05 (foreground color: #00201b, background color: #202020, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1",
+    "fg": "rgb(255, 255, 255)",
+    "bg": "rgba(32, 32, 32, 0)",
+    "hit": true,
+    "rect": {
+      "x": 68.4000015258789,
+      "y": 339.95001220703125,
+      "width": 253.60000610351562,
+      "height": 17.600000381469727,
+      "top": 339.95001220703125,
+      "right": 322.00000762939453,
+      "bottom": 357.550012588501,
+      "left": 68.4000015258789
+    },
+    "background_note": "La primera capa es completamente transparente; el fondo de debajo requiere evaluaci?n de ancestros o de la escena."
+  },
+  {
+    "case": "crear",
+    "target": [
+      "textarea"
+    ],
+    "reason": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element",
+    "fg": "rgb(255, 255, 255)",
+    "bg": "rgb(32, 32, 32)",
+    "hit": true,
+    "rect": {
+      "x": 16,
+      "y": 583.2999877929688,
+      "width": 358.3999938964844,
+      "height": 68.80000305175781,
+      "top": 583.2999877929688,
+      "right": 374.3999938964844,
+      "bottom": 652.0999908447266,
+      "left": 16
+    },
+    "background_note": "Color de fondo calculado opaco en el ancestro m?s cercano."
+  },
+  {
+    "case": "crear-error",
+    "target": [
+      ".err"
+    ],
+    "reason": "Fix any of the following:\n  Element has insufficient color contrast of 2.06 (foreground color: #9d2118, background color: #202020, font size: 10.1pt (13.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+    "fg": "rgb(255, 255, 255)",
+    "bg": "rgba(32, 32, 32, 0)",
+    "hit": true,
+    "rect": {
+      "x": 16,
+      "y": 664.1000366210938,
+      "width": 358.3999938964844,
+      "height": 18.225000381469727,
+      "top": 664.1000366210938,
+      "right": 374.3999938964844,
+      "bottom": 682.3250370025635,
+      "left": 16
+    },
+    "background_note": "La primera capa es completamente transparente; el fondo de debajo requiere evaluaci?n de ancestros o de la escena."
+  },
+  {
+    "case": "crear-error",
+    "target": [
+      "textarea"
+    ],
+    "reason": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element",
+    "fg": "rgb(255, 255, 255)",
+    "bg": "rgb(32, 32, 32)",
+    "hit": true,
+    "rect": {
+      "x": 16,
+      "y": 583.2999877929688,
+      "width": 358.3999938964844,
+      "height": 68.80000305175781,
+      "top": 583.2999877929688,
+      "right": 374.3999938964844,
+      "bottom": 652.0999908447266,
+      "left": 16
+    },
+    "background_note": "Color de fondo calculado opaco en el ancestro m?s cercano."
+  },
+  {
+    "case": "editar",
+    "target": [
+      "textarea"
+    ],
+    "reason": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element",
+    "fg": "rgb(255, 255, 255)",
+    "bg": "rgb(32, 32, 32)",
+    "hit": true,
+    "rect": {
+      "x": 16,
+      "y": 583.2999877929688,
+      "width": 358.3999938964844,
+      "height": 68.80000305175781,
+      "top": 583.2999877929688,
+      "right": 374.3999938964844,
+      "bottom": 652.0999908447266,
+      "left": 16
+    },
+    "background_note": "Color de fondo calculado opaco en el ancestro m?s cercano."
+  },
+  {
+    "case": "modal-borrar",
+    "target": [
+      ".sheet > p"
+    ],
+    "reason": "Fix any of the following:\n  Element's background color could not be determined because it partially overlaps other elements",
+    "fg": "rgb(255, 255, 255)",
+    "bg": "rgba(32, 32, 32, 0)",
+    "hit": true,
+    "rect": {
+      "x": 16.80000114440918,
+      "y": 641.25,
+      "width": 356.8000183105469,
+      "height": 60.75,
+      "top": 641.25,
+      "right": 373.60001945495605,
+      "bottom": 702,
+      "left": 16.80000114440918
+    },
+    "background_note": "La primera capa es completamente transparente; el fondo de debajo requiere evaluaci?n de ancestros o de la escena."
+  },
+  {
+    "case": "modal-terminar",
+    "target": [
+      ".sheet > p"
+    ],
+    "reason": "Fix any of the following:\n  Element's background color could not be determined because it partially overlaps other elements",
+    "fg": "rgb(255, 255, 255)",
+    "bg": "rgba(32, 32, 32, 0)",
+    "hit": true,
+    "rect": {
+      "x": 16.80000114440918,
+      "y": 522.0499877929688,
+      "width": 356.8000183105469,
+      "height": 60.75,
+      "top": 522.0499877929688,
+      "right": 373.60001945495605,
+      "bottom": 582.7999877929688,
+      "left": 16.80000114440918
+    },
+    "background_note": "La primera capa es completamente transparente; el fondo de debajo requiere evaluaci?n de ancestros o de la escena."
+  }
+]

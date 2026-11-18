@@ -1,0 +1,1874 @@
+[
+  {
+    "version": "anterior",
+    "tema": "light",
+    "escenario": "nav-mapa",
+    "selector": "button[aria-label=\"Guía AR\"]",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Selector de vista sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; con hover y brillo al 94 %, mínimo calculado 4,80:1."
+  },
+  {
+    "version": "anterior",
+    "tema": "light",
+    "escenario": "nav-mapa",
+    "selector": "p",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto de simulación sobre los tres extremos del degradado: mínimo 9,19:1."
+  },
+  {
+    "version": "anterior",
+    "tema": "light",
+    "escenario": "nav-mapa",
+    "selector": ".t > b",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto blanco sobre la capa de banner/instrucción al 90 %: mínimo 17,13:1 sobre los extremos del degradado."
+  },
+  {
+    "version": "anterior",
+    "tema": "light",
+    "escenario": "nav-mapa",
+    "selector": ".t > span",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "anterior",
+    "tema": "light",
+    "escenario": "nav-mapa",
+    "selector": ".d > b",
+    "motivo_axe": "Fix any of the following:\n  Element content is too short to determine if it is actual text content",
+    "revision": "Distancia turquesa y unidad sobre la capa al 90 %: mínimo 9,41:1 sobre los extremos del degradado; el valor numérico se evaluó como texto."
+  },
+  {
+    "version": "anterior",
+    "tema": "light",
+    "escenario": "nav-mapa",
+    "selector": "#sim-m",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Distancia turquesa y unidad sobre la capa al 90 %: mínimo 9,41:1 sobre los extremos del degradado; el valor numérico se evaluó como texto."
+  },
+  {
+    "version": "anterior",
+    "tema": "light",
+    "escenario": "nav-mapa",
+    "selector": ".d > span",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "anterior",
+    "tema": "light",
+    "escenario": "nav-mapa",
+    "selector": "#sim-min",
+    "motivo_axe": "Fix any of the following:\n  Element content is too short to determine if it is actual text content",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "anterior",
+    "tema": "light",
+    "escenario": "nav-mapa",
+    "selector": "button[data-v=\"3\"]",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Piso sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; seleccionado: mínimo 14,50:1 sobre capa blanca al 92 %. Se probaron los cuatro valores de la muestra."
+  },
+  {
+    "version": "anterior",
+    "tema": "light",
+    "escenario": "nav-mapa",
+    "selector": "button[data-v=\"2\"]",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Piso sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; seleccionado: mínimo 14,50:1 sobre capa blanca al 92 %. Se probaron los cuatro valores de la muestra."
+  },
+  {
+    "version": "anterior",
+    "tema": "light",
+    "escenario": "nav-mapa",
+    "selector": "button[data-v=\"1\"]",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Piso sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; seleccionado: mínimo 14,50:1 sobre capa blanca al 92 %. Se probaron los cuatro valores de la muestra."
+  },
+  {
+    "version": "anterior",
+    "tema": "light",
+    "escenario": "nav-mapa",
+    "selector": "button[data-v=\"0\"]",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Piso sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; seleccionado: mínimo 14,50:1 sobre capa blanca al 92 %. Se probaron los cuatro valores de la muestra."
+  },
+  {
+    "version": "anterior",
+    "tema": "light",
+    "escenario": "nav-mapa",
+    "selector": ".inst > div > b",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto blanco sobre la capa de banner/instrucción al 90 %: mínimo 17,13:1 sobre los extremos del degradado."
+  },
+  {
+    "version": "anterior",
+    "tema": "light",
+    "escenario": "nav-mapa",
+    "selector": "#sim-d",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "anterior",
+    "tema": "light",
+    "escenario": "nav-ar",
+    "selector": "button[aria-label=\"Mapa\"]",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Selector de vista sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; con hover y brillo al 94 %, mínimo calculado 4,80:1."
+  },
+  {
+    "version": "anterior",
+    "tema": "light",
+    "escenario": "nav-ar",
+    "selector": "p",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto de simulación sobre los tres extremos del degradado: mínimo 9,19:1."
+  },
+  {
+    "version": "anterior",
+    "tema": "light",
+    "escenario": "nav-ar",
+    "selector": ".t > b",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto blanco sobre la capa de banner/instrucción al 90 %: mínimo 17,13:1 sobre los extremos del degradado."
+  },
+  {
+    "version": "anterior",
+    "tema": "light",
+    "escenario": "nav-ar",
+    "selector": ".t > span",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "anterior",
+    "tema": "light",
+    "escenario": "nav-ar",
+    "selector": ".d > b",
+    "motivo_axe": "Fix any of the following:\n  Element content is too short to determine if it is actual text content",
+    "revision": "Distancia turquesa y unidad sobre la capa al 90 %: mínimo 9,41:1 sobre los extremos del degradado; el valor numérico se evaluó como texto."
+  },
+  {
+    "version": "anterior",
+    "tema": "light",
+    "escenario": "nav-ar",
+    "selector": "#sim-m",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Distancia turquesa y unidad sobre la capa al 90 %: mínimo 9,41:1 sobre los extremos del degradado; el valor numérico se evaluó como texto."
+  },
+  {
+    "version": "anterior",
+    "tema": "light",
+    "escenario": "nav-ar",
+    "selector": ".d > span",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "anterior",
+    "tema": "light",
+    "escenario": "nav-ar",
+    "selector": "#sim-min",
+    "motivo_axe": "Fix any of the following:\n  Element content is too short to determine if it is actual text content",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "anterior",
+    "tema": "light",
+    "escenario": "nav-ar",
+    "selector": ".badge",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node",
+    "revision": "Texto gris azulado sobre capa oscura al 75 %: mínimo 6,05:1 sobre colores ensayados de la escena; centro visible en 390×844."
+  },
+  {
+    "version": "anterior",
+    "tema": "light",
+    "escenario": "nav-ar",
+    "selector": ".trk",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node",
+    "revision": "Texto blanco sobre capa oscura al 82 %: mínimo 12,01:1 sobre colores ensayados de la escena; centro visible en 390×844."
+  },
+  {
+    "version": "anterior",
+    "tema": "light",
+    "escenario": "nav-ar",
+    "selector": ".safe",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element",
+    "revision": "Corregido el solapamiento con la flecha: el aviso ahora está fuera de la escena; capa al 82 % sobre extremos del degradado, mínimo 12,49:1."
+  },
+  {
+    "version": "anterior",
+    "tema": "light",
+    "escenario": "nav-ar",
+    "selector": ".inst > div > b",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto blanco sobre la capa de banner/instrucción al 90 %: mínimo 17,13:1 sobre los extremos del degradado."
+  },
+  {
+    "version": "anterior",
+    "tema": "light",
+    "escenario": "nav-ar",
+    "selector": "#sim-d",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "anterior",
+    "tema": "light",
+    "escenario": "nav-ar-perdida",
+    "selector": "button[aria-label=\"Mapa\"]",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Selector de vista sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; con hover y brillo al 94 %, mínimo calculado 4,80:1."
+  },
+  {
+    "version": "anterior",
+    "tema": "light",
+    "escenario": "nav-ar-perdida",
+    "selector": ".simulation-note",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto de simulación sobre los tres extremos del degradado: mínimo 9,19:1."
+  },
+  {
+    "version": "anterior",
+    "tema": "light",
+    "escenario": "nav-ar-perdida",
+    "selector": ".t > b",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto blanco sobre la capa de banner/instrucción al 90 %: mínimo 17,13:1 sobre los extremos del degradado."
+  },
+  {
+    "version": "anterior",
+    "tema": "light",
+    "escenario": "nav-ar-perdida",
+    "selector": ".t > span",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "anterior",
+    "tema": "light",
+    "escenario": "nav-ar-perdida",
+    "selector": ".d > b",
+    "motivo_axe": "Fix any of the following:\n  Element content is too short to determine if it is actual text content",
+    "revision": "Distancia turquesa y unidad sobre la capa al 90 %: mínimo 9,41:1 sobre los extremos del degradado; el valor numérico se evaluó como texto."
+  },
+  {
+    "version": "anterior",
+    "tema": "light",
+    "escenario": "nav-ar-perdida",
+    "selector": "#sim-m",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Distancia turquesa y unidad sobre la capa al 90 %: mínimo 9,41:1 sobre los extremos del degradado; el valor numérico se evaluó como texto."
+  },
+  {
+    "version": "anterior",
+    "tema": "light",
+    "escenario": "nav-ar-perdida",
+    "selector": ".d > span",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "anterior",
+    "tema": "light",
+    "escenario": "nav-ar-perdida",
+    "selector": "#sim-min",
+    "motivo_axe": "Fix any of the following:\n  Element content is too short to determine if it is actual text content",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "anterior",
+    "tema": "light",
+    "escenario": "nav-ar-perdida",
+    "selector": ".badge",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element",
+    "revision": "Corregido: el indicador ya no se dibuja bajo la capa de pérdida; el aviso de interrupción lo reemplaza."
+  },
+  {
+    "version": "anterior",
+    "tema": "light",
+    "escenario": "nav-ar-perdida",
+    "selector": ".trk",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element",
+    "revision": "Corregido: el indicador ya no se dibuja bajo la capa de pérdida; el aviso de interrupción lo reemplaza."
+  },
+  {
+    "version": "anterior",
+    "tema": "light",
+    "escenario": "nav-ar-perdida",
+    "selector": ".lost > b",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node",
+    "revision": "Capa de pérdida al 90 % sobre colores ensayados: título mínimo 14,52:1 y descripción 10,81:1; los centros no están cubiertos en 390×844."
+  },
+  {
+    "version": "anterior",
+    "tema": "light",
+    "escenario": "nav-ar-perdida",
+    "selector": ".lost > p",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node",
+    "revision": "Capa de pérdida al 90 % sobre colores ensayados: título mínimo 14,52:1 y descripción 10,81:1; los centros no están cubiertos en 390×844."
+  },
+  {
+    "version": "anterior",
+    "tema": "light",
+    "escenario": "nav-ar-perdida",
+    "selector": ".safe",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node",
+    "revision": "Corregido el solapamiento con la flecha: el aviso ahora está fuera de la escena; capa al 82 % sobre extremos del degradado, mínimo 12,49:1."
+  },
+  {
+    "version": "anterior",
+    "tema": "light",
+    "escenario": "nav-ar-perdida",
+    "selector": ".inst > div > b",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto blanco sobre la capa de banner/instrucción al 90 %: mínimo 17,13:1 sobre los extremos del degradado."
+  },
+  {
+    "version": "anterior",
+    "tema": "light",
+    "escenario": "nav-ar-perdida",
+    "selector": "#sim-d",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "anterior",
+    "tema": "light",
+    "escenario": "crear",
+    "selector": "textarea",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element",
+    "revision": "Centro visible en 390×844 al desplazar el formulario; texto de ejemplo corregido, 6,80:1 sobre el fondo del campo. No se acredita cada posición de desplazamiento."
+  },
+  {
+    "version": "anterior",
+    "tema": "light",
+    "escenario": "crear-error",
+    "selector": "textarea",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element",
+    "revision": "Centro visible en 390×844 al desplazar el formulario; texto de ejemplo corregido, 6,80:1 sobre el fondo del campo. No se acredita cada posición de desplazamiento."
+  },
+  {
+    "version": "anterior",
+    "tema": "light",
+    "escenario": "editar",
+    "selector": "textarea",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element",
+    "revision": "Centro visible en 390×844 al desplazar el formulario; texto de ejemplo corregido, 6,80:1 sobre el fondo del campo. No se acredita cada posición de desplazamiento."
+  },
+  {
+    "version": "anterior",
+    "tema": "light",
+    "escenario": "modal-terminar",
+    "selector": ".sheet > p",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined because it partially overlaps other elements",
+    "revision": "Centro del párrafo visible en 390×844; texto secundario 7,52:1 sobre superficie de hoja opaca. No se acredita cada tamaño o traducción."
+  },
+  {
+    "version": "anterior",
+    "tema": "dark",
+    "escenario": "nav-mapa",
+    "selector": "button[aria-label=\"Guía AR\"]",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Selector de vista sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; con hover y brillo al 94 %, mínimo calculado 4,80:1."
+  },
+  {
+    "version": "anterior",
+    "tema": "dark",
+    "escenario": "nav-mapa",
+    "selector": "p",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto de simulación sobre los tres extremos del degradado: mínimo 9,19:1."
+  },
+  {
+    "version": "anterior",
+    "tema": "dark",
+    "escenario": "nav-mapa",
+    "selector": ".t > b",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto blanco sobre la capa de banner/instrucción al 90 %: mínimo 17,13:1 sobre los extremos del degradado."
+  },
+  {
+    "version": "anterior",
+    "tema": "dark",
+    "escenario": "nav-mapa",
+    "selector": ".t > span",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "anterior",
+    "tema": "dark",
+    "escenario": "nav-mapa",
+    "selector": ".d > b",
+    "motivo_axe": "Fix any of the following:\n  Element content is too short to determine if it is actual text content",
+    "revision": "Distancia turquesa y unidad sobre la capa al 90 %: mínimo 9,41:1 sobre los extremos del degradado; el valor numérico se evaluó como texto."
+  },
+  {
+    "version": "anterior",
+    "tema": "dark",
+    "escenario": "nav-mapa",
+    "selector": "#sim-m",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Distancia turquesa y unidad sobre la capa al 90 %: mínimo 9,41:1 sobre los extremos del degradado; el valor numérico se evaluó como texto."
+  },
+  {
+    "version": "anterior",
+    "tema": "dark",
+    "escenario": "nav-mapa",
+    "selector": ".d > span",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "anterior",
+    "tema": "dark",
+    "escenario": "nav-mapa",
+    "selector": "#sim-min",
+    "motivo_axe": "Fix any of the following:\n  Element content is too short to determine if it is actual text content",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "anterior",
+    "tema": "dark",
+    "escenario": "nav-mapa",
+    "selector": "button[data-v=\"3\"]",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Piso sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; seleccionado: mínimo 14,50:1 sobre capa blanca al 92 %. Se probaron los cuatro valores de la muestra."
+  },
+  {
+    "version": "anterior",
+    "tema": "dark",
+    "escenario": "nav-mapa",
+    "selector": "button[data-v=\"2\"]",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Piso sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; seleccionado: mínimo 14,50:1 sobre capa blanca al 92 %. Se probaron los cuatro valores de la muestra."
+  },
+  {
+    "version": "anterior",
+    "tema": "dark",
+    "escenario": "nav-mapa",
+    "selector": "button[data-v=\"1\"]",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Piso sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; seleccionado: mínimo 14,50:1 sobre capa blanca al 92 %. Se probaron los cuatro valores de la muestra."
+  },
+  {
+    "version": "anterior",
+    "tema": "dark",
+    "escenario": "nav-mapa",
+    "selector": "button[data-v=\"0\"]",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Piso sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; seleccionado: mínimo 14,50:1 sobre capa blanca al 92 %. Se probaron los cuatro valores de la muestra."
+  },
+  {
+    "version": "anterior",
+    "tema": "dark",
+    "escenario": "nav-mapa",
+    "selector": ".inst > div > b",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto blanco sobre la capa de banner/instrucción al 90 %: mínimo 17,13:1 sobre los extremos del degradado."
+  },
+  {
+    "version": "anterior",
+    "tema": "dark",
+    "escenario": "nav-mapa",
+    "selector": "#sim-d",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "anterior",
+    "tema": "dark",
+    "escenario": "nav-ar",
+    "selector": "button[aria-label=\"Mapa\"]",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Selector de vista sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; con hover y brillo al 94 %, mínimo calculado 4,80:1."
+  },
+  {
+    "version": "anterior",
+    "tema": "dark",
+    "escenario": "nav-ar",
+    "selector": "p",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto de simulación sobre los tres extremos del degradado: mínimo 9,19:1."
+  },
+  {
+    "version": "anterior",
+    "tema": "dark",
+    "escenario": "nav-ar",
+    "selector": ".t > b",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto blanco sobre la capa de banner/instrucción al 90 %: mínimo 17,13:1 sobre los extremos del degradado."
+  },
+  {
+    "version": "anterior",
+    "tema": "dark",
+    "escenario": "nav-ar",
+    "selector": ".t > span",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "anterior",
+    "tema": "dark",
+    "escenario": "nav-ar",
+    "selector": ".d > b",
+    "motivo_axe": "Fix any of the following:\n  Element content is too short to determine if it is actual text content",
+    "revision": "Distancia turquesa y unidad sobre la capa al 90 %: mínimo 9,41:1 sobre los extremos del degradado; el valor numérico se evaluó como texto."
+  },
+  {
+    "version": "anterior",
+    "tema": "dark",
+    "escenario": "nav-ar",
+    "selector": "#sim-m",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Distancia turquesa y unidad sobre la capa al 90 %: mínimo 9,41:1 sobre los extremos del degradado; el valor numérico se evaluó como texto."
+  },
+  {
+    "version": "anterior",
+    "tema": "dark",
+    "escenario": "nav-ar",
+    "selector": ".d > span",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "anterior",
+    "tema": "dark",
+    "escenario": "nav-ar",
+    "selector": "#sim-min",
+    "motivo_axe": "Fix any of the following:\n  Element content is too short to determine if it is actual text content",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "anterior",
+    "tema": "dark",
+    "escenario": "nav-ar",
+    "selector": ".badge",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node",
+    "revision": "Texto gris azulado sobre capa oscura al 75 %: mínimo 6,05:1 sobre colores ensayados de la escena; centro visible en 390×844."
+  },
+  {
+    "version": "anterior",
+    "tema": "dark",
+    "escenario": "nav-ar",
+    "selector": ".trk",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node",
+    "revision": "Texto blanco sobre capa oscura al 82 %: mínimo 12,01:1 sobre colores ensayados de la escena; centro visible en 390×844."
+  },
+  {
+    "version": "anterior",
+    "tema": "dark",
+    "escenario": "nav-ar",
+    "selector": ".safe",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element",
+    "revision": "Corregido el solapamiento con la flecha: el aviso ahora está fuera de la escena; capa al 82 % sobre extremos del degradado, mínimo 12,49:1."
+  },
+  {
+    "version": "anterior",
+    "tema": "dark",
+    "escenario": "nav-ar",
+    "selector": ".inst > div > b",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto blanco sobre la capa de banner/instrucción al 90 %: mínimo 17,13:1 sobre los extremos del degradado."
+  },
+  {
+    "version": "anterior",
+    "tema": "dark",
+    "escenario": "nav-ar",
+    "selector": "#sim-d",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "anterior",
+    "tema": "dark",
+    "escenario": "nav-ar-perdida",
+    "selector": "button[aria-label=\"Mapa\"]",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Selector de vista sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; con hover y brillo al 94 %, mínimo calculado 4,80:1."
+  },
+  {
+    "version": "anterior",
+    "tema": "dark",
+    "escenario": "nav-ar-perdida",
+    "selector": ".simulation-note",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto de simulación sobre los tres extremos del degradado: mínimo 9,19:1."
+  },
+  {
+    "version": "anterior",
+    "tema": "dark",
+    "escenario": "nav-ar-perdida",
+    "selector": ".t > b",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto blanco sobre la capa de banner/instrucción al 90 %: mínimo 17,13:1 sobre los extremos del degradado."
+  },
+  {
+    "version": "anterior",
+    "tema": "dark",
+    "escenario": "nav-ar-perdida",
+    "selector": ".t > span",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "anterior",
+    "tema": "dark",
+    "escenario": "nav-ar-perdida",
+    "selector": ".d > b",
+    "motivo_axe": "Fix any of the following:\n  Element content is too short to determine if it is actual text content",
+    "revision": "Distancia turquesa y unidad sobre la capa al 90 %: mínimo 9,41:1 sobre los extremos del degradado; el valor numérico se evaluó como texto."
+  },
+  {
+    "version": "anterior",
+    "tema": "dark",
+    "escenario": "nav-ar-perdida",
+    "selector": "#sim-m",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Distancia turquesa y unidad sobre la capa al 90 %: mínimo 9,41:1 sobre los extremos del degradado; el valor numérico se evaluó como texto."
+  },
+  {
+    "version": "anterior",
+    "tema": "dark",
+    "escenario": "nav-ar-perdida",
+    "selector": ".d > span",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "anterior",
+    "tema": "dark",
+    "escenario": "nav-ar-perdida",
+    "selector": "#sim-min",
+    "motivo_axe": "Fix any of the following:\n  Element content is too short to determine if it is actual text content",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "anterior",
+    "tema": "dark",
+    "escenario": "nav-ar-perdida",
+    "selector": ".badge",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element",
+    "revision": "Corregido: el indicador ya no se dibuja bajo la capa de pérdida; el aviso de interrupción lo reemplaza."
+  },
+  {
+    "version": "anterior",
+    "tema": "dark",
+    "escenario": "nav-ar-perdida",
+    "selector": ".trk",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element",
+    "revision": "Corregido: el indicador ya no se dibuja bajo la capa de pérdida; el aviso de interrupción lo reemplaza."
+  },
+  {
+    "version": "anterior",
+    "tema": "dark",
+    "escenario": "nav-ar-perdida",
+    "selector": ".lost > b",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node",
+    "revision": "Capa de pérdida al 90 % sobre colores ensayados: título mínimo 14,52:1 y descripción 10,81:1; los centros no están cubiertos en 390×844."
+  },
+  {
+    "version": "anterior",
+    "tema": "dark",
+    "escenario": "nav-ar-perdida",
+    "selector": ".lost > p",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node",
+    "revision": "Capa de pérdida al 90 % sobre colores ensayados: título mínimo 14,52:1 y descripción 10,81:1; los centros no están cubiertos en 390×844."
+  },
+  {
+    "version": "anterior",
+    "tema": "dark",
+    "escenario": "nav-ar-perdida",
+    "selector": ".safe",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node",
+    "revision": "Corregido el solapamiento con la flecha: el aviso ahora está fuera de la escena; capa al 82 % sobre extremos del degradado, mínimo 12,49:1."
+  },
+  {
+    "version": "anterior",
+    "tema": "dark",
+    "escenario": "nav-ar-perdida",
+    "selector": ".inst > div > b",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto blanco sobre la capa de banner/instrucción al 90 %: mínimo 17,13:1 sobre los extremos del degradado."
+  },
+  {
+    "version": "anterior",
+    "tema": "dark",
+    "escenario": "nav-ar-perdida",
+    "selector": "#sim-d",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "anterior",
+    "tema": "dark",
+    "escenario": "crear",
+    "selector": "textarea",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element",
+    "revision": "Centro visible en 390×844 al desplazar el formulario; texto de ejemplo corregido, 7,22:1 sobre el fondo del campo. No se acredita cada posición de desplazamiento."
+  },
+  {
+    "version": "anterior",
+    "tema": "dark",
+    "escenario": "crear-error",
+    "selector": "textarea",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element",
+    "revision": "Centro visible en 390×844 al desplazar el formulario; texto de ejemplo corregido, 7,22:1 sobre el fondo del campo. No se acredita cada posición de desplazamiento."
+  },
+  {
+    "version": "anterior",
+    "tema": "dark",
+    "escenario": "editar",
+    "selector": "textarea",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element",
+    "revision": "Centro visible en 390×844 al desplazar el formulario; texto de ejemplo corregido, 7,22:1 sobre el fondo del campo. No se acredita cada posición de desplazamiento."
+  },
+  {
+    "version": "anterior",
+    "tema": "dark",
+    "escenario": "modal-terminar",
+    "selector": ".sheet > p",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined because it partially overlaps other elements",
+    "revision": "Centro del párrafo visible en 390×844; texto secundario 10,33:1 sobre superficie de hoja opaca. No se acredita cada tamaño o traducción."
+  },
+  {
+    "version": "posterior",
+    "tema": "light",
+    "escenario": "nav-mapa",
+    "selector": "button[aria-label=\"Guía AR\"]",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Selector de vista sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; con hover y brillo al 94 %, mínimo calculado 4,80:1."
+  },
+  {
+    "version": "posterior",
+    "tema": "light",
+    "escenario": "nav-mapa",
+    "selector": "p",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto de simulación sobre los tres extremos del degradado: mínimo 9,19:1."
+  },
+  {
+    "version": "posterior",
+    "tema": "light",
+    "escenario": "nav-mapa",
+    "selector": ".t > b",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto blanco sobre la capa de banner/instrucción al 90 %: mínimo 17,13:1 sobre los extremos del degradado."
+  },
+  {
+    "version": "posterior",
+    "tema": "light",
+    "escenario": "nav-mapa",
+    "selector": ".t > span",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "posterior",
+    "tema": "light",
+    "escenario": "nav-mapa",
+    "selector": ".d > b",
+    "motivo_axe": "Fix any of the following:\n  Element content is too short to determine if it is actual text content",
+    "revision": "Distancia turquesa y unidad sobre la capa al 90 %: mínimo 9,41:1 sobre los extremos del degradado; el valor numérico se evaluó como texto."
+  },
+  {
+    "version": "posterior",
+    "tema": "light",
+    "escenario": "nav-mapa",
+    "selector": "#sim-m",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Distancia turquesa y unidad sobre la capa al 90 %: mínimo 9,41:1 sobre los extremos del degradado; el valor numérico se evaluó como texto."
+  },
+  {
+    "version": "posterior",
+    "tema": "light",
+    "escenario": "nav-mapa",
+    "selector": ".d > span",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "posterior",
+    "tema": "light",
+    "escenario": "nav-mapa",
+    "selector": "#sim-min",
+    "motivo_axe": "Fix any of the following:\n  Element content is too short to determine if it is actual text content",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "posterior",
+    "tema": "light",
+    "escenario": "nav-mapa",
+    "selector": "button[data-v=\"3\"]",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Piso sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; seleccionado: mínimo 14,50:1 sobre capa blanca al 92 %. Se probaron los cuatro valores de la muestra."
+  },
+  {
+    "version": "posterior",
+    "tema": "light",
+    "escenario": "nav-mapa",
+    "selector": "button[data-v=\"2\"]",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Piso sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; seleccionado: mínimo 14,50:1 sobre capa blanca al 92 %. Se probaron los cuatro valores de la muestra."
+  },
+  {
+    "version": "posterior",
+    "tema": "light",
+    "escenario": "nav-mapa",
+    "selector": "button[data-v=\"1\"]",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Piso sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; seleccionado: mínimo 14,50:1 sobre capa blanca al 92 %. Se probaron los cuatro valores de la muestra."
+  },
+  {
+    "version": "posterior",
+    "tema": "light",
+    "escenario": "nav-mapa",
+    "selector": "button[data-v=\"0\"]",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Piso sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; seleccionado: mínimo 14,50:1 sobre capa blanca al 92 %. Se probaron los cuatro valores de la muestra."
+  },
+  {
+    "version": "posterior",
+    "tema": "light",
+    "escenario": "nav-mapa",
+    "selector": ".inst > div > b",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto blanco sobre la capa de banner/instrucción al 90 %: mínimo 17,13:1 sobre los extremos del degradado."
+  },
+  {
+    "version": "posterior",
+    "tema": "light",
+    "escenario": "nav-mapa",
+    "selector": "#sim-d",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "posterior",
+    "tema": "light",
+    "escenario": "nav-ar",
+    "selector": "button[aria-label=\"Mapa\"]",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Selector de vista sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; con hover y brillo al 94 %, mínimo calculado 4,80:1."
+  },
+  {
+    "version": "posterior",
+    "tema": "light",
+    "escenario": "nav-ar",
+    "selector": "p",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto de simulación sobre los tres extremos del degradado: mínimo 9,19:1."
+  },
+  {
+    "version": "posterior",
+    "tema": "light",
+    "escenario": "nav-ar",
+    "selector": ".t > b",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto blanco sobre la capa de banner/instrucción al 90 %: mínimo 17,13:1 sobre los extremos del degradado."
+  },
+  {
+    "version": "posterior",
+    "tema": "light",
+    "escenario": "nav-ar",
+    "selector": ".t > span",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "posterior",
+    "tema": "light",
+    "escenario": "nav-ar",
+    "selector": ".d > b",
+    "motivo_axe": "Fix any of the following:\n  Element content is too short to determine if it is actual text content",
+    "revision": "Distancia turquesa y unidad sobre la capa al 90 %: mínimo 9,41:1 sobre los extremos del degradado; el valor numérico se evaluó como texto."
+  },
+  {
+    "version": "posterior",
+    "tema": "light",
+    "escenario": "nav-ar",
+    "selector": "#sim-m",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Distancia turquesa y unidad sobre la capa al 90 %: mínimo 9,41:1 sobre los extremos del degradado; el valor numérico se evaluó como texto."
+  },
+  {
+    "version": "posterior",
+    "tema": "light",
+    "escenario": "nav-ar",
+    "selector": ".d > span",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "posterior",
+    "tema": "light",
+    "escenario": "nav-ar",
+    "selector": "#sim-min",
+    "motivo_axe": "Fix any of the following:\n  Element content is too short to determine if it is actual text content",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "posterior",
+    "tema": "light",
+    "escenario": "nav-ar",
+    "selector": ".badge",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node",
+    "revision": "Texto gris azulado sobre capa oscura al 75 %: mínimo 6,05:1 sobre colores ensayados de la escena; centro visible en 390×844."
+  },
+  {
+    "version": "posterior",
+    "tema": "light",
+    "escenario": "nav-ar",
+    "selector": ".trk",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node",
+    "revision": "Texto blanco sobre capa oscura al 82 %: mínimo 12,01:1 sobre colores ensayados de la escena; centro visible en 390×844."
+  },
+  {
+    "version": "posterior",
+    "tema": "light",
+    "escenario": "nav-ar",
+    "selector": ".safe",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Corregido el solapamiento con la flecha: el aviso ahora está fuera de la escena; capa al 82 % sobre extremos del degradado, mínimo 12,49:1."
+  },
+  {
+    "version": "posterior",
+    "tema": "light",
+    "escenario": "nav-ar",
+    "selector": ".inst > div > b",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto blanco sobre la capa de banner/instrucción al 90 %: mínimo 17,13:1 sobre los extremos del degradado."
+  },
+  {
+    "version": "posterior",
+    "tema": "light",
+    "escenario": "nav-ar",
+    "selector": "#sim-d",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "posterior",
+    "tema": "light",
+    "escenario": "nav-ar-perdida",
+    "selector": "button[aria-label=\"Mapa\"]",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Selector de vista sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; con hover y brillo al 94 %, mínimo calculado 4,80:1."
+  },
+  {
+    "version": "posterior",
+    "tema": "light",
+    "escenario": "nav-ar-perdida",
+    "selector": ".simulation-note",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto de simulación sobre los tres extremos del degradado: mínimo 9,19:1."
+  },
+  {
+    "version": "posterior",
+    "tema": "light",
+    "escenario": "nav-ar-perdida",
+    "selector": ".t > b",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto blanco sobre la capa de banner/instrucción al 90 %: mínimo 17,13:1 sobre los extremos del degradado."
+  },
+  {
+    "version": "posterior",
+    "tema": "light",
+    "escenario": "nav-ar-perdida",
+    "selector": ".t > span",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "posterior",
+    "tema": "light",
+    "escenario": "nav-ar-perdida",
+    "selector": ".d > b",
+    "motivo_axe": "Fix any of the following:\n  Element content is too short to determine if it is actual text content",
+    "revision": "Distancia turquesa y unidad sobre la capa al 90 %: mínimo 9,41:1 sobre los extremos del degradado; el valor numérico se evaluó como texto."
+  },
+  {
+    "version": "posterior",
+    "tema": "light",
+    "escenario": "nav-ar-perdida",
+    "selector": "#sim-m",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Distancia turquesa y unidad sobre la capa al 90 %: mínimo 9,41:1 sobre los extremos del degradado; el valor numérico se evaluó como texto."
+  },
+  {
+    "version": "posterior",
+    "tema": "light",
+    "escenario": "nav-ar-perdida",
+    "selector": ".d > span",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "posterior",
+    "tema": "light",
+    "escenario": "nav-ar-perdida",
+    "selector": "#sim-min",
+    "motivo_axe": "Fix any of the following:\n  Element content is too short to determine if it is actual text content",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "posterior",
+    "tema": "light",
+    "escenario": "nav-ar-perdida",
+    "selector": ".lost > b",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node",
+    "revision": "Capa de pérdida al 90 % sobre colores ensayados: título mínimo 14,52:1 y descripción 10,81:1; los centros no están cubiertos en 390×844."
+  },
+  {
+    "version": "posterior",
+    "tema": "light",
+    "escenario": "nav-ar-perdida",
+    "selector": ".lost > p",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node",
+    "revision": "Capa de pérdida al 90 % sobre colores ensayados: título mínimo 14,52:1 y descripción 10,81:1; los centros no están cubiertos en 390×844."
+  },
+  {
+    "version": "posterior",
+    "tema": "light",
+    "escenario": "nav-ar-perdida",
+    "selector": ".safe",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Corregido el solapamiento con la flecha: el aviso ahora está fuera de la escena; capa al 82 % sobre extremos del degradado, mínimo 12,49:1."
+  },
+  {
+    "version": "posterior",
+    "tema": "light",
+    "escenario": "nav-ar-perdida",
+    "selector": ".inst > div > b",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto blanco sobre la capa de banner/instrucción al 90 %: mínimo 17,13:1 sobre los extremos del degradado."
+  },
+  {
+    "version": "posterior",
+    "tema": "light",
+    "escenario": "nav-ar-perdida",
+    "selector": "#sim-d",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "posterior",
+    "tema": "light",
+    "escenario": "crear",
+    "selector": "textarea",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element",
+    "revision": "Centro visible en 390×844 al desplazar el formulario; texto de ejemplo corregido, 6,80:1 sobre el fondo del campo. No se acredita cada posición de desplazamiento."
+  },
+  {
+    "version": "posterior",
+    "tema": "light",
+    "escenario": "crear-error",
+    "selector": "textarea",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element",
+    "revision": "Centro visible en 390×844 al desplazar el formulario; texto de ejemplo corregido, 6,80:1 sobre el fondo del campo. No se acredita cada posición de desplazamiento."
+  },
+  {
+    "version": "posterior",
+    "tema": "light",
+    "escenario": "editar",
+    "selector": "textarea",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element",
+    "revision": "Centro visible en 390×844 al desplazar el formulario; texto de ejemplo corregido, 6,80:1 sobre el fondo del campo. No se acredita cada posición de desplazamiento."
+  },
+  {
+    "version": "posterior",
+    "tema": "light",
+    "escenario": "modal-terminar",
+    "selector": ".sheet > p",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined because it partially overlaps other elements",
+    "revision": "Centro del párrafo visible en 390×844; texto secundario 7,52:1 sobre superficie de hoja opaca. No se acredita cada tamaño o traducción."
+  },
+  {
+    "version": "posterior",
+    "tema": "dark",
+    "escenario": "nav-mapa",
+    "selector": "button[aria-label=\"Guía AR\"]",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Selector de vista sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; con hover y brillo al 94 %, mínimo calculado 4,80:1."
+  },
+  {
+    "version": "posterior",
+    "tema": "dark",
+    "escenario": "nav-mapa",
+    "selector": "p",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto de simulación sobre los tres extremos del degradado: mínimo 9,19:1."
+  },
+  {
+    "version": "posterior",
+    "tema": "dark",
+    "escenario": "nav-mapa",
+    "selector": ".t > b",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto blanco sobre la capa de banner/instrucción al 90 %: mínimo 17,13:1 sobre los extremos del degradado."
+  },
+  {
+    "version": "posterior",
+    "tema": "dark",
+    "escenario": "nav-mapa",
+    "selector": ".t > span",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "posterior",
+    "tema": "dark",
+    "escenario": "nav-mapa",
+    "selector": ".d > b",
+    "motivo_axe": "Fix any of the following:\n  Element content is too short to determine if it is actual text content",
+    "revision": "Distancia turquesa y unidad sobre la capa al 90 %: mínimo 9,41:1 sobre los extremos del degradado; el valor numérico se evaluó como texto."
+  },
+  {
+    "version": "posterior",
+    "tema": "dark",
+    "escenario": "nav-mapa",
+    "selector": "#sim-m",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Distancia turquesa y unidad sobre la capa al 90 %: mínimo 9,41:1 sobre los extremos del degradado; el valor numérico se evaluó como texto."
+  },
+  {
+    "version": "posterior",
+    "tema": "dark",
+    "escenario": "nav-mapa",
+    "selector": ".d > span",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "posterior",
+    "tema": "dark",
+    "escenario": "nav-mapa",
+    "selector": "#sim-min",
+    "motivo_axe": "Fix any of the following:\n  Element content is too short to determine if it is actual text content",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "posterior",
+    "tema": "dark",
+    "escenario": "nav-mapa",
+    "selector": "button[data-v=\"3\"]",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Piso sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; seleccionado: mínimo 14,50:1 sobre capa blanca al 92 %. Se probaron los cuatro valores de la muestra."
+  },
+  {
+    "version": "posterior",
+    "tema": "dark",
+    "escenario": "nav-mapa",
+    "selector": "button[data-v=\"2\"]",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Piso sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; seleccionado: mínimo 14,50:1 sobre capa blanca al 92 %. Se probaron los cuatro valores de la muestra."
+  },
+  {
+    "version": "posterior",
+    "tema": "dark",
+    "escenario": "nav-mapa",
+    "selector": "button[data-v=\"1\"]",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Piso sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; seleccionado: mínimo 14,50:1 sobre capa blanca al 92 %. Se probaron los cuatro valores de la muestra."
+  },
+  {
+    "version": "posterior",
+    "tema": "dark",
+    "escenario": "nav-mapa",
+    "selector": "button[data-v=\"0\"]",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Piso sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; seleccionado: mínimo 14,50:1 sobre capa blanca al 92 %. Se probaron los cuatro valores de la muestra."
+  },
+  {
+    "version": "posterior",
+    "tema": "dark",
+    "escenario": "nav-mapa",
+    "selector": ".inst > div > b",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto blanco sobre la capa de banner/instrucción al 90 %: mínimo 17,13:1 sobre los extremos del degradado."
+  },
+  {
+    "version": "posterior",
+    "tema": "dark",
+    "escenario": "nav-mapa",
+    "selector": "#sim-d",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "posterior",
+    "tema": "dark",
+    "escenario": "nav-ar",
+    "selector": "button[aria-label=\"Mapa\"]",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Selector de vista sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; con hover y brillo al 94 %, mínimo calculado 4,80:1."
+  },
+  {
+    "version": "posterior",
+    "tema": "dark",
+    "escenario": "nav-ar",
+    "selector": "p",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto de simulación sobre los tres extremos del degradado: mínimo 9,19:1."
+  },
+  {
+    "version": "posterior",
+    "tema": "dark",
+    "escenario": "nav-ar",
+    "selector": ".t > b",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto blanco sobre la capa de banner/instrucción al 90 %: mínimo 17,13:1 sobre los extremos del degradado."
+  },
+  {
+    "version": "posterior",
+    "tema": "dark",
+    "escenario": "nav-ar",
+    "selector": ".t > span",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "posterior",
+    "tema": "dark",
+    "escenario": "nav-ar",
+    "selector": ".d > b",
+    "motivo_axe": "Fix any of the following:\n  Element content is too short to determine if it is actual text content",
+    "revision": "Distancia turquesa y unidad sobre la capa al 90 %: mínimo 9,41:1 sobre los extremos del degradado; el valor numérico se evaluó como texto."
+  },
+  {
+    "version": "posterior",
+    "tema": "dark",
+    "escenario": "nav-ar",
+    "selector": "#sim-m",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Distancia turquesa y unidad sobre la capa al 90 %: mínimo 9,41:1 sobre los extremos del degradado; el valor numérico se evaluó como texto."
+  },
+  {
+    "version": "posterior",
+    "tema": "dark",
+    "escenario": "nav-ar",
+    "selector": ".d > span",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "posterior",
+    "tema": "dark",
+    "escenario": "nav-ar",
+    "selector": "#sim-min",
+    "motivo_axe": "Fix any of the following:\n  Element content is too short to determine if it is actual text content",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "posterior",
+    "tema": "dark",
+    "escenario": "nav-ar",
+    "selector": ".badge",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node",
+    "revision": "Texto gris azulado sobre capa oscura al 75 %: mínimo 6,05:1 sobre colores ensayados de la escena; centro visible en 390×844."
+  },
+  {
+    "version": "posterior",
+    "tema": "dark",
+    "escenario": "nav-ar",
+    "selector": ".trk",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node",
+    "revision": "Texto blanco sobre capa oscura al 82 %: mínimo 12,01:1 sobre colores ensayados de la escena; centro visible en 390×844."
+  },
+  {
+    "version": "posterior",
+    "tema": "dark",
+    "escenario": "nav-ar",
+    "selector": ".safe",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Corregido el solapamiento con la flecha: el aviso ahora está fuera de la escena; capa al 82 % sobre extremos del degradado, mínimo 12,49:1."
+  },
+  {
+    "version": "posterior",
+    "tema": "dark",
+    "escenario": "nav-ar",
+    "selector": ".inst > div > b",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto blanco sobre la capa de banner/instrucción al 90 %: mínimo 17,13:1 sobre los extremos del degradado."
+  },
+  {
+    "version": "posterior",
+    "tema": "dark",
+    "escenario": "nav-ar",
+    "selector": "#sim-d",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "posterior",
+    "tema": "dark",
+    "escenario": "nav-ar-perdida",
+    "selector": "button[aria-label=\"Mapa\"]",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Selector de vista sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; con hover y brillo al 94 %, mínimo calculado 4,80:1."
+  },
+  {
+    "version": "posterior",
+    "tema": "dark",
+    "escenario": "nav-ar-perdida",
+    "selector": ".simulation-note",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto de simulación sobre los tres extremos del degradado: mínimo 9,19:1."
+  },
+  {
+    "version": "posterior",
+    "tema": "dark",
+    "escenario": "nav-ar-perdida",
+    "selector": ".t > b",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto blanco sobre la capa de banner/instrucción al 90 %: mínimo 17,13:1 sobre los extremos del degradado."
+  },
+  {
+    "version": "posterior",
+    "tema": "dark",
+    "escenario": "nav-ar-perdida",
+    "selector": ".t > span",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "posterior",
+    "tema": "dark",
+    "escenario": "nav-ar-perdida",
+    "selector": ".d > b",
+    "motivo_axe": "Fix any of the following:\n  Element content is too short to determine if it is actual text content",
+    "revision": "Distancia turquesa y unidad sobre la capa al 90 %: mínimo 9,41:1 sobre los extremos del degradado; el valor numérico se evaluó como texto."
+  },
+  {
+    "version": "posterior",
+    "tema": "dark",
+    "escenario": "nav-ar-perdida",
+    "selector": "#sim-m",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Distancia turquesa y unidad sobre la capa al 90 %: mínimo 9,41:1 sobre los extremos del degradado; el valor numérico se evaluó como texto."
+  },
+  {
+    "version": "posterior",
+    "tema": "dark",
+    "escenario": "nav-ar-perdida",
+    "selector": ".d > span",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "posterior",
+    "tema": "dark",
+    "escenario": "nav-ar-perdida",
+    "selector": "#sim-min",
+    "motivo_axe": "Fix any of the following:\n  Element content is too short to determine if it is actual text content",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "posterior",
+    "tema": "dark",
+    "escenario": "nav-ar-perdida",
+    "selector": ".lost > b",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node",
+    "revision": "Capa de pérdida al 90 % sobre colores ensayados: título mínimo 14,52:1 y descripción 10,81:1; los centros no están cubiertos en 390×844."
+  },
+  {
+    "version": "posterior",
+    "tema": "dark",
+    "escenario": "nav-ar-perdida",
+    "selector": ".lost > p",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node",
+    "revision": "Capa de pérdida al 90 % sobre colores ensayados: título mínimo 14,52:1 y descripción 10,81:1; los centros no están cubiertos en 390×844."
+  },
+  {
+    "version": "posterior",
+    "tema": "dark",
+    "escenario": "nav-ar-perdida",
+    "selector": ".safe",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Corregido el solapamiento con la flecha: el aviso ahora está fuera de la escena; capa al 82 % sobre extremos del degradado, mínimo 12,49:1."
+  },
+  {
+    "version": "posterior",
+    "tema": "dark",
+    "escenario": "nav-ar-perdida",
+    "selector": ".inst > div > b",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto blanco sobre la capa de banner/instrucción al 90 %: mínimo 17,13:1 sobre los extremos del degradado."
+  },
+  {
+    "version": "posterior",
+    "tema": "dark",
+    "escenario": "nav-ar-perdida",
+    "selector": "#sim-d",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+    "revision": "Texto secundario sobre la capa al 90 %: mínimo 10,32:1 sobre los extremos del degradado; #sim-min es texto numérico real aunque axe lo considere corto."
+  },
+  {
+    "version": "posterior",
+    "tema": "dark",
+    "escenario": "crear",
+    "selector": "textarea",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element",
+    "revision": "Centro visible en 390×844 al desplazar el formulario; texto de ejemplo corregido, 7,22:1 sobre el fondo del campo. No se acredita cada posición de desplazamiento."
+  },
+  {
+    "version": "posterior",
+    "tema": "dark",
+    "escenario": "crear-error",
+    "selector": "textarea",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element",
+    "revision": "Centro visible en 390×844 al desplazar el formulario; texto de ejemplo corregido, 7,22:1 sobre el fondo del campo. No se acredita cada posición de desplazamiento."
+  },
+  {
+    "version": "posterior",
+    "tema": "dark",
+    "escenario": "editar",
+    "selector": "textarea",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element",
+    "revision": "Centro visible en 390×844 al desplazar el formulario; texto de ejemplo corregido, 7,22:1 sobre el fondo del campo. No se acredita cada posición de desplazamiento."
+  },
+  {
+    "version": "posterior",
+    "tema": "dark",
+    "escenario": "modal-terminar",
+    "selector": ".sheet > p",
+    "motivo_axe": "Fix any of the following:\n  Element's background color could not be determined because it partially overlaps other elements",
+    "revision": "Centro del párrafo visible en 390×844; texto secundario 10,33:1 sobre superficie de hoja opaca. No se acredita cada tamaño o traducción."
+  },
+  {
+    "version": "estado anterior",
+    "tema": "light",
+    "escenario": "nav-mapa",
+    "estado": "hover",
+    "selector": "button[aria-label=\"Guía AR\"]",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Selector de vista sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; con hover y brillo al 94 %, mínimo calculado 4,80:1."
+  },
+  {
+    "version": "estado anterior",
+    "tema": "light",
+    "escenario": "nav-mapa",
+    "estado": "focus",
+    "selector": "button[aria-label=\"Guía AR\"]",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Selector de vista sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; con hover y brillo al 94 %, mínimo calculado 4,80:1."
+  },
+  {
+    "version": "estado anterior",
+    "tema": "light",
+    "escenario": "nav-mapa",
+    "estado": "active",
+    "selector": "button[aria-label=\"Guía AR\"]",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Selector de vista sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; con hover y brillo al 94 %, mínimo calculado 4,80:1."
+  },
+  {
+    "version": "estado anterior",
+    "tema": "light",
+    "escenario": "nav-mapa",
+    "estado": "hover",
+    "selector": "button[data-v=\"3\"]",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Piso sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; seleccionado: mínimo 14,50:1 sobre capa blanca al 92 %. Se probaron los cuatro valores de la muestra."
+  },
+  {
+    "version": "estado anterior",
+    "tema": "light",
+    "escenario": "nav-mapa",
+    "estado": "focus",
+    "selector": "button[data-v=\"3\"]",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Piso sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; seleccionado: mínimo 14,50:1 sobre capa blanca al 92 %. Se probaron los cuatro valores de la muestra."
+  },
+  {
+    "version": "estado anterior",
+    "tema": "light",
+    "escenario": "nav-mapa",
+    "estado": "active",
+    "selector": "button[data-v=\"3\"]",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Piso sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; seleccionado: mínimo 14,50:1 sobre capa blanca al 92 %. Se probaron los cuatro valores de la muestra."
+  },
+  {
+    "version": "estado anterior",
+    "tema": "light",
+    "escenario": "nav-mapa",
+    "estado": "hover",
+    "selector": "button[data-v=\"0\"]",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Piso sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; seleccionado: mínimo 14,50:1 sobre capa blanca al 92 %. Se probaron los cuatro valores de la muestra."
+  },
+  {
+    "version": "estado anterior",
+    "tema": "light",
+    "escenario": "nav-mapa",
+    "estado": "focus",
+    "selector": "button[data-v=\"0\"]",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Piso sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; seleccionado: mínimo 14,50:1 sobre capa blanca al 92 %. Se probaron los cuatro valores de la muestra."
+  },
+  {
+    "version": "estado anterior",
+    "tema": "light",
+    "escenario": "nav-mapa",
+    "estado": "active",
+    "selector": "button[data-v=\"0\"]",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Piso sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; seleccionado: mínimo 14,50:1 sobre capa blanca al 92 %. Se probaron los cuatro valores de la muestra."
+  },
+  {
+    "version": "estado anterior",
+    "tema": "light",
+    "escenario": "crear",
+    "estado": "hover",
+    "selector": "textarea",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Centro visible en 390×844 al desplazar el formulario; texto de ejemplo corregido, 6,80:1 sobre el fondo del campo. No se acredita cada posición de desplazamiento."
+  },
+  {
+    "version": "estado anterior",
+    "tema": "light",
+    "escenario": "crear",
+    "estado": "focus",
+    "selector": "textarea",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Centro visible en 390×844 al desplazar el formulario; texto de ejemplo corregido, 6,80:1 sobre el fondo del campo. No se acredita cada posición de desplazamiento."
+  },
+  {
+    "version": "estado anterior",
+    "tema": "light",
+    "escenario": "crear",
+    "estado": "active",
+    "selector": "textarea",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Centro visible en 390×844 al desplazar el formulario; texto de ejemplo corregido, 6,80:1 sobre el fondo del campo. No se acredita cada posición de desplazamiento."
+  },
+  {
+    "version": "estado anterior",
+    "tema": "dark",
+    "escenario": "nav-mapa",
+    "estado": "hover",
+    "selector": "button[aria-label=\"Guía AR\"]",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Selector de vista sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; con hover y brillo al 94 %, mínimo calculado 4,80:1."
+  },
+  {
+    "version": "estado anterior",
+    "tema": "dark",
+    "escenario": "nav-mapa",
+    "estado": "focus",
+    "selector": "button[aria-label=\"Guía AR\"]",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Selector de vista sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; con hover y brillo al 94 %, mínimo calculado 4,80:1."
+  },
+  {
+    "version": "estado anterior",
+    "tema": "dark",
+    "escenario": "nav-mapa",
+    "estado": "active",
+    "selector": "button[aria-label=\"Guía AR\"]",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Selector de vista sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; con hover y brillo al 94 %, mínimo calculado 4,80:1."
+  },
+  {
+    "version": "estado anterior",
+    "tema": "dark",
+    "escenario": "nav-mapa",
+    "estado": "hover",
+    "selector": "button[data-v=\"3\"]",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Piso sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; seleccionado: mínimo 14,50:1 sobre capa blanca al 92 %. Se probaron los cuatro valores de la muestra."
+  },
+  {
+    "version": "estado anterior",
+    "tema": "dark",
+    "escenario": "nav-mapa",
+    "estado": "focus",
+    "selector": "button[data-v=\"3\"]",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Piso sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; seleccionado: mínimo 14,50:1 sobre capa blanca al 92 %. Se probaron los cuatro valores de la muestra."
+  },
+  {
+    "version": "estado anterior",
+    "tema": "dark",
+    "escenario": "nav-mapa",
+    "estado": "active",
+    "selector": "button[data-v=\"3\"]",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Piso sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; seleccionado: mínimo 14,50:1 sobre capa blanca al 92 %. Se probaron los cuatro valores de la muestra."
+  },
+  {
+    "version": "estado anterior",
+    "tema": "dark",
+    "escenario": "nav-mapa",
+    "estado": "hover",
+    "selector": "button[data-v=\"0\"]",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Piso sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; seleccionado: mínimo 14,50:1 sobre capa blanca al 92 %. Se probaron los cuatro valores de la muestra."
+  },
+  {
+    "version": "estado anterior",
+    "tema": "dark",
+    "escenario": "nav-mapa",
+    "estado": "focus",
+    "selector": "button[data-v=\"0\"]",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Piso sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; seleccionado: mínimo 14,50:1 sobre capa blanca al 92 %. Se probaron los cuatro valores de la muestra."
+  },
+  {
+    "version": "estado anterior",
+    "tema": "dark",
+    "escenario": "nav-mapa",
+    "estado": "active",
+    "selector": "button[data-v=\"0\"]",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Piso sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; seleccionado: mínimo 14,50:1 sobre capa blanca al 92 %. Se probaron los cuatro valores de la muestra."
+  },
+  {
+    "version": "estado anterior",
+    "tema": "dark",
+    "escenario": "crear",
+    "estado": "hover",
+    "selector": "textarea",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Centro visible en 390×844 al desplazar el formulario; texto de ejemplo corregido, 7,22:1 sobre el fondo del campo. No se acredita cada posición de desplazamiento."
+  },
+  {
+    "version": "estado anterior",
+    "tema": "dark",
+    "escenario": "crear",
+    "estado": "focus",
+    "selector": "textarea",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Centro visible en 390×844 al desplazar el formulario; texto de ejemplo corregido, 7,22:1 sobre el fondo del campo. No se acredita cada posición de desplazamiento."
+  },
+  {
+    "version": "estado anterior",
+    "tema": "dark",
+    "escenario": "crear",
+    "estado": "active",
+    "selector": "textarea",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Centro visible en 390×844 al desplazar el formulario; texto de ejemplo corregido, 7,22:1 sobre el fondo del campo. No se acredita cada posición de desplazamiento."
+  },
+  {
+    "version": "estado posterior",
+    "tema": "light",
+    "escenario": "nav-mapa",
+    "estado": "hover",
+    "selector": "button[aria-label=\"Guía AR\"]",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Selector de vista sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; con hover y brillo al 94 %, mínimo calculado 4,80:1."
+  },
+  {
+    "version": "estado posterior",
+    "tema": "light",
+    "escenario": "nav-mapa",
+    "estado": "focus",
+    "selector": "button[aria-label=\"Guía AR\"]",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Selector de vista sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; con hover y brillo al 94 %, mínimo calculado 4,80:1."
+  },
+  {
+    "version": "estado posterior",
+    "tema": "light",
+    "escenario": "nav-mapa",
+    "estado": "active",
+    "selector": "button[aria-label=\"Guía AR\"]",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Selector de vista sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; con hover y brillo al 94 %, mínimo calculado 4,80:1."
+  },
+  {
+    "version": "estado posterior",
+    "tema": "light",
+    "escenario": "nav-mapa",
+    "estado": "hover",
+    "selector": "button[data-v=\"3\"]",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Piso sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; seleccionado: mínimo 14,50:1 sobre capa blanca al 92 %. Se probaron los cuatro valores de la muestra."
+  },
+  {
+    "version": "estado posterior",
+    "tema": "light",
+    "escenario": "nav-mapa",
+    "estado": "focus",
+    "selector": "button[data-v=\"3\"]",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Piso sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; seleccionado: mínimo 14,50:1 sobre capa blanca al 92 %. Se probaron los cuatro valores de la muestra."
+  },
+  {
+    "version": "estado posterior",
+    "tema": "light",
+    "escenario": "nav-mapa",
+    "estado": "active",
+    "selector": "button[data-v=\"3\"]",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Piso sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; seleccionado: mínimo 14,50:1 sobre capa blanca al 92 %. Se probaron los cuatro valores de la muestra."
+  },
+  {
+    "version": "estado posterior",
+    "tema": "light",
+    "escenario": "nav-mapa",
+    "estado": "hover",
+    "selector": "button[data-v=\"0\"]",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Piso sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; seleccionado: mínimo 14,50:1 sobre capa blanca al 92 %. Se probaron los cuatro valores de la muestra."
+  },
+  {
+    "version": "estado posterior",
+    "tema": "light",
+    "escenario": "nav-mapa",
+    "estado": "focus",
+    "selector": "button[data-v=\"0\"]",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Piso sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; seleccionado: mínimo 14,50:1 sobre capa blanca al 92 %. Se probaron los cuatro valores de la muestra."
+  },
+  {
+    "version": "estado posterior",
+    "tema": "light",
+    "escenario": "nav-mapa",
+    "estado": "active",
+    "selector": "button[data-v=\"0\"]",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Piso sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; seleccionado: mínimo 14,50:1 sobre capa blanca al 92 %. Se probaron los cuatro valores de la muestra."
+  },
+  {
+    "version": "estado posterior",
+    "tema": "light",
+    "escenario": "crear",
+    "estado": "hover",
+    "selector": "textarea",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Centro visible en 390×844 al desplazar el formulario; texto de ejemplo corregido, 6,80:1 sobre el fondo del campo. No se acredita cada posición de desplazamiento."
+  },
+  {
+    "version": "estado posterior",
+    "tema": "light",
+    "escenario": "crear",
+    "estado": "focus",
+    "selector": "textarea",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Centro visible en 390×844 al desplazar el formulario; texto de ejemplo corregido, 6,80:1 sobre el fondo del campo. No se acredita cada posición de desplazamiento."
+  },
+  {
+    "version": "estado posterior",
+    "tema": "light",
+    "escenario": "crear",
+    "estado": "active",
+    "selector": "textarea",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Centro visible en 390×844 al desplazar el formulario; texto de ejemplo corregido, 6,80:1 sobre el fondo del campo. No se acredita cada posición de desplazamiento."
+  },
+  {
+    "version": "estado posterior",
+    "tema": "dark",
+    "escenario": "nav-mapa",
+    "estado": "hover",
+    "selector": "button[aria-label=\"Guía AR\"]",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Selector de vista sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; con hover y brillo al 94 %, mínimo calculado 4,80:1."
+  },
+  {
+    "version": "estado posterior",
+    "tema": "dark",
+    "escenario": "nav-mapa",
+    "estado": "focus",
+    "selector": "button[aria-label=\"Guía AR\"]",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Selector de vista sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; con hover y brillo al 94 %, mínimo calculado 4,80:1."
+  },
+  {
+    "version": "estado posterior",
+    "tema": "dark",
+    "escenario": "nav-mapa",
+    "estado": "active",
+    "selector": "button[aria-label=\"Guía AR\"]",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Selector de vista sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; con hover y brillo al 94 %, mínimo calculado 4,80:1."
+  },
+  {
+    "version": "estado posterior",
+    "tema": "dark",
+    "escenario": "nav-mapa",
+    "estado": "hover",
+    "selector": "button[data-v=\"3\"]",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Piso sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; seleccionado: mínimo 14,50:1 sobre capa blanca al 92 %. Se probaron los cuatro valores de la muestra."
+  },
+  {
+    "version": "estado posterior",
+    "tema": "dark",
+    "escenario": "nav-mapa",
+    "estado": "focus",
+    "selector": "button[data-v=\"3\"]",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Piso sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; seleccionado: mínimo 14,50:1 sobre capa blanca al 92 %. Se probaron los cuatro valores de la muestra."
+  },
+  {
+    "version": "estado posterior",
+    "tema": "dark",
+    "escenario": "nav-mapa",
+    "estado": "active",
+    "selector": "button[data-v=\"3\"]",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Piso sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; seleccionado: mínimo 14,50:1 sobre capa blanca al 92 %. Se probaron los cuatro valores de la muestra."
+  },
+  {
+    "version": "estado posterior",
+    "tema": "dark",
+    "escenario": "nav-mapa",
+    "estado": "hover",
+    "selector": "button[data-v=\"0\"]",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Piso sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; seleccionado: mínimo 14,50:1 sobre capa blanca al 92 %. Se probaron los cuatro valores de la muestra."
+  },
+  {
+    "version": "estado posterior",
+    "tema": "dark",
+    "escenario": "nav-mapa",
+    "estado": "focus",
+    "selector": "button[data-v=\"0\"]",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Piso sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; seleccionado: mínimo 14,50:1 sobre capa blanca al 92 %. Se probaron los cuatro valores de la muestra."
+  },
+  {
+    "version": "estado posterior",
+    "tema": "dark",
+    "escenario": "nav-mapa",
+    "estado": "active",
+    "selector": "button[data-v=\"0\"]",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Piso sin seleccionar: mínimo 5,45:1 sobre capa blanca al 10 %; seleccionado: mínimo 14,50:1 sobre capa blanca al 92 %. Se probaron los cuatro valores de la muestra."
+  },
+  {
+    "version": "estado posterior",
+    "tema": "dark",
+    "escenario": "crear",
+    "estado": "hover",
+    "selector": "textarea",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Centro visible en 390×844 al desplazar el formulario; texto de ejemplo corregido, 7,22:1 sobre el fondo del campo. No se acredita cada posición de desplazamiento."
+  },
+  {
+    "version": "estado posterior",
+    "tema": "dark",
+    "escenario": "crear",
+    "estado": "focus",
+    "selector": "textarea",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Centro visible en 390×844 al desplazar el formulario; texto de ejemplo corregido, 7,22:1 sobre el fondo del campo. No se acredita cada posición de desplazamiento."
+  },
+  {
+    "version": "estado posterior",
+    "tema": "dark",
+    "escenario": "crear",
+    "estado": "active",
+    "selector": "textarea",
+    "motivo_axe": "Contraste automático incompleto en estado emulado.",
+    "revision": "Centro visible en 390×844 al desplazar el formulario; texto de ejemplo corregido, 7,22:1 sobre el fondo del campo. No se acredita cada posición de desplazamiento."
+  }
+]

@@ -1,0 +1,1804 @@
+[
+  {
+    "url": "https://developer.android.com/docs/quality-guidelines/core-app-quality",
+    "consultada_utc": "2026-11-18T07:15:53+00:00",
+    "http": 200,
+    "final": "https://developer.android.com/docs/quality-guidelines/core-app-quality",
+    "sha256": "513d1a4e9ef7abcc150d2927363b6330db3777d94e45d7dd6d07b8b26cc59578",
+    "titulo": "Core app quality guidelines",
+    "actualizada": "2026-11-13",
+    "enlaces": [
+      {
+        "url": "https://developer.android.com/docs/quality-guidelines/adaptive-app-quality",
+        "texto": "adaptive app quality"
+      },
+      {
+        "url": "https://m3.material.io/components",
+        "texto": "Material design components"
+      },
+      {
+        "url": "https://developer.android.com/guide/topics/graphics/vector-drawable-resources",
+        "texto": "vector drawables"
+      },
+      {
+        "url": "https://developer.android.com/guide/topics/ui/look-and-feel/darktheme",
+        "texto": "dark themes"
+      },
+      {
+        "url": "https://developer.android.com/design/patterns/navigation",
+        "texto": "back button navigation"
+      },
+      {
+        "url": "https://developer.android.com/training/gestures/gesturenav",
+        "texto": "gesture navigation"
+      },
+      {
+        "url": "https://developer.android.com/design/ui/mobile/guides/home-screen/notifications",
+        "texto": "Notifications"
+      },
+      {
+        "url": "https://developer.android.com/training/notify-user/channels",
+        "texto": "Notification channels"
+      },
+      {
+        "url": "https://android-developers.googleblog.com/2018/12/notifications-from-twitter-app.html",
+        "texto": "the correct notification priority"
+      },
+      {
+        "url": "https://developer.android.com/training/notify-user/group",
+        "texto": "a single notification group"
+      },
+      {
+        "url": "https://developer.android.com/reference/kotlin/androidx/core/app/NotificationCompat.Builder#setTimeoutAfter(long)",
+        "texto": "timeouts"
+      },
+      {
+        "url": "https://developer.android.com/docs/quality-guidelines/core-app-quality#fn",
+        "texto": "Functionality section"
+      },
+      {
+        "url": "https://developer.android.com/reference/kotlin/androidx/core/app/NotificationCompat.MessagingStyle",
+        "texto": "MessagingStyle"
+      },
+      {
+        "url": "https://developer.android.com/training/notify-user/build-notification#reply-action",
+        "texto": "direct reply action"
+      },
+      {
+        "url": "https://developer.android.com/guide/topics/ui/conversations#shortcuts",
+        "texto": "conversation shortcuts"
+      },
+      {
+        "url": "https://developer.android.com/develop/ui/compose/sharing/direct-share-targets#get-best-ranking",
+        "texto": "best direct share ranking"
+      },
+      {
+        "url": "https://developer.android.com/guide/topics/ui/bubbles",
+        "texto": "bubbles"
+      },
+      {
+        "url": "https://m3.material.io/foundations/designing/structure#dab862b1-e042-4c40-b680-b484b9f077f6",
+        "texto": "Target sizes"
+      },
+      {
+        "url": "https://m3.material.io/foundations/designing/color-contrast",
+        "texto": "color and contrast"
+      },
+      {
+        "url": "https://developer.android.com/guide/topics/ui/accessibility/apps#describe-ui-element",
+        "texto": "Describe each UI element"
+      },
+      {
+        "url": "https://developer.android.com/guide/topics/media-apps/audio-focus",
+        "texto": "audio focus"
+      },
+      {
+        "url": "https://developer.android.com/guide/topics/media-apps/audio-focus#audio-focus-change",
+        "texto": "handle other apps' requests for audio focus"
+      },
+      {
+        "url": "https://developer.android.com/media/platform/mediaplayer/background",
+        "texto": "background playback"
+      },
+      {
+        "url": "https://android-developers.googleblog.com/2020/08/playing-nicely-with-media-controls.html",
+        "texto": "notification styled with MediaStyle"
+      },
+      {
+        "url": "https://developer.android.com/guide/topics/ui/picture-in-picture",
+        "texto": "picture-in-picture"
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/High_Efficiency_Video_Coding",
+        "texto": "HEVC video compression standard"
+      },
+      {
+        "url": "https://developer.android.com/develop/ui/compose/sharing/send",
+        "texto": "Android Sharesheet"
+      },
+      {
+        "url": "https://developer.android.com/about/versions/oreo/background#services",
+        "texto": "restrictions on background services"
+      },
+      {
+        "url": "https://developer.android.com/guide/background#categories_of_background_tasks",
+        "texto": "Background tasks overview"
+      },
+      {
+        "url": "https://medium.com/androiddevelopers/testing-app-startup-performance-36169c27ee55",
+        "texto": "App loads quickly"
+      },
+      {
+        "url": "https://developer.android.com/topic/performance/issues/render",
+        "texto": "Slow rendering"
+      },
+      {
+        "url": "https://developer.android.com/reference/kotlin/android/os/StrictMode",
+        "texto": "StrictMode"
+      },
+      {
+        "url": "https://developer.android.com/topic/performance/issues/crash",
+        "texto": "crash"
+      },
+      {
+        "url": "https://developer.android.com/topic/performance/issues/anr",
+        "texto": "ANR (Android Not Responding)"
+      },
+      {
+        "url": "https://support.google.com/googleplay/android-developer/answer/9842757",
+        "texto": "pre-launch report"
+      },
+      {
+        "url": "https://developer.android.com/google/play/vitals",
+        "texto": "Android Vitals"
+      },
+      {
+        "url": "https://developer.android.com/distribute/best-practices/develop/target-sdk",
+        "texto": "latest Android SDK"
+      },
+      {
+        "url": "https://developers.google.com/android",
+        "texto": "Google Play services"
+      },
+      {
+        "url": "https://developer.android.com/distribute/best-practices/develop/restrictions-non-sdk-interfaces",
+        "texto": "non-SDK interfaces"
+      },
+      {
+        "url": "https://developer.android.com/training/monitoring-device-state/doze-standby",
+        "texto": "Doze and App Standby"
+      },
+      {
+        "url": "https://developer.android.com/training/monitoring-device-state/doze-standby#support_for_other_use_cases",
+        "texto": "Support for other use cases"
+      },
+      {
+        "url": "https://play.google.com/about/privacy-security/user-data",
+        "texto": "User Data"
+      },
+      {
+        "url": "https://developer.android.com/training/permissions/evaluating",
+        "texto": "Minimize your permission requests"
+      },
+      {
+        "url": "https://support.google.com/googleplay/android-developer/answer/10208820",
+        "texto": "SMS or Call Log permission groups"
+      },
+      {
+        "url": "https://developer.android.com/training/permissions/requesting#location",
+        "texto": "location"
+      },
+      {
+        "url": "https://developer.android.com/training/permissions/evaluating",
+        "texto": "alternative way"
+      },
+      {
+        "url": "https://developer.android.com/guide/components/intents-common#Contacts",
+        "texto": "implicit intent"
+      },
+      {
+        "url": "https://developer.android.com/training/permissions/requesting#explain",
+        "texto": "why permissions are needed"
+      },
+      {
+        "url": "https://developer.android.com/training/permissions/requesting#handle-denial",
+        "texto": "gracefully degrades"
+      },
+      {
+        "url": "https://developer.android.com/topic/security/best-practices#internal-storage",
+        "texto": "stored in the app's internal storage"
+      },
+      {
+        "url": "https://developer.android.com/privacy-and-security/security-tips#user-data",
+        "texto": "No personal or sensitive user data"
+      },
+      {
+        "url": "https://developer.android.com/training/articles/user-data-ids",
+        "texto": "non-resettable hardware IDs"
+      },
+      {
+        "url": "https://developer.android.com/identity/data/autobackup",
+        "texto": "Auto Backup"
+      },
+      {
+        "url": "https://developer.android.com/identity/sign-in/restore-credentials",
+        "texto": "Restore Credentials"
+      },
+      {
+        "url": "https://developer.android.com/guide/topics/text/autofill-optimize#hints",
+        "texto": "hints to autofill"
+      },
+      {
+        "url": "https://developer.android.com/training/sign-in/passkeys",
+        "texto": "Credential Manager for Android"
+      },
+      {
+        "url": "https://developer.android.com/training/sign-in/biometric-auth",
+        "texto": "biometric authentication"
+      },
+      {
+        "url": "https://developer.android.com/guide/topics/manifest/activity-element#exported",
+        "texto": "activities"
+      },
+      {
+        "url": "https://developer.android.com/guide/topics/manifest/service-element#exported",
+        "texto": "services"
+      },
+      {
+        "url": "https://developer.android.com/guide/topics/manifest/receiver-element#exported",
+        "texto": "broadcast receivers,"
+      },
+      {
+        "url": "https://developer.android.com/guide/topics/manifest/provider-element#exported",
+        "texto": "content providers"
+      },
+      {
+        "url": "https://developer.android.com/guide/topics/manifest/service-element#exported",
+        "texto": "exported"
+      },
+      {
+        "url": "https://developer.android.com/guide/components/intents-filters#Types",
+        "texto": "Use explicit intents"
+      },
+      {
+        "url": "https://developer.android.com/topic/security/best-practices#permissions-intents",
+        "texto": "Use intents to defer permissions to a different app that already has the permission."
+      },
+      {
+        "url": "https://developer.android.com/topic/security/best-practices#permissions-share-data",
+        "texto": "Share data securely across apps"
+      },
+      {
+        "url": "https://developer.android.com/privacy-and-security/security-tips#input-validation",
+        "texto": "verified before use"
+      },
+      {
+        "url": "https://developer.android.com/reference/kotlin/android/app/PendingIntent",
+        "texto": "PendingIntent"
+      },
+      {
+        "url": "https://developer.android.com/reference/kotlin/android/app/PendingIntent#flag_immutable",
+        "texto": "immutable flag"
+      },
+      {
+        "url": "https://developer.android.com/guide/topics/manifest/permission-element#plevel",
+        "texto": "android:protectionLevel=\"signature\""
+      },
+      {
+        "url": "https://developer.android.com/guide/topics/permissions/defining",
+        "texto": "custom permissions"
+      },
+      {
+        "url": "https://developer.android.com/guide/topics/manifest/activity-element#prmsn",
+        "texto": "activities"
+      },
+      {
+        "url": "https://developer.android.com/guide/topics/manifest/service-element#prmsn",
+        "texto": "services"
+      },
+      {
+        "url": "https://developer.android.com/guide/topics/manifest/receiver-element#prmsn",
+        "texto": "broadcast receivers"
+      },
+      {
+        "url": "https://developer.android.com/guide/topics/manifest/provider-element#prmsn",
+        "texto": "content providers"
+      },
+      {
+        "url": "https://developer.android.com/training/articles/security-ssl",
+        "texto": "SSL"
+      },
+      {
+        "url": "https://developer.android.com/training/articles/security-config",
+        "texto": "network security configuration"
+      },
+      {
+        "url": "https://developer.android.com/training/articles/security-gms-provider",
+        "texto": "security provider is initialized at application startup"
+      },
+      {
+        "url": "https://developer.android.com/reference/kotlin/android/webkit/WebSettings#setallowuniversalaccessfromfileurls",
+        "texto": "setAllowUniversalAccessFromFileURLs()"
+      },
+      {
+        "url": "https://developer.android.com/reference/kotlin/androidx/webkit/WebViewAssetLoader",
+        "texto": "WebViewAssetLoader"
+      },
+      {
+        "url": "https://developer.android.com/privacy-and-security/security-tips#webview",
+        "texto": "Web views"
+      },
+      {
+        "url": "https://developer.android.com/reference/kotlin/android/webkit/WebView#addjavascriptinterface",
+        "texto": "addJavaScriptInterface()"
+      },
+      {
+        "url": "https://developer.android.com/privacy-and-security/security-best-practices#message-channels",
+        "texto": "HTML message channels"
+      },
+      {
+        "url": "https://developer.android.com/privacy-and-security/security-tips#dynamic-code",
+        "texto": "dynamically load"
+      },
+      {
+        "url": "https://developer.android.com/guide/app-bundle",
+        "texto": "Android App Bundles"
+      },
+      {
+        "url": "https://developer.android.com/guide/app-bundle/play-feature-delivery",
+        "texto": "Play Feature Delivery"
+      },
+      {
+        "url": "https://developer.android.com/guide/app-bundle/asset-delivery",
+        "texto": "Play Asset Delivery"
+      },
+      {
+        "url": "https://developer.android.com/privacy-and-security/security-tips#cryptography",
+        "texto": "cryptographic algorithms and a random number generator"
+      },
+      {
+        "url": "https://play.google.com/about/developer-content-policy.html",
+        "texto": "Google Play Developer Content Policy"
+      },
+      {
+        "url": "https://support.google.com/googleplay/android-developer/bin/answer.py&answer=188189",
+        "texto": "Content Rating Guidelines"
+      },
+      {
+        "url": "https://support.google.com/googleplay/android-developer/answer/9866151?visit_id=637408759199927231-2278064029&rd=1#feature_graphic_requirements",
+        "texto": "support article"
+      },
+      {
+        "url": "https://developer.android.com/tools/devices",
+        "texto": "emulated devices"
+      },
+      {
+        "url": "https://firebase.google.com/docs/test-lab/android/overview",
+        "texto": "Firebase Test Lab"
+      },
+      {
+        "url": "https://developer.android.com/about/versions/14/behavior-changes-14",
+        "texto": "latest behavior changes"
+      },
+      {
+        "url": "https://developer.android.com/training/testing/fundamentals",
+        "texto": "Fundamentals of testing Android apps"
+      },
+      {
+        "url": "https://developer.android.com/reference/kotlin/android/os/StrictMode",
+        "texto": "StrictMode"
+      },
+      {
+        "url": "https://developer.android.com/reference/kotlin/android/os/StrictMode.ThreadPolicy.Builder",
+        "texto": "StrictMode.ThreadPolicy.Builder"
+      },
+      {
+        "url": "https://developer.android.com/reference/kotlin/android/os/StrictMode.ThreadPolicy.Builder#detectall",
+        "texto": "detectAll()"
+      },
+      {
+        "url": "https://developer.android.com/reference/kotlin/android/os/StrictMode.ThreadPolicy.Builder#penaltyflashscreen",
+        "texto": "penaltyFlashScreen()"
+      },
+      {
+        "url": "https://developer.android.com/guide/topics/data/install-location",
+        "texto": "device's SD card"
+      },
+      {
+        "url": "https://play.google.com/store/apps/details?id=com.google.android.apps.accessibility.auditor",
+        "texto": "Accessibility Scanner"
+      },
+      {
+        "url": "https://developer.android.com/reference/kotlin/android/media/AudioManager#requestaudiofocus",
+        "texto": "request audio focus"
+      },
+      {
+        "url": "https://developer.android.com/media/optimize/audio-focus#audio-focus-12",
+        "texto": "Android 12 (API level 31) and higher"
+      },
+      {
+        "url": "https://developer.android.com/media/optimize/audio-focus#audio-focus-change",
+        "texto": "change in audio focus"
+      },
+      {
+        "url": "https://android-developers.googleblog.com/2020/08/playing-nicely-with-media-controls.html",
+        "texto": "Playing nicely with media controls"
+      },
+      {
+        "url": "https://developer.android.com/guide/topics/ui/picture-in-picture#pip_button",
+        "texto": "video playback in picture-in-picture mode"
+      },
+      {
+        "url": "https://developer.android.com/reference/kotlin/android/app/Activity#startactivity",
+        "texto": "startActivity()"
+      },
+      {
+        "url": "https://developer.android.com/develop/ui/compose/sharing/send#using-android-system-sharesheet",
+        "texto": "Use the Android Sharesheet"
+      },
+      {
+        "url": "https://developer.android.com/topic/performance/rendering/inspect-gpu-rendering",
+        "texto": "Profile HWUI rendering"
+      },
+      {
+        "url": "https://support.google.com/googleplay/android-developer/answer/9842757",
+        "texto": "pre-launch report"
+      },
+      {
+        "url": "https://developer.android.com/guide/topics/manifest/uses-sdk-element#ApiLevels",
+        "texto": "latest available SDK"
+      },
+      {
+        "url": "https://developer.android.com/distribute/best-practices/develop/restrictions-non-sdk-interfaces#studio-lint",
+        "texto": "Android Studio lint tool"
+      },
+      {
+        "url": "https://developer.android.com/guide/app-compatibility/restrictions-non-sdk-interfaces#test-for-non-sdk",
+        "texto": "Restrictions on non-SDK interfaces"
+      },
+      {
+        "url": "https://developer.android.com/training/monitoring-device-state/doze-standby#testing_doze_and_app_standby",
+        "texto": "Test with Doze and App Standby"
+      },
+      {
+        "url": "https://developer.android.com/studio/profile/power-profiler",
+        "texto": "Android Studio Power Profiler"
+      },
+      {
+        "url": "https://developer.android.com/topic/performance/power/battery-historian",
+        "texto": "Battery Historian"
+      },
+      {
+        "url": "https://developer.android.com/identity/data/testingbackup",
+        "texto": "Test backup and restore"
+      },
+      {
+        "url": "https://developer.android.com/identity/sign-in/restore-credentials-implementation#test-your-implementation",
+        "texto": "Testing Restore Credentials"
+      },
+      {
+        "url": "https://developer.android.com/training/sign-in/passkeys",
+        "texto": "Credential Manager for Android"
+      },
+      {
+        "url": "https://developer.android.com/training/sign-in/biometric-auth",
+        "texto": "biometric authentication"
+      },
+      {
+        "url": "https://developer.android.com/guide/topics/manifest/application-element",
+        "texto": "application components"
+      },
+      {
+        "url": "https://developer.android.com/training/articles/security-config#CleartextTrafficPermitted",
+        "texto": "disables cleartext traffic"
+      },
+      {
+        "url": "https://developer.android.com/training/articles/security-config",
+        "texto": "network security configuration"
+      },
+      {
+        "url": "https://developer.android.com/training/articles/security-config",
+        "texto": "network security configuration"
+      },
+      {
+        "url": "https://developer.android.com/guide/app-bundle",
+        "texto": "Android App Bundles"
+      },
+      {
+        "url": "https://developer.android.com/privacy-and-security/security-tips#cryptography",
+        "texto": "cryptographic algorithms and a random number generator"
+      },
+      {
+        "url": "https://play.google.com/apps/publish/",
+        "texto": "Google Play Developer Console"
+      },
+      {
+        "url": "https://developer.android.com/docs/quality-guidelines/archive/core/core-app-quality-2026-03-20",
+        "texto": "2026-03-20"
+      },
+      {
+        "url": "https://developer.android.com/docs/quality-guidelines/archive/core/core-app-quality-2021-05-17",
+        "texto": "2021-05-17"
+      },
+      {
+        "url": "https://developer.android.com/docs/quality-guidelines/archive/core/core-app-quality-2021-02-10",
+        "texto": "2021-02-10"
+      }
+    ],
+    "acceso": "accesible",
+    "criterios_oficiales": [
+      {
+        "id": "Consistent_UX",
+        "pruebas": [
+          "T-Consistent_UX",
+          "T-SD_Card"
+        ],
+        "seccion": "Usability"
+      },
+      {
+        "id": "App_Switcher",
+        "pruebas": [
+          "T-App_Switcher",
+          "T-SD_Card"
+        ],
+        "seccion": "Usability"
+      },
+      {
+        "id": "Sleep_Resume",
+        "pruebas": [
+          "T-Sleep_Resume",
+          "T-SD_Card"
+        ],
+        "seccion": "Usability"
+      },
+      {
+        "id": "Lock_Resume",
+        "pruebas": [
+          "T-Lock_Resume",
+          "T-SD_Card"
+        ],
+        "seccion": "Usability"
+      },
+      {
+        "id": "Display_State_Parity",
+        "pruebas": [
+          "T-Orientation_Transitions"
+        ],
+        "seccion": "User interface"
+      },
+      {
+        "id": "Fullscreen_Display",
+        "pruebas": [
+          "T-Orientation_Transitions"
+        ],
+        "seccion": "User interface"
+      },
+      {
+        "id": "Orientation_Transitions",
+        "pruebas": [
+          "T-Orientation_Transitions"
+        ],
+        "seccion": "User interface"
+      },
+      {
+        "id": "Graphic_Quality",
+        "pruebas": [
+          "T-Graphic_Quality"
+        ],
+        "seccion": "Visual quality"
+      },
+      {
+        "id": "Line_Length",
+        "pruebas": [
+          "T-Line_Length"
+        ],
+        "seccion": "Visual quality"
+      },
+      {
+        "id": "Theme_Support",
+        "pruebas": [
+          "T-Theme_Support"
+        ],
+        "seccion": "Visual quality"
+      },
+      {
+        "id": "Back_Button_Nav",
+        "pruebas": [
+          "T-Back_Nav"
+        ],
+        "seccion": "Navigation"
+      },
+      {
+        "id": "Back_Gesture_Nav",
+        "pruebas": [
+          "T-Back_Nav"
+        ],
+        "seccion": "Navigation"
+      },
+      {
+        "id": "State_Preservation",
+        "pruebas": [
+          "T-State_Preservation",
+          "T-Back_Nav"
+        ],
+        "seccion": "Navigation"
+      },
+      {
+        "id": "Notification_Quality",
+        "pruebas": [
+          "T-Notification_Quality"
+        ],
+        "seccion": "Notifications"
+      },
+      {
+        "id": "Conversation_Quality",
+        "pruebas": [
+          "T-Notification_Quality"
+        ],
+        "seccion": "Notifications"
+      },
+      {
+        "id": "Touch_Target_Size",
+        "pruebas": [
+          "T-Touch_Target_Size"
+        ],
+        "seccion": "Accessibility"
+      },
+      {
+        "id": "Visual_Contrast",
+        "pruebas": [
+          "T-Visual_Contrast"
+        ],
+        "seccion": "Accessibility"
+      },
+      {
+        "id": "Content_Description",
+        "pruebas": [
+          "T-Content_Description"
+        ],
+        "seccion": "Accessibility"
+      },
+      {
+        "id": "Audio_Playback_Start",
+        "pruebas": [
+          "T-Audio_Playback_Start"
+        ],
+        "seccion": "Audio"
+      },
+      {
+        "id": "Audio_Focus_Request",
+        "pruebas": [
+          "T-Audio_Focus_Request"
+        ],
+        "seccion": "Audio"
+      },
+      {
+        "id": "Audio_Focus_Change",
+        "pruebas": [
+          "T-Audio_Focus_Change"
+        ],
+        "seccion": "Audio"
+      },
+      {
+        "id": "Audio_Playback_Background",
+        "pruebas": [
+          "T-Audio_Playback_Background"
+        ],
+        "seccion": "Audio"
+      },
+      {
+        "id": "Audio_Notification_Style",
+        "pruebas": [
+          "T-Audio_Notification_Style"
+        ],
+        "seccion": "Audio"
+      },
+      {
+        "id": "Audio_Playback_Resume",
+        "pruebas": [
+          "T-Audio_Playback_Resume"
+        ],
+        "seccion": "Audio"
+      },
+      {
+        "id": "Video_PiP",
+        "pruebas": [
+          "T-Video_PiP"
+        ],
+        "seccion": "Video"
+      },
+      {
+        "id": "Video_Encoding",
+        "pruebas": [
+          "T-Video_Encoding"
+        ],
+        "seccion": "Video"
+      },
+      {
+        "id": "Video_Playback_Background",
+        "pruebas": [
+          "T-Video_Playback_Background"
+        ],
+        "seccion": "Video"
+      },
+      {
+        "id": "System_Sharesheet",
+        "pruebas": [
+          "T-System_Sharesheet"
+        ],
+        "seccion": "Sharing"
+      },
+      {
+        "id": "Background_Service_Optimization",
+        "pruebas": [
+          "T-Background_Service_Optimization"
+        ],
+        "seccion": "Background services"
+      },
+      {
+        "id": "App_Startup_Time",
+        "pruebas": [
+          "T-App_Startup_Time"
+        ],
+        "seccion": "Performance"
+      },
+      {
+        "id": "Rendering_Performance",
+        "pruebas": [
+          "T-Rendering_Performance"
+        ],
+        "seccion": "Performance"
+      },
+      {
+        "id": "StrictMode_Compliance",
+        "pruebas": [
+          "T-StrictMode_Compliance"
+        ],
+        "seccion": "Performance"
+      },
+      {
+        "id": "Stability_ANR",
+        "pruebas": [
+          "T-Stability_ANR"
+        ],
+        "seccion": "Stability"
+      },
+      {
+        "id": "Android_Platform_Compatibility",
+        "pruebas": [
+          "T-Android_Platform_Compatibility"
+        ],
+        "seccion": "SDK"
+      },
+      {
+        "id": "Target_SDK_Version",
+        "pruebas": [
+          "T-Target_SDK_Version"
+        ],
+        "seccion": "SDK"
+      },
+      {
+        "id": "Compile_SDK_Version",
+        "pruebas": [
+          "T-Target_SDK_Version"
+        ],
+        "seccion": "SDK"
+      },
+      {
+        "id": "SDK_Maintenance",
+        "pruebas": [
+          "T-SDK_Maintenance",
+          "T-Non_SDK_Interfaces"
+        ],
+        "seccion": "SDK"
+      },
+      {
+        "id": "Non_SDK_Interfaces",
+        "pruebas": [
+          "T-Non_SDK_Interfaces"
+        ],
+        "seccion": "SDK"
+      },
+      {
+        "id": "Production_Build_Quality",
+        "pruebas": [
+          "T-Production_Build_Quality"
+        ],
+        "seccion": "SDK"
+      },
+      {
+        "id": "Power_Management",
+        "pruebas": [
+          "T-Power_Management"
+        ],
+        "seccion": "Battery"
+      },
+      {
+        "id": "Minimize_Permissions",
+        "pruebas": [
+          "T-Minimize_Permissions"
+        ],
+        "seccion": "Permissions"
+      },
+      {
+        "id": "Sensitive_Permissions",
+        "pruebas": [
+          "T-Sensitive_Permissions"
+        ],
+        "seccion": "Permissions"
+      },
+      {
+        "id": "Runtime_Permissions",
+        "pruebas": [
+          "T-Runtime_Permissions"
+        ],
+        "seccion": "Permissions"
+      },
+      {
+        "id": "Permission_Rationale",
+        "pruebas": [
+          "T-Permission_Rationale"
+        ],
+        "seccion": "Permissions"
+      },
+      {
+        "id": "Graceful_Degradation",
+        "pruebas": [
+          "T-Graceful_Degradation"
+        ],
+        "seccion": "Permissions"
+      },
+      {
+        "id": "Sensitive_Data_Storage",
+        "pruebas": [
+          "T-Sensitive_Data_Storage",
+          "T-Sensitive_Data_Handling"
+        ],
+        "seccion": "Data and files"
+      },
+      {
+        "id": "Sensitive_Data_Logging",
+        "pruebas": [
+          "T-Sensitive_Data_Logging"
+        ],
+        "seccion": "Data and files"
+      },
+      {
+        "id": "Hardware_IDs",
+        "pruebas": [
+          "T-Hardware_IDs"
+        ],
+        "seccion": "Data and files"
+      },
+      {
+        "id": "App_Data_Backup",
+        "pruebas": [
+          "T-App_Data_Backup"
+        ],
+        "seccion": "Data backup and restoration"
+      },
+      {
+        "id": "App_Logins_Restoration",
+        "pruebas": [
+          "T-App_Logins_Restoration"
+        ],
+        "seccion": "Data backup and restoration"
+      },
+      {
+        "id": "Autofill_Hints",
+        "pruebas": [
+          "T-Autofill_Hints"
+        ],
+        "seccion": "Identity"
+      },
+      {
+        "id": "Credential_Manager",
+        "pruebas": [
+          "T-Credential_Manager"
+        ],
+        "seccion": "Identity"
+      },
+      {
+        "id": "Biometric_Authentication",
+        "pruebas": [
+          "T-Biometric_Authentication"
+        ],
+        "seccion": "Identity"
+      },
+      {
+        "id": "Component_Export",
+        "pruebas": [
+          "T-Component_Export"
+        ],
+        "seccion": "App components"
+      },
+      {
+        "id": "Component_Permissions",
+        "pruebas": [
+          "T-Component_Permissions"
+        ],
+        "seccion": "App components"
+      },
+      {
+        "id": "Component_Protection",
+        "pruebas": [
+          "T-Component_Protection"
+        ],
+        "seccion": "App components"
+      },
+      {
+        "id": "Network_Security_Traffic",
+        "pruebas": [
+          "T-Network_Security_Traffic"
+        ],
+        "seccion": "Networking"
+      },
+      {
+        "id": "Network_Security_Configuration",
+        "pruebas": [
+          "T-Network_Security_Configuration"
+        ],
+        "seccion": "Networking"
+      },
+      {
+        "id": "Security_Provider_Initialization",
+        "pruebas": [
+          "T-Security_Provider_Initialization"
+        ],
+        "seccion": "Networking"
+      },
+      {
+        "id": "WebView_Asset_Loader",
+        "pruebas": [
+          "T-WebView_Asset_Loader",
+          "T-WebView_Navigation"
+        ],
+        "seccion": "WebViews"
+      },
+      {
+        "id": "WebView_JavaScript",
+        "pruebas": [
+          "T-WebView_JavaScript",
+          "T-WebView_Navigation"
+        ],
+        "seccion": "WebViews"
+      },
+      {
+        "id": "App_Bundles",
+        "pruebas": [
+          "T-App_Bundles"
+        ],
+        "seccion": "Execution"
+      },
+      {
+        "id": "Cryptographic_Algorithms",
+        "pruebas": [
+          "T-Cryptographic_Algorithms"
+        ],
+        "seccion": "Cryptography"
+      },
+      {
+        "id": "Play_Content_Policies",
+        "pruebas": [
+          "T-Play_Content_Policies"
+        ],
+        "seccion": "Policies"
+      },
+      {
+        "id": "Play_Content_Rating",
+        "pruebas": [
+          "T-Play_Content_Policies"
+        ],
+        "seccion": "Policies"
+      },
+      {
+        "id": "Play_Feature_Graphic",
+        "pruebas": [
+          "T-Play_Feature_Graphic",
+          "T-Play_Graphic_Assets"
+        ],
+        "seccion": "App details page"
+      },
+      {
+        "id": "Play_Device_References",
+        "pruebas": [
+          "T-Play_Graphic_Assets"
+        ],
+        "seccion": "App details page"
+      },
+      {
+        "id": "Play_Misleading_Content",
+        "pruebas": [
+          "T-Play_Graphic_Assets"
+        ],
+        "seccion": "App details page"
+      },
+      {
+        "id": "Play_User_Reviews",
+        "pruebas": [
+          "T-Play_Content_Policies"
+        ],
+        "seccion": "User support"
+      }
+    ]
+  },
+  {
+    "url": "https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/tier-3",
+    "consultada_utc": "2026-11-18T07:15:54+00:00",
+    "http": 200,
+    "final": "https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/tier-3",
+    "sha256": "fd2f7237fee586ed7e5662f816b8756c0d516eb00463d327be322e80c98b31c4",
+    "titulo": "Tier 3 — Adaptive ready",
+    "actualizada": "2026-11-13",
+    "enlaces": [
+      {
+        "url": "https://developer.android.com/docs/quality-guidelines/core-app-quality",
+        "texto": "core app quality"
+      },
+      {
+        "url": "https://developer.android.com/docs/quality-guidelines/core-app-quality#user_experience",
+        "texto": "User experience"
+      },
+      {
+        "url": "https://developer.android.com/guide/practices/enhanced-letterboxing",
+        "texto": "letterboxed"
+      },
+      {
+        "url": "https://developer.android.com/guide/topics/manifest/supports-screens-element#compat-mode",
+        "texto": "compatibility mode"
+      },
+      {
+        "url": "https://developer.android.com/develop/ui/compose/layouts/adaptive/support-multi-window-mode",
+        "texto": "Support multi-window mode"
+      },
+      {
+        "url": "https://developer.android.com/develop/ui/compose/layouts/adaptive/support-multi-window-mode#testing",
+        "texto": "Multi-window mode verification"
+      },
+      {
+        "url": "https://developer.android.com/develop/ui/compose/layouts/adaptive/support-multi-window-mode#multi-resume",
+        "texto": "multi-resume"
+      },
+      {
+        "url": "https://developer.android.com/develop/ui/compose/layouts/adaptive/support-multi-window-mode#lifecycle",
+        "texto": "Activity lifecycle in multi-window mode"
+      },
+      {
+        "url": "https://developer.android.com/media/grow/media-projection",
+        "texto": "media projection"
+      },
+      {
+        "url": "https://developer.android.com/guide/topics/large-screens/input-compatibility-large-screens#stylus",
+        "texto": "Stylus"
+      },
+      {
+        "url": "https://developer.android.com/guide/topics/large-screens/input-compatibility-large-screens",
+        "texto": "Input compatibility on large screens"
+      },
+      {
+        "url": "https://developer.android.com/reference/kotlin/android/webkit/WebView",
+        "texto": "WebView"
+      },
+      {
+        "url": "https://developer.android.com/reference/kotlin/android/widget/EditText",
+        "texto": "EditText"
+      },
+      {
+        "url": "https://developer.android.com/guide/practices/enhanced-letterboxing",
+        "texto": "letterboxed"
+      },
+      {
+        "url": "https://developer.android.com/guide/topics/manifest/supports-screens-element#compat-mode",
+        "texto": "compatibility mode"
+      },
+      {
+        "url": "https://developer.android.com/guide/topics/manifest/activity-element#screen",
+        "texto": "android:screenOrientation"
+      },
+      {
+        "url": "https://developer.android.com/guide/topics/manifest/application-element#resizeableActivity",
+        "texto": "android:resizeableActivity=\"false\""
+      },
+      {
+        "url": "https://developer.android.com/develop/ui/compose/layouts/adaptive/support-multi-window-mode#split-screen_mode_activation",
+        "texto": "multi-window mode"
+      },
+      {
+        "url": "https://developer.android.com/reference/kotlin/android/webkit/WebView",
+        "texto": "WebView"
+      }
+    ],
+    "acceso": "accesible",
+    "criterios_oficiales": [
+      {
+        "id": "Config_Changes",
+        "pruebas": [
+          "T-Config_Orientation",
+          "T-Config_State"
+        ],
+        "seccion": "Configuration and continuity"
+      },
+      {
+        "id": "Config_Combinations",
+        "pruebas": [
+          "T-Config_Combinations"
+        ],
+        "seccion": "Configuration and continuity"
+      },
+      {
+        "id": "Multi-Window_Functionality",
+        "pruebas": [
+          "T-Multi-Window_Functionality"
+        ],
+        "seccion": "Multi-window mode and multi-resume"
+      },
+      {
+        "id": "Multi-Resume",
+        "pruebas": [
+          "T-Multi-Window_Focus",
+          "T-Multi-Window_Resources"
+        ],
+        "seccion": "Multi-window mode and multi-resume"
+      },
+      {
+        "id": "Camera_Preview",
+        "pruebas": [
+          "T-Camera_Preview"
+        ],
+        "seccion": "Camera preview and media projection"
+      },
+      {
+        "id": "Media_Projection",
+        "pruebas": [
+          "T-Media_Projection"
+        ],
+        "seccion": "Camera preview and media projection"
+      },
+      {
+        "id": "Keyboard_Input",
+        "pruebas": [
+          "T-Keyboard_Input"
+        ],
+        "seccion": "Keyboard, mouse, and trackpad"
+      },
+      {
+        "id": "Mouse_Trackpad_Basic",
+        "pruebas": [
+          "T-Mouse_Trackpad_Basic"
+        ],
+        "seccion": "Keyboard, mouse, and trackpad"
+      },
+      {
+        "id": "Stylus_Basic",
+        "pruebas": [
+          "T-Stylus_Basic"
+        ],
+        "seccion": "Stylus"
+      },
+      {
+        "id": "Stylus_Text_Input",
+        "pruebas": [
+          "T-Stylus_Text_Input"
+        ],
+        "seccion": "Stylus"
+      }
+    ]
+  },
+  {
+    "url": "https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/tier-2",
+    "consultada_utc": "2026-11-18T07:15:55+00:00",
+    "http": 200,
+    "final": "https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/tier-2",
+    "sha256": "76f366b52c095480c24e3b6dae5b9c0281c2ae994f75be2e98e7d5c31820b9f6",
+    "titulo": "Tier 2 — Adaptive optimized",
+    "actualizada": "2026-11-13",
+    "enlaces": [
+      {
+        "url": "https://developer.android.com/guide/topics/large-screens/migrate-to-responsive-layouts",
+        "texto": "Migrate your UI to responsive layouts"
+      },
+      {
+        "url": "https://developer.android.com/develop/ui/compose/layouts/adaptive/window-size-classes",
+        "texto": "window size classes"
+      },
+      {
+        "url": "https://developer.android.com/develop/ui/compose/layouts/adaptive/canonical-layouts",
+        "texto": "Canonical layouts"
+      },
+      {
+        "url": "https://developer.android.com/develop/ui/compose/layouts/adaptive/list-detail",
+        "texto": "ListDetailPaneScaffold"
+      },
+      {
+        "url": "https://developer.android.com/develop/ui/views/layout/activity-embedding",
+        "texto": "Activity embedding"
+      },
+      {
+        "url": "https://m3.material.io/components/bottom-sheets/guidelines#3a8100a2-6801-41aa-af59-a1c520f18888",
+        "texto": "Responsive layout"
+      },
+      {
+        "url": "https://m3.material.io/components/bottom-sheets/guidelines",
+        "texto": "Bottom sheets"
+      },
+      {
+        "url": "https://m3.material.io/components/buttons/guidelines#f413cc7b-ddfa-420d-98b8-5d582f250686",
+        "texto": "Adaptive design"
+      },
+      {
+        "url": "https://m3.material.io/components/buttons/guidelines",
+        "texto": "Buttons"
+      },
+      {
+        "url": "https://m3.material.io/components/text-fields/guidelines#e02794db-ef97-4d04-a9bc-3226e28d37b0",
+        "texto": "Adaptive design"
+      },
+      {
+        "url": "https://m3.material.io/components/text-fields/guidelines",
+        "texto": "Text fields"
+      },
+      {
+        "url": "https://m3.material.io/components/menus/overview",
+        "texto": "Menus"
+      },
+      {
+        "url": "https://m3.material.io/components/menus/guidelines",
+        "texto": "Menus"
+      },
+      {
+        "url": "https://m3.material.io/components/navigation-rail/overview",
+        "texto": "Navigation rail"
+      },
+      {
+        "url": "https://m3.material.io/components/navigation-drawer/overview",
+        "texto": "Navigation drawer"
+      },
+      {
+        "url": "https://m3.material.io/components/dialogs/overview",
+        "texto": "Dialogs"
+      },
+      {
+        "url": "https://m3.material.io/foundations/designing/structure#dab862b1-e042-4c40-b680-b484b9f077f6",
+        "texto": "Target sizes"
+      },
+      {
+        "url": "https://developer.android.com/reference/kotlin/android/view/View#touch-mode",
+        "texto": "Touch Mode"
+      },
+      {
+        "url": "https://developer.android.com/guide/topics/ui/accessibility",
+        "texto": "Build more accessible apps"
+      },
+      {
+        "url": "https://developer.android.com/guide/topics/large-screens/keyboard-mouse-and-trackpad-tier-2",
+        "texto": "Keyboard, mouse, and trackpad"
+      },
+      {
+        "url": "https://play.google.com/store/apps/details?id=com.google.android.apps.accessibility.auditor",
+        "texto": "Accessibility Scanner"
+      },
+      {
+        "url": "https://developer.android.com/develop/ui/compose/touch-input/focus",
+        "texto": "Compose focus documentation"
+      }
+    ],
+    "acceso": "accesible",
+    "criterios_oficiales": [
+      {
+        "id": "Responsive_adaptive_layouts",
+        "pruebas": [
+          "T-Layout_Flow"
+        ],
+        "seccion": "User interface"
+      },
+      {
+        "id": "UI_Secondary_Elements",
+        "pruebas": [
+          "T-Layout_Flow"
+        ],
+        "seccion": "User interface"
+      },
+      {
+        "id": "Touch_Targets",
+        "pruebas": [
+          "T-Touch_Targets"
+        ],
+        "seccion": "User interface"
+      },
+      {
+        "id": "Drawable_Focus",
+        "pruebas": [
+          "T-Drawable_Focus"
+        ],
+        "seccion": "User interface"
+      },
+      {
+        "id": "Keyboard_Navigation",
+        "pruebas": [
+          "T-Keyboard_Navigation"
+        ],
+        "seccion": "Keyboard, mouse, and trackpad"
+      },
+      {
+        "id": "Keyboard_Shortcuts",
+        "pruebas": [
+          "T-Keyboard_Shortcuts"
+        ],
+        "seccion": "Keyboard, mouse, and trackpad"
+      },
+      {
+        "id": "Keyboard_Media_Playback",
+        "pruebas": [
+          "T-Keyboard_Media_Playback"
+        ],
+        "seccion": "Keyboard, mouse, and trackpad"
+      },
+      {
+        "id": "Keyboard_Send",
+        "pruebas": [
+          "T-Keyboard_Send"
+        ],
+        "seccion": "Keyboard, mouse, and trackpad"
+      },
+      {
+        "id": "Keyboard_Exit",
+        "pruebas": [
+          "T-Keyboard_Exit"
+        ],
+        "seccion": "Keyboard, mouse, and trackpad"
+      },
+      {
+        "id": "Context_Menus",
+        "pruebas": [
+          "T-Context_Menus"
+        ],
+        "seccion": "Keyboard, mouse, and trackpad"
+      },
+      {
+        "id": "Content_Zoom",
+        "pruebas": [
+          "T-Content_Zoom"
+        ],
+        "seccion": "Keyboard, mouse, and trackpad"
+      },
+      {
+        "id": "Hover_States",
+        "pruebas": [
+          "T-Hover_States"
+        ],
+        "seccion": "Keyboard, mouse, and trackpad"
+      }
+    ]
+  },
+  {
+    "url": "https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/tier-1",
+    "consultada_utc": "2026-11-18T07:15:58+00:00",
+    "http": 200,
+    "final": "https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/tier-1",
+    "sha256": "b28cff678f643c935a1d0e4a7bb63822a6d5ff2afb86bcb155c9bba33d37370d",
+    "titulo": "Tier 1 — Adaptive differentiated",
+    "actualizada": "2026-11-13",
+    "enlaces": [
+      {
+        "url": "https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/experiences/desktop",
+        "texto": "Desktop"
+      },
+      {
+        "url": "https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/experiences/foldables",
+        "texto": "Foldables"
+      },
+      {
+        "url": "https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/experiences/camera-audio",
+        "texto": "Camera • Audio"
+      },
+      {
+        "url": "https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/experiences/stylus",
+        "texto": "Stylus"
+      },
+      {
+        "url": "https://developer.android.com/docs/quality-guidelines/car-app-quality",
+        "texto": "Cars"
+      },
+      {
+        "url": "https://developer.android.com/docs/quality-guidelines/tv-app-quality",
+        "texto": "TV"
+      },
+      {
+        "url": "https://developer.android.com/docs/quality-guidelines/android-xr",
+        "texto": "XR"
+      },
+      {
+        "url": "https://developer.android.com/games/pgs/quality",
+        "texto": "Games"
+      },
+      {
+        "url": "https://developer.android.com/docs/quality-guidelines/widget-quality",
+        "texto": "Widgets"
+      }
+    ],
+    "acceso": "accesible",
+    "criterios_oficiales": []
+  },
+  {
+    "url": "https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/experiences/desktop",
+    "consultada_utc": "2026-11-18T07:15:59+00:00",
+    "http": 200,
+    "final": "https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/experiences/desktop",
+    "sha256": "e051cce5a18efac6551ab6297435f9c65bf0e964f622c1c937ecb0b82b54100d",
+    "titulo": "Desktop",
+    "actualizada": "2026-11-13",
+    "enlaces": [
+      {
+        "url": "https://m3.material.io/foundations/adaptive-design/canonical-layouts#e6337592-71a6-4572-ac5a-15316bb64b8b",
+        "texto": "list-detail"
+      },
+      {
+        "url": "https://developer.android.com/reference/kotlin/android/app/Activity#requestfullscreenmode",
+        "texto": "Activity#requestFullscreenMode()"
+      },
+      {
+        "url": "https://developer.android.com/design/ui/desktop/guides/interaction/keyboard",
+        "texto": "Keyboard interaction"
+      },
+      {
+        "url": "https://developer.android.com/guide/topics/ui/picture-in-picture",
+        "texto": "Picture-in-picture (PiP) support"
+      },
+      {
+        "url": "https://developer.android.com/reference/kotlin/android/content/Intent#flag_activity_launch_adjacent",
+        "texto": "FLAG_ACTIVITY_LAUNCH_ADJACENT"
+      },
+      {
+        "url": "https://developer.android.com/develop/ui/compose/layouts/adaptive/support-multi-window-mode#multi-instance",
+        "texto": "Multi-instance"
+      },
+      {
+        "url": "https://developer.android.com/develop/ui/compose/layouts/adaptive/support-multi-window-mode",
+        "texto": "Support multi-window mode."
+      },
+      {
+        "url": "https://developer.android.com/develop/ui/views/touch-and-input/drag-drop",
+        "texto": "Enable drag and drop"
+      },
+      {
+        "url": "https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/experiences/stylus#Stylus_Drag_Drop",
+        "texto": "Stylus_Drag_Drop"
+      },
+      {
+        "url": "https://developer.android.com/develop/ui/views/touch-and-input/drag-drop/drophelper",
+        "texto": "DropHelper for simplified drag and drop"
+      },
+      {
+        "url": "https://developer.android.com/design/ui/desktop/guides/interaction/cursors",
+        "texto": "Cursors"
+      },
+      {
+        "url": "https://developer.android.com/reference/kotlin/android/view/PointerIcon",
+        "texto": "PointerIcon"
+      },
+      {
+        "url": "https://chromeos.dev/en/android/pointer-styling",
+        "texto": "Mouse pointer icons"
+      },
+      {
+        "url": "https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/experiences/stylus#T-Stylus_Drag_Drop",
+        "texto": "T-Stylus_Drag_Drop"
+      },
+      {
+        "url": "https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/experiences/stylus#T-Stylus_Drag_Drop",
+        "texto": "T-Stylus_Drag_Drop"
+      }
+    ],
+    "acceso": "accesible",
+    "criterios_oficiales": [
+      {
+        "id": "Scrollbar_Display",
+        "pruebas": [
+          "T-Scrollbar_Display"
+        ],
+        "seccion": "User experience"
+      },
+      {
+        "id": "Hover_Parity",
+        "pruebas": [
+          "T-Hover_Parity"
+        ],
+        "seccion": "User experience"
+      },
+      {
+        "id": "Desktop_Menus",
+        "pruebas": [
+          "T-Desktop_Menus"
+        ],
+        "seccion": "User experience"
+      },
+      {
+        "id": "UI_Config",
+        "pruebas": [
+          "T-UI_Config"
+        ],
+        "seccion": "User experience"
+      },
+      {
+        "id": "Request_Fullscreen_Mode",
+        "pruebas": [
+          "T-Request_Fullscreen_Mode"
+        ],
+        "seccion": "User experience"
+      },
+      {
+        "id": "Keyboard_Navigation",
+        "pruebas": [
+          "T-Keyboard_Navigation"
+        ],
+        "seccion": "Keyboard, mouse, and trackpad"
+      },
+      {
+        "id": "Keyboard_Parity",
+        "pruebas": [
+          "T-Keyboard_Parity"
+        ],
+        "seccion": "Keyboard, mouse, and trackpad"
+      },
+      {
+        "id": "Input_Combinations",
+        "pruebas": [
+          "T-Input_Combinations"
+        ],
+        "seccion": "Keyboard, mouse, and trackpad"
+      },
+      {
+        "id": "Triple_Click",
+        "pruebas": [
+          "T-Triple_Click"
+        ],
+        "seccion": "Keyboard, mouse, and trackpad"
+      },
+      {
+        "id": "Multitasking_Scenarios",
+        "pruebas": [
+          "T-Multitasking_PiP",
+          "T-Multitasking_Split-Screen",
+          "T-Multitasking_Attachments"
+        ],
+        "seccion": "Multitasking and multi-instance"
+      },
+      {
+        "id": "Multitasking_PiP",
+        "pruebas": [
+          "T-Multitasking_PiP"
+        ],
+        "seccion": "Multitasking and multi-instance"
+      },
+      {
+        "id": "Multi-Instance",
+        "pruebas": [
+          "T-Multi-Instance"
+        ],
+        "seccion": "Multitasking and multi-instance"
+      },
+      {
+        "id": "Drag_Drop_Support",
+        "pruebas": [
+          "T-Drag_Drop_Support"
+        ],
+        "seccion": "Drag and drop"
+      },
+      {
+        "id": "Printing_Support",
+        "pruebas": [
+          "T-Printing_Support"
+        ],
+        "seccion": "Printing and file management"
+      },
+      {
+        "id": "File_Management_Basics",
+        "pruebas": [
+          "T-File_Management_Basics"
+        ],
+        "seccion": "Printing and file management"
+      },
+      {
+        "id": "File_Picker",
+        "pruebas": [
+          "T-File_Picker"
+        ],
+        "seccion": "Printing and file management"
+      },
+      {
+        "id": "File_Handlers",
+        "pruebas": [
+          "T-File_Handlers"
+        ],
+        "seccion": "Printing and file management"
+      },
+      {
+        "id": "Custom_Cursors",
+        "pruebas": [
+          "T-Custom_Cursors"
+        ],
+        "seccion": "Cursors"
+      },
+      {
+        "id": "Cursor_Target_Size",
+        "pruebas": [
+          "T-Cursor_Target_Size"
+        ],
+        "seccion": "Cursors"
+      },
+      {
+        "id": "Cross_Device_Handoff",
+        "pruebas": [
+          "T-Cross_Device_Handoff"
+        ],
+        "seccion": "Cross-device"
+      },
+      {
+        "id": "Offline_Support",
+        "pruebas": [
+          "T-Offline_Support"
+        ],
+        "seccion": "Offline support"
+      },
+      {
+        "id": "Web_Transition",
+        "pruebas": [
+          "T-Web_Transition"
+        ],
+        "seccion": "App-to-web"
+      }
+    ]
+  },
+  {
+    "url": "https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/experiences/foldables",
+    "consultada_utc": "2026-11-18T07:16:00+00:00",
+    "http": 200,
+    "final": "https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/experiences/foldables",
+    "sha256": "aeee0c6d4be9e99b55c02935e76ede28793d40d000e293ebf3f1a078bf3954d1",
+    "titulo": "Foldables",
+    "actualizada": "2026-11-13",
+    "enlaces": [
+      {
+        "url": "https://developer.android.com/develop/ui/compose/layouts/adaptive/foldables/learn-about-foldables",
+        "texto": "Learn about foldables"
+      },
+      {
+        "url": "https://developer.android.com/guide/topics/ui/picture-in-picture",
+        "texto": "Picture-in-picture (PiP) support"
+      },
+      {
+        "url": "https://developer.android.com/develop/ui/compose/layouts/adaptive/support-multi-window-mode#multi-instance",
+        "texto": "Multi-instance"
+      },
+      {
+        "url": "https://developer.android.com/develop/ui/compose/layouts/adaptive/support-multi-window-mode",
+        "texto": "Support multi-window mode."
+      }
+    ],
+    "acceso": "accesible",
+    "criterios_oficiales": [
+      {
+        "id": "Foldables_Postures",
+        "pruebas": [
+          "T-Foldables_Postures"
+        ],
+        "seccion": "Postures and states"
+      },
+      {
+        "id": "Foldables_Camera",
+        "pruebas": [
+          "T-Foldables_Camera"
+        ],
+        "seccion": "Postures and states"
+      },
+      {
+        "id": "Foldables_Multitasking_Scenarios",
+        "pruebas": [
+          "T-Foldables_PiP",
+          "T-Foldables_Attachments"
+        ],
+        "seccion": "Multitasking and multi-instance"
+      },
+      {
+        "id": "Foldables_PiP",
+        "pruebas": [
+          "T-Foldables_PiP"
+        ],
+        "seccion": "Multitasking and multi-instance"
+      },
+      {
+        "id": "Foldables_Multi-Instance",
+        "pruebas": [
+          "T-Foldables_Multi-Instance"
+        ],
+        "seccion": "Multitasking and multi-instance"
+      }
+    ]
+  },
+  {
+    "url": "https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/experiences/camera-audio",
+    "consultada_utc": "2026-11-18T07:16:01+00:00",
+    "http": 200,
+    "final": "https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/experiences/camera-audio",
+    "sha256": "0460db981996bb30d38a174a56108bde74f8767e2a897d65a7ec9b62f6a42e0a",
+    "titulo": "Camera • Audio",
+    "actualizada": "2026-11-13",
+    "enlaces": [
+      {
+        "url": "https://developer.android.com/media/platform/mediaplayer/background",
+        "texto": "background playback"
+      },
+      {
+        "url": "https://android-developers.googleblog.com/2020/08/playing-nicely-with-media-controls",
+        "texto": "Playing nicely with media controls"
+      }
+    ],
+    "acceso": "accesible",
+    "criterios_oficiales": [
+      {
+        "id": "Camera_Switcher",
+        "pruebas": [
+          "T-Camera_Switcher"
+        ],
+        "seccion": "Camera"
+      },
+      {
+        "id": "Audio_Switcher",
+        "pruebas": [
+          "T-Audio_Switcher"
+        ],
+        "seccion": "Audio"
+      },
+      {
+        "id": "Audio_Background_Playback",
+        "pruebas": [
+          "T-Audio_Background_Playback"
+        ],
+        "seccion": "Audio"
+      }
+    ]
+  },
+  {
+    "url": "https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/experiences/stylus",
+    "consultada_utc": "2026-11-18T07:16:03+00:00",
+    "http": 200,
+    "final": "https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/experiences/stylus",
+    "sha256": "c122512f148ed82bac9438db5c7a792c9cb95a7a5d2c5c005bf19652f641e857",
+    "titulo": "Stylus",
+    "actualizada": "2026-11-13",
+    "enlaces": [
+      {
+        "url": "https://developer.android.com/develop/ui/views/touch-and-input/drag-drop",
+        "texto": "Enable drag and drop"
+      },
+      {
+        "url": "https://developer.android.com/develop/ui/compose/touch-input/stylus-input/advanced-stylus-features#low-latency",
+        "texto": "Advanced stylus features"
+      }
+    ],
+    "acceso": "accesible",
+    "criterios_oficiales": [
+      {
+        "id": "Stylus_Draw_Write",
+        "pruebas": [
+          "T-Stylus_Draw_Write"
+        ],
+        "seccion": "Stylus"
+      },
+      {
+        "id": "Stylus_Drag_Drop",
+        "pruebas": [
+          "T-Stylus_Drag_Drop"
+        ],
+        "seccion": "Stylus"
+      },
+      {
+        "id": "Stylus_Enhanced",
+        "pruebas": [
+          "T-Stylus_Enhanced"
+        ],
+        "seccion": "Stylus"
+      }
+    ]
+  }
+]

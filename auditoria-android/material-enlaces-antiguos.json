@@ -1,0 +1,100 @@
+﻿[
+    {
+        "solicitada":  "https://m3.material.io/components/bottom-app-bar",
+        "observada":  {
+                          "url":  "https://m3.material.io/components/bottom-app-bar",
+                          "title":  "Material Design",
+                          "main":  "This page cannot be found\n\nTry a different destination or head back to the homepage.",
+                          "content":  [
+
+                                      ]
+                      }
+    },
+    {
+        "solicitada":  "https://m3.material.io/components/bottom-app-bar/overview",
+        "observada":  {
+                          "url":  "https://m3.material.io/components/toolbars/overview",
+                          "title":  "Toolbars – Material Design 3",
+                          "main":  "Toolbars\nToolbars display frequently used actions relevant to the current page\nResources\nandroid\nandroid\nandroid\n+5\ninfo\nOverview\nstyle\nSpecs\ndesign_services\nGuidelines\naccessibili",
+                          "content":  [
+                                          "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/4dc1681d-978a-4927-9ffa-8e2bd3796f64.json"
+                                      ]
+                      }
+    },
+    {
+        "solicitada":  "https://m3.material.io/components/top-app-bar",
+        "observada":  {
+                          "url":  "https://m3.material.io/components/top-app-bar",
+                          "title":  "Material Design",
+                          "main":  "This page cannot be found\n\nTry a different destination or head back to the homepage.",
+                          "content":  [
+
+                                      ]
+                      }
+    },
+    {
+        "solicitada":  "https://m3.material.io/foundations/accessible-design/design-to-implementation",
+        "observada":  {
+                          "url":  "https://m3.material.io/foundations/accessible-design/design-to-implementation",
+                          "title":  "Material Design",
+                          "main":  "This page cannot be found\n\nTry a different destination or head back to the homepage.",
+                          "content":  [
+
+                                      ]
+                      }
+    },
+    {
+        "solicitada":  "https://m3.material.io/styles/color/the-color-system/accessibility",
+        "observada":  {
+                          "url":  "https://m3.material.io/styles/color/roles/accessibility",
+                          "title":  "Color roles - Material Design 3",
+                          "main":  "Color roles\nThere are 26 standard color roles organized into six groups: primary, secondary, tertiary, error, surface, and outline",
+                          "content":  [
+                                          "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/ced25aa3-a367-44c6-a47e-439bc9e59d68.json"
+                                      ]
+                      }
+    },
+    {
+        "solicitada":  "https://m3.material.io/styles/color/the-color-system/color-roles",
+        "observada":  {
+                          "url":  "https://m3.material.io/styles/color/roles/color-roles",
+                          "title":  "Color roles - Material Design 3",
+                          "main":  "Color roles\nThere are 26 standard color roles organized into six groups: primary, secondary, tertiary, error, surface, and outline",
+                          "content":  [
+                                          "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/ced25aa3-a367-44c6-a47e-439bc9e59d68.json"
+                                      ]
+                      }
+    },
+    {
+        "solicitada":  "https://m3.material.io/styles/color/the-color-system/custom-colors",
+        "observada":  {
+                          "url":  "https://m3.material.io/styles/color/roles/custom-colors",
+                          "title":  "Color roles - Material Design 3",
+                          "main":  "Color roles\nThere are 26 standard color roles organized into six groups: primary, secondary, tertiary, error, surface, and outline",
+                          "content":  [
+                                          "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/ced25aa3-a367-44c6-a47e-439bc9e59d68.json"
+                                      ]
+                      }
+    },
+    {
+        "solicitada":  "https://m3.material.io/styles/shape/shape-scale-tokens",
+        "observada":  {
+                          "url":  "https://m3.material.io/styles/shape/shape-morph",
+                          "title":  "Shape - Material Design 3",
+                          "main":  "Shape\nThe M3 shape system includes original shapes, a corner radius scale, and built-in shape morphing\nOverview \u0026 principles\nCorner radius scale\nShape morph\nOn this page\nUsing shap",
+                          "content":  [
+                                          "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/5e04e8f6-7da6-475e-a1b0-3818021c0cea.json"
+                                      ]
+                      }
+    },
+    {
+        "solicitada":  "https://m3.material.io/theme-builder",
+        "observada":  {
+                          "url":  "https://material-foundation.github.io/material-theme-builder/",
+                          "title":  "Material Theme Builder",
+                          "content":  [
+
+                                      ]
+                      }
+    }
+]

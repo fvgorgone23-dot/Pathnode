@@ -1,0 +1,22 @@
+{
+  "fecha": "2026-11-18",
+  "criterios": 545,
+  "estados": {
+    "cumple parcialmente": 154,
+    "no verificable en este entorno": 111,
+    "cumple": 122,
+    "no implementado": 11,
+    "no aplica": 120,
+    "no cumple": 27
+  },
+  "ids_calidad": 123,
+  "entradas_calidad": 124,
+  "fuentes_primarias": 39,
+  "referencias_android": 178,
+  "enlaces_material": 62,
+  "documentos_material": 44,
+  "auditorias_axe": 30,
+  "infracciones_axe": 0,
+  "auditorias_incomplete": 6,
+  "hallazgos_priorizados": 10
+}

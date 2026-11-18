@@ -1,0 +1,1369 @@
+{
+  "bundle_observado": "https://m3.material.io/static/angular/main.7b04c9960e6358df.js",
+  "version": "2026-11-17_08-50-14",
+  "enlaces_directos": [
+    "https://m3.material.io",
+    "https://m3.material.io/components",
+    "https://m3.material.io/components/app-bars/overview",
+    "https://m3.material.io/components/app-bars/specs",
+    "https://m3.material.io/components/badges",
+    "https://m3.material.io/components/bottom-app-bar",
+    "https://m3.material.io/components/bottom-app-bar/overview",
+    "https://m3.material.io/components/bottom-sheets",
+    "https://m3.material.io/components/bottom-sheets/guidelines",
+    "https://m3.material.io/components/bottom-sheets/overview",
+    "https://m3.material.io/components/buttons/overview",
+    "https://m3.material.io/components/cards",
+    "https://m3.material.io/components/cards/guidelines",
+    "https://m3.material.io/components/carousel",
+    "https://m3.material.io/components/checkbox",
+    "https://m3.material.io/components/chips",
+    "https://m3.material.io/components/dialogs",
+    "https://m3.material.io/components/dialogs/overview",
+    "https://m3.material.io/components/divider",
+    "https://m3.material.io/components/extended-fab/overview",
+    "https://m3.material.io/components/floating-action-button/overview",
+    "https://m3.material.io/components/icon-buttons/overview",
+    "https://m3.material.io/components/lists",
+    "https://m3.material.io/components/lists/overview",
+    "https://m3.material.io/components/lists/specs",
+    "https://m3.material.io/components/navigation-bar",
+    "https://m3.material.io/components/navigation-bar/overview",
+    "https://m3.material.io/components/navigation-drawer",
+    "https://m3.material.io/components/navigation-rail/overview",
+    "https://m3.material.io/components/progress-indicators",
+    "https://m3.material.io/components/radio-button",
+    "https://m3.material.io/components/search/guidelines",
+    "https://m3.material.io/components/segmented-buttons/overview",
+    "https://m3.material.io/components/side-sheets",
+    "https://m3.material.io/components/side-sheets/guidelines",
+    "https://m3.material.io/components/sliders",
+    "https://m3.material.io/components/snackbar",
+    "https://m3.material.io/components/switch",
+    "https://m3.material.io/components/tabs",
+    "https://m3.material.io/components/tabs/overview",
+    "https://m3.material.io/components/text-fields",
+    "https://m3.material.io/components/tooltips",
+    "https://m3.material.io/components/top-app-bar",
+    "https://m3.material.io/foundations/accessible-design/design-to-implementation",
+    "https://m3.material.io/foundations/content-design/style-guide/ux-writing-best-practices",
+    "https://m3.material.io/foundations/customization",
+    "https://m3.material.io/foundations/designing/color-contrast",
+    "https://m3.material.io/foundations/designing/structure",
+    "https://m3.material.io/foundations/layout/applying-layout/expanded",
+    "https://m3.material.io/foundations/layout/understanding-layout/overview",
+    "https://m3.material.io/styles/color/dynamic-color/overview",
+    "https://m3.material.io/styles/color/system/overview",
+    "https://m3.material.io/styles/color/the-color-system/accessibility",
+    "https://m3.material.io/styles/color/the-color-system/color-roles",
+    "https://m3.material.io/styles/color/the-color-system/custom-colors",
+    "https://m3.material.io/styles/color/the-color-system/key-colors-tones",
+    "https://m3.material.io/styles/icons/applying-icons",
+    "https://m3.material.io/styles/motion/easing-and-duration/tokens-specs",
+    "https://m3.material.io/styles/motion/transitions/transition-patterns",
+    "https://m3.material.io/styles/shape/shape-scale-tokens",
+    "https://m3.material.io/styles/typography/applying-type",
+    "https://m3.material.io/theme-builder"
+  ],
+  "sin_resolucion_manifiesto": [
+    "https://m3.material.io/components/bottom-app-bar",
+    "https://m3.material.io/components/bottom-app-bar/overview",
+    "https://m3.material.io/components/top-app-bar",
+    "https://m3.material.io/foundations/accessible-design/design-to-implementation",
+    "https://m3.material.io/styles/color/the-color-system/accessibility",
+    "https://m3.material.io/styles/color/the-color-system/color-roles",
+    "https://m3.material.io/styles/color/the-color-system/custom-colors",
+    "https://m3.material.io/styles/shape/shape-scale-tokens",
+    "https://m3.material.io/theme-builder"
+  ],
+  "resoluciones_navegador": [
+    {
+      "solicitada": "https://m3.material.io/components/bottom-app-bar",
+      "observada": {
+        "url": "https://m3.material.io/components/bottom-app-bar",
+        "title": "Material Design",
+        "main": "This page cannot be found\n\nTry a different destination or head back to the homepage.",
+        "content": []
+      }
+    },
+    {
+      "solicitada": "https://m3.material.io/components/bottom-app-bar/overview",
+      "observada": {
+        "url": "https://m3.material.io/components/toolbars/overview",
+        "title": "Toolbars – Material Design 3",
+        "main": "Toolbars\nToolbars display frequently used actions relevant to the current page\nResources\nandroid\nandroid\nandroid\n+5\ninfo\nOverview\nstyle\nSpecs\ndesign_services\nGuidelines\naccessibili",
+        "content": [
+          "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/4dc1681d-978a-4927-9ffa-8e2bd3796f64.json"
+        ]
+      }
+    },
+    {
+      "solicitada": "https://m3.material.io/components/top-app-bar",
+      "observada": {
+        "url": "https://m3.material.io/components/top-app-bar",
+        "title": "Material Design",
+        "main": "This page cannot be found\n\nTry a different destination or head back to the homepage.",
+        "content": []
+      }
+    },
+    {
+      "solicitada": "https://m3.material.io/foundations/accessible-design/design-to-implementation",
+      "observada": {
+        "url": "https://m3.material.io/foundations/accessible-design/design-to-implementation",
+        "title": "Material Design",
+        "main": "This page cannot be found\n\nTry a different destination or head back to the homepage.",
+        "content": []
+      }
+    },
+    {
+      "solicitada": "https://m3.material.io/styles/color/the-color-system/accessibility",
+      "observada": {
+        "url": "https://m3.material.io/styles/color/roles/accessibility",
+        "title": "Color roles - Material Design 3",
+        "main": "Color roles\nThere are 26 standard color roles organized into six groups: primary, secondary, tertiary, error, surface, and outline",
+        "content": [
+          "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/ced25aa3-a367-44c6-a47e-439bc9e59d68.json"
+        ]
+      }
+    },
+    {
+      "solicitada": "https://m3.material.io/styles/color/the-color-system/color-roles",
+      "observada": {
+        "url": "https://m3.material.io/styles/color/roles/color-roles",
+        "title": "Color roles - Material Design 3",
+        "main": "Color roles\nThere are 26 standard color roles organized into six groups: primary, secondary, tertiary, error, surface, and outline",
+        "content": [
+          "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/ced25aa3-a367-44c6-a47e-439bc9e59d68.json"
+        ]
+      }
+    },
+    {
+      "solicitada": "https://m3.material.io/styles/color/the-color-system/custom-colors",
+      "observada": {
+        "url": "https://m3.material.io/styles/color/roles/custom-colors",
+        "title": "Color roles - Material Design 3",
+        "main": "Color roles\nThere are 26 standard color roles organized into six groups: primary, secondary, tertiary, error, surface, and outline",
+        "content": [
+          "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/ced25aa3-a367-44c6-a47e-439bc9e59d68.json"
+        ]
+      }
+    },
+    {
+      "solicitada": "https://m3.material.io/styles/shape/shape-scale-tokens",
+      "observada": {
+        "url": "https://m3.material.io/styles/shape/shape-morph",
+        "title": "Shape - Material Design 3",
+        "main": "Shape\nThe M3 shape system includes original shapes, a corner radius scale, and built-in shape morphing\nOverview & principles\nCorner radius scale\nShape morph\nOn this page\nUsing shap",
+        "content": [
+          "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/5e04e8f6-7da6-475e-a1b0-3818021c0cea.json"
+        ]
+      }
+    },
+    {
+      "solicitada": "https://m3.material.io/theme-builder",
+      "observada": {
+        "url": "https://material-foundation.github.io/material-theme-builder/",
+        "title": "Material Theme Builder",
+        "content": []
+      }
+    }
+  ],
+  "paginas": [
+    {
+      "url": "https://m3.material.io/",
+      "titulo": "Material Design",
+      "json_publico": "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/a513b32c-174e-4b85-8553-60701c021797.json",
+      "version_publicada": "2026-11-17_08-50-14",
+      "consultada_utc": "2026-11-18T07:16:08+00:00",
+      "actualizada": "2026-07-08T11:13:50.193Z",
+      "sha256": "5f51062e7d90b1b901f63c18aeb8aa2f2ebbca7436f5065bf7c1469de3eb5581",
+      "http": 200,
+      "acceso": "contenido público recuperado",
+      "secciones": [
+        {
+          "nombre": "Tab 1",
+          "bloques_detectados": 29
+        }
+      ]
+    },
+    {
+      "url": "https://m3.material.io/components",
+      "titulo": "Components",
+      "json_publico": "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/763ccaaf-ec58-403b-b025-a10cd080fd97.json",
+      "version_publicada": "2026-11-17_08-50-14",
+      "consultada_utc": "2026-11-18T07:16:08+00:00",
+      "actualizada": "2026-11-17T00:48:39.995Z",
+      "sha256": "d1d628da4c00d08506873ceba343ff8940969545b08b79198da7348895304e25",
+      "http": 200,
+      "acceso": "contenido público recuperado",
+      "secciones": [
+        {
+          "nombre": "Tab 1",
+          "bloques_detectados": 42
+        }
+      ]
+    },
+    {
+      "url": "https://m3.material.io/components/app-bars",
+      "titulo": "App bars",
+      "json_publico": "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/4135ef28-314c-44dc-b829-6e94a36b69f2.json",
+      "version_publicada": "2026-11-17_08-50-14",
+      "consultada_utc": "2026-11-18T07:16:08+00:00",
+      "actualizada": "2026-07-24T06:22:06.561Z",
+      "sha256": "00784ed2ac3a0b1fc3a985c8c981afaf4003c990107bc08d1c90df130f728419",
+      "http": 200,
+      "acceso": "contenido público recuperado",
+      "secciones": [
+        {
+          "nombre": "Overview",
+          "bloques_detectados": 42
+        },
+        {
+          "nombre": "Specs",
+          "bloques_detectados": 174
+        },
+        {
+          "nombre": "Guidelines",
+          "bloques_detectados": 174
+        },
+        {
+          "nombre": "Accessibility",
+          "bloques_detectados": 46
+        }
+      ]
+    },
+    {
+      "url": "https://m3.material.io/components/badges",
+      "titulo": "Badges",
+      "json_publico": "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/e18a73ff-b00d-46e7-af20-ab9dd24bf579.json",
+      "version_publicada": "2026-11-17_08-50-14",
+      "consultada_utc": "2026-11-18T07:16:07+00:00",
+      "actualizada": "2026-07-17T06:58:42.753Z",
+      "sha256": "743661fc055b3f95cb9227abe6b2abc15676e495035b1cd972137da16967a707",
+      "http": 200,
+      "acceso": "contenido público recuperado",
+      "secciones": [
+        {
+          "nombre": "Overview",
+          "bloques_detectados": 14
+        },
+        {
+          "nombre": "Specs",
+          "bloques_detectados": 80
+        },
+        {
+          "nombre": "Guidelines",
+          "bloques_detectados": 60
+        },
+        {
+          "nombre": "Accessibility",
+          "bloques_detectados": 19
+        }
+      ]
+    },
+    {
+      "url": "https://m3.material.io/components/bottom-sheets",
+      "titulo": "Bottom sheets",
+      "json_publico": "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/aa6f9af2-d539-4b22-9af5-838e7cfc4a85.json",
+      "version_publicada": "2026-11-17_08-50-14",
+      "consultada_utc": "2026-11-18T07:16:08+00:00",
+      "actualizada": "2026-07-28T07:45:12.661Z",
+      "sha256": "03b130bd88b7d1d8193a341f1b57b1ccd6c55f0fc8186460815b94660cbe0652",
+      "http": 200,
+      "acceso": "contenido público recuperado",
+      "secciones": [
+        {
+          "nombre": "Overview",
+          "bloques_detectados": 13
+        },
+        {
+          "nombre": "Specs",
+          "bloques_detectados": 37
+        },
+        {
+          "nombre": "Guidelines",
+          "bloques_detectados": 100
+        },
+        {
+          "nombre": "Accessibility",
+          "bloques_detectados": 27
+        }
+      ]
+    },
+    {
+      "url": "https://m3.material.io/components/buttons",
+      "titulo": "Buttons",
+      "json_publico": "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/e31df68a-59d4-41dc-8743-8c48b476d4f8.json",
+      "version_publicada": "2026-11-17_08-50-14",
+      "consultada_utc": "2026-11-18T07:16:08+00:00",
+      "actualizada": "2026-07-24T06:19:49.216Z",
+      "sha256": "8a7bafda83ec399a466edfb6183619b33c763f57e5c75fd78f64759b90ec3333",
+      "http": 200,
+      "acceso": "contenido público recuperado",
+      "secciones": [
+        {
+          "nombre": "Overview",
+          "bloques_detectados": 45
+        },
+        {
+          "nombre": "Specs",
+          "bloques_detectados": 237
+        },
+        {
+          "nombre": "Guidelines",
+          "bloques_detectados": 158
+        },
+        {
+          "nombre": "Accessibility",
+          "bloques_detectados": 27
+        }
+      ]
+    },
+    {
+      "url": "https://m3.material.io/components/cards",
+      "titulo": "Cards",
+      "json_publico": "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/1a23fbe7-0474-444c-abfb-717bb148d3a8.json",
+      "version_publicada": "2026-11-17_08-50-14",
+      "consultada_utc": "2026-11-18T07:16:08+00:00",
+      "actualizada": "2026-07-24T06:14:10.548Z",
+      "sha256": "1f24722006d1f051ee573095fe2dc7c947d5768e7238648e28577dfc9282edbe",
+      "http": 200,
+      "acceso": "contenido público recuperado",
+      "secciones": [
+        {
+          "nombre": "Overview",
+          "bloques_detectados": 16
+        },
+        {
+          "nombre": "Specs",
+          "bloques_detectados": 63
+        },
+        {
+          "nombre": "Guidelines",
+          "bloques_detectados": 190
+        },
+        {
+          "nombre": "Accessibility",
+          "bloques_detectados": 58
+        }
+      ]
+    },
+    {
+      "url": "https://m3.material.io/components/carousel",
+      "titulo": "Carousel",
+      "json_publico": "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/b0726223-2639-4157-84ae-cb84c07ee2e5.json",
+      "version_publicada": "2026-11-17_08-50-14",
+      "consultada_utc": "2026-11-18T07:16:09+00:00",
+      "actualizada": "2026-08-18T17:48:11.944Z",
+      "sha256": "4663af5d062704bb5b8d2448d3c797e1dfe3f26827795413fe3beef2fd0d3502",
+      "http": 200,
+      "acceso": "contenido público recuperado",
+      "secciones": [
+        {
+          "nombre": "Overview",
+          "bloques_detectados": 35
+        },
+        {
+          "nombre": "Specs",
+          "bloques_detectados": 124
+        },
+        {
+          "nombre": "Guidelines",
+          "bloques_detectados": 129
+        },
+        {
+          "nombre": "Accessibility",
+          "bloques_detectados": 63
+        }
+      ]
+    },
+    {
+      "url": "https://m3.material.io/components/checkbox",
+      "titulo": "Checkbox",
+      "json_publico": "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/c0332583-8417-4b80-a0a1-e283781d31c6.json",
+      "version_publicada": "2026-11-17_08-50-14",
+      "consultada_utc": "2026-11-18T07:16:09+00:00",
+      "actualizada": "2026-08-12T09:53:04.800Z",
+      "sha256": "59210ef5042b772c56a945e76303a0098fb2e6ee9d58117a500b092514d97c00",
+      "http": 200,
+      "acceso": "contenido público recuperado",
+      "secciones": [
+        {
+          "nombre": "Overview",
+          "bloques_detectados": 13
+        },
+        {
+          "nombre": "Specs",
+          "bloques_detectados": 43
+        },
+        {
+          "nombre": "Guidelines",
+          "bloques_detectados": 46
+        },
+        {
+          "nombre": "Accessibility",
+          "bloques_detectados": 28
+        }
+      ]
+    },
+    {
+      "url": "https://m3.material.io/components/chips",
+      "titulo": "Chips",
+      "json_publico": "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/592d28d0-0c82-4642-a203-556b1e0581b0.json",
+      "version_publicada": "2026-11-17_08-50-14",
+      "consultada_utc": "2026-11-18T07:16:10+00:00",
+      "actualizada": "2026-07-17T07:05:14.328Z",
+      "sha256": "4a2d2750e46501e38ea47d43781245178c0ad35cd49245516a5820e2c0558cff",
+      "http": 200,
+      "acceso": "contenido público recuperado",
+      "secciones": [
+        {
+          "nombre": "Overview",
+          "bloques_detectados": 22
+        },
+        {
+          "nombre": "Specs",
+          "bloques_detectados": 151
+        },
+        {
+          "nombre": "Guidelines",
+          "bloques_detectados": 222
+        },
+        {
+          "nombre": "Accessibility",
+          "bloques_detectados": 99
+        }
+      ]
+    },
+    {
+      "url": "https://m3.material.io/components/dialogs",
+      "titulo": "Dialogs",
+      "json_publico": "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/79c01ab5-d09a-4f6c-9aca-f76d310583bc.json",
+      "version_publicada": "2026-11-17_08-50-14",
+      "consultada_utc": "2026-11-18T07:16:10+00:00",
+      "actualizada": "2026-07-28T07:11:33.307Z",
+      "sha256": "0c7c8e7222f4aa2a8c46404319327a0618b01d287bb3ede86613917f1a3d8a17",
+      "http": 200,
+      "acceso": "contenido público recuperado",
+      "secciones": [
+        {
+          "nombre": "Overview",
+          "bloques_detectados": 17
+        },
+        {
+          "nombre": "Specs",
+          "bloques_detectados": 72
+        },
+        {
+          "nombre": "Guidelines",
+          "bloques_detectados": 161
+        },
+        {
+          "nombre": "Accessibility",
+          "bloques_detectados": 44
+        }
+      ]
+    },
+    {
+      "url": "https://m3.material.io/components/divider",
+      "titulo": "Divider",
+      "json_publico": "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/843ffaa9-e73e-45a7-bff7-f198cac0a7c8.json",
+      "version_publicada": "2026-11-17_08-50-14",
+      "consultada_utc": "2026-11-18T07:16:09+00:00",
+      "actualizada": "2026-07-17T07:13:07.955Z",
+      "sha256": "554dcc6159baba5dd39c4a410bde7859c37a4821c6827f34c1c2f9861e2b5309",
+      "http": 200,
+      "acceso": "contenido público recuperado",
+      "secciones": [
+        {
+          "nombre": "Overview",
+          "bloques_detectados": 11
+        },
+        {
+          "nombre": "Specs",
+          "bloques_detectados": 20
+        },
+        {
+          "nombre": "Guidelines",
+          "bloques_detectados": 41
+        },
+        {
+          "nombre": "Accessibility",
+          "bloques_detectados": 3
+        }
+      ]
+    },
+    {
+      "url": "https://m3.material.io/components/extended-fab",
+      "titulo": "Extended FABs",
+      "json_publico": "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/94487cf5-eb79-43b1-b6b1-470512cfcc88.json",
+      "version_publicada": "2026-11-17_08-50-14",
+      "consultada_utc": "2026-11-18T07:16:10+00:00",
+      "actualizada": "2026-07-27T13:55:35.429Z",
+      "sha256": "3a82e864cf2ea9bbddbf29fb3c33c72f7e0bdfd8a814b47b06e45d08d8258fa2",
+      "http": 200,
+      "acceso": "contenido público recuperado",
+      "secciones": [
+        {
+          "nombre": "Overview",
+          "bloques_detectados": 31
+        },
+        {
+          "nombre": "Specs",
+          "bloques_detectados": 116
+        },
+        {
+          "nombre": "Guidelines",
+          "bloques_detectados": 119
+        },
+        {
+          "nombre": "Accessibility",
+          "bloques_detectados": 30
+        }
+      ]
+    },
+    {
+      "url": "https://m3.material.io/components/floating-action-button",
+      "titulo": "FABs",
+      "json_publico": "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/1e52f150-575c-45fa-8f5f-75868c5ab068.json",
+      "version_publicada": "2026-11-17_08-50-14",
+      "consultada_utc": "2026-11-18T07:16:10+00:00",
+      "actualizada": "2026-07-27T13:59:42.096Z",
+      "sha256": "1324790d785f236852d648284eb48314c9843d7d5a47813557e4b83ec1d53ee9",
+      "http": 200,
+      "acceso": "contenido público recuperado",
+      "secciones": [
+        {
+          "nombre": "Overview",
+          "bloques_detectados": 35
+        },
+        {
+          "nombre": "Specs",
+          "bloques_detectados": 92
+        },
+        {
+          "nombre": "Guidelines",
+          "bloques_detectados": 87
+        },
+        {
+          "nombre": "Accessibility",
+          "bloques_detectados": 41
+        }
+      ]
+    },
+    {
+      "url": "https://m3.material.io/components/icon-buttons",
+      "titulo": "Icon buttons",
+      "json_publico": "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/71391cd0-92f8-4a8e-a625-828f5413a221.json",
+      "version_publicada": "2026-11-17_08-50-14",
+      "consultada_utc": "2026-11-18T07:16:11+00:00",
+      "actualizada": "2026-07-17T07:05:22.141Z",
+      "sha256": "a4de7efd844aed0ef2c60c39206cd6bc2fde2ee77836181b94801de32c13f26e",
+      "http": 200,
+      "acceso": "contenido público recuperado",
+      "secciones": [
+        {
+          "nombre": "Overview",
+          "bloques_detectados": 38
+        },
+        {
+          "nombre": "Specs",
+          "bloques_detectados": 215
+        },
+        {
+          "nombre": "Guidelines",
+          "bloques_detectados": 94
+        },
+        {
+          "nombre": "Accessibility",
+          "bloques_detectados": 30
+        }
+      ]
+    },
+    {
+      "url": "https://m3.material.io/components/lists",
+      "titulo": "Lists",
+      "json_publico": "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/6d4033c2-f92c-4c43-b585-b3bce8468d48.json",
+      "version_publicada": "2026-11-17_08-50-14",
+      "consultada_utc": "2026-11-18T07:16:11+00:00",
+      "actualizada": "2026-08-06T17:09:16.197Z",
+      "sha256": "0302dfe77765c4bd0aa25246b13bb8fddd561d3a10162256adc13a1eda226812",
+      "http": 200,
+      "acceso": "contenido público recuperado",
+      "secciones": [
+        {
+          "nombre": "Overview",
+          "bloques_detectados": 35
+        },
+        {
+          "nombre": "Specs",
+          "bloques_detectados": 296
+        },
+        {
+          "nombre": "Guidelines",
+          "bloques_detectados": 193
+        },
+        {
+          "nombre": "Accessibility",
+          "bloques_detectados": 142
+        }
+      ]
+    },
+    {
+      "url": "https://m3.material.io/components/navigation-bar",
+      "titulo": "Navigation bar",
+      "json_publico": "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/9e4cdffa-f7fd-425f-9915-867aafbcc7d6.json",
+      "version_publicada": "2026-11-17_08-50-14",
+      "consultada_utc": "2026-11-18T07:16:11+00:00",
+      "actualizada": "2026-07-28T07:36:27.700Z",
+      "sha256": "62189f1b8b50b69ac49ae1c4e4d8b101a7981a0b8b0b6e90c03f5ca56a57f12e",
+      "http": 200,
+      "acceso": "contenido público recuperado",
+      "secciones": [
+        {
+          "nombre": "Overview",
+          "bloques_detectados": 28
+        },
+        {
+          "nombre": "Specs",
+          "bloques_detectados": 118
+        },
+        {
+          "nombre": "Guidelines",
+          "bloques_detectados": 130
+        },
+        {
+          "nombre": "Accessibility",
+          "bloques_detectados": 52
+        }
+      ]
+    },
+    {
+      "url": "https://m3.material.io/components/navigation-drawer",
+      "titulo": "Navigation drawer",
+      "json_publico": "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/d2a1a290-0db4-4622-8a4b-bd11b6a4ec8d.json",
+      "version_publicada": "2026-11-17_08-50-14",
+      "consultada_utc": "2026-11-18T07:16:12+00:00",
+      "actualizada": "2026-07-30T05:22:52.002Z",
+      "sha256": "182c1c90e6e560ccc64d3247d74eaac418c0f7fbb2e766ec255bbbc816dfc1d3",
+      "http": 200,
+      "acceso": "contenido público recuperado",
+      "secciones": [
+        {
+          "nombre": "Overview",
+          "bloques_detectados": 21
+        },
+        {
+          "nombre": "Specs",
+          "bloques_detectados": 69
+        },
+        {
+          "nombre": "Guidelines",
+          "bloques_detectados": 135
+        },
+        {
+          "nombre": "Accessibility",
+          "bloques_detectados": 50
+        }
+      ]
+    },
+    {
+      "url": "https://m3.material.io/components/navigation-rail",
+      "titulo": "Navigation rail",
+      "json_publico": "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/98fe42bd-9bb1-4307-9e92-e61e57c3e9da.json",
+      "version_publicada": "2026-11-17_08-50-14",
+      "consultada_utc": "2026-11-18T07:16:12+00:00",
+      "actualizada": "2026-07-24T07:30:37.949Z",
+      "sha256": "d33e560852f066798a55c2d71b7dc8ebfac803fb9c247d8e68207d3ca8858a07",
+      "http": 200,
+      "acceso": "contenido público recuperado",
+      "secciones": [
+        {
+          "nombre": "Overview",
+          "bloques_detectados": 34
+        },
+        {
+          "nombre": "Specs",
+          "bloques_detectados": 141
+        },
+        {
+          "nombre": "Guidelines",
+          "bloques_detectados": 132
+        },
+        {
+          "nombre": "Accessibility",
+          "bloques_detectados": 53
+        }
+      ]
+    },
+    {
+      "url": "https://m3.material.io/components/progress-indicators",
+      "titulo": "Progress indicators",
+      "json_publico": "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/9a92bb46-ccc8-4752-a144-b770d47fe1dd.json",
+      "version_publicada": "2026-11-17_08-50-14",
+      "consultada_utc": "2026-11-18T07:16:12+00:00",
+      "actualizada": "2026-07-29T13:37:52.778Z",
+      "sha256": "43e4b7658e43104b05d4569aaed55afdeb1c29e21c5bab5acdeb584db764ac22",
+      "http": 200,
+      "acceso": "contenido público recuperado",
+      "secciones": [
+        {
+          "nombre": "Overview",
+          "bloques_detectados": 29
+        },
+        {
+          "nombre": "Specs",
+          "bloques_detectados": 75
+        },
+        {
+          "nombre": "Guidelines",
+          "bloques_detectados": 106
+        },
+        {
+          "nombre": "Accessibility",
+          "bloques_detectados": 27
+        }
+      ]
+    },
+    {
+      "url": "https://m3.material.io/components/radio-button",
+      "titulo": "Radio button",
+      "json_publico": "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/091d4b7c-1ab2-4050-963a-4e2558ee5d08.json",
+      "version_publicada": "2026-11-17_08-50-14",
+      "consultada_utc": "2026-11-18T07:16:12+00:00",
+      "actualizada": "2026-07-17T07:17:47.331Z",
+      "sha256": "412eed3c3dfc7a7479209f6dba63a34e85096a9cfeb30e88e858b3e8aa1e67ce",
+      "http": 200,
+      "acceso": "contenido público recuperado",
+      "secciones": [
+        {
+          "nombre": "Overview",
+          "bloques_detectados": 8
+        },
+        {
+          "nombre": "Specs",
+          "bloques_detectados": 30
+        },
+        {
+          "nombre": "Guidelines",
+          "bloques_detectados": 54
+        },
+        {
+          "nombre": "Accessibility",
+          "bloques_detectados": 36
+        }
+      ]
+    },
+    {
+      "url": "https://m3.material.io/components/search",
+      "titulo": "Search",
+      "json_publico": "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/22081e54-b56a-47b2-b137-9ba82953f05e.json",
+      "version_publicada": "2026-11-17_08-50-14",
+      "consultada_utc": "2026-11-18T07:16:12+00:00",
+      "actualizada": "2026-07-27T04:04:05.736Z",
+      "sha256": "c538c42f85ef4941f4a2aa917cc56553aac70e82331689ae9bb270249266bf49",
+      "http": 200,
+      "acceso": "contenido público recuperado",
+      "secciones": [
+        {
+          "nombre": "Overview",
+          "bloques_detectados": 31
+        },
+        {
+          "nombre": "Specs",
+          "bloques_detectados": 190
+        },
+        {
+          "nombre": "Guidelines",
+          "bloques_detectados": 157
+        },
+        {
+          "nombre": "Accessibility",
+          "bloques_detectados": 43
+        }
+      ]
+    },
+    {
+      "url": "https://m3.material.io/components/segmented-buttons",
+      "titulo": "Segmented buttons",
+      "json_publico": "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/409b50be-403a-4846-932c-706a9b2137dd.json",
+      "version_publicada": "2026-11-17_08-50-14",
+      "consultada_utc": "2026-11-18T07:16:12+00:00",
+      "actualizada": "2026-09-16T18:18:17.328Z",
+      "sha256": "d0ce8587ebcff6ff0489f0e23a1ef53114cc86e14a689fcc4734ddaa3f027bb9",
+      "http": 200,
+      "acceso": "contenido público recuperado",
+      "secciones": [
+        {
+          "nombre": "Overview",
+          "bloques_detectados": 23
+        },
+        {
+          "nombre": "Specs",
+          "bloques_detectados": 48
+        },
+        {
+          "nombre": "Guidelines",
+          "bloques_detectados": 77
+        },
+        {
+          "nombre": "Accessibility",
+          "bloques_detectados": 46
+        }
+      ]
+    },
+    {
+      "url": "https://m3.material.io/components/side-sheets",
+      "titulo": "Side sheets",
+      "json_publico": "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/040dabe3-ed0f-4759-824d-812224e78af3.json",
+      "version_publicada": "2026-11-17_08-50-14",
+      "consultada_utc": "2026-11-18T07:16:13+00:00",
+      "actualizada": "2026-07-28T07:57:48.089Z",
+      "sha256": "670c7d533748c695ffcd8a7f4a27732fb4133c0d073da65b00d4dffab425bcdd",
+      "http": 200,
+      "acceso": "contenido público recuperado",
+      "secciones": [
+        {
+          "nombre": "Overview",
+          "bloques_detectados": 14
+        },
+        {
+          "nombre": "Specs",
+          "bloques_detectados": 58
+        },
+        {
+          "nombre": "Guidelines",
+          "bloques_detectados": 86
+        },
+        {
+          "nombre": "Accessibility",
+          "bloques_detectados": 30
+        }
+      ]
+    },
+    {
+      "url": "https://m3.material.io/components/sliders",
+      "titulo": "Sliders",
+      "json_publico": "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/4d160e88-c954-4614-8d11-4ec3ed399c92.json",
+      "version_publicada": "2026-11-17_08-50-14",
+      "consultada_utc": "2026-11-18T07:16:13+00:00",
+      "actualizada": "2026-07-17T07:13:18.037Z",
+      "sha256": "83259f4ec9562620655e57925ba4c7deddca5f3f3fb7c2a0788040500c6b4154",
+      "http": 200,
+      "acceso": "contenido público recuperado",
+      "secciones": [
+        {
+          "nombre": "Overview",
+          "bloques_detectados": 37
+        },
+        {
+          "nombre": "Specs",
+          "bloques_detectados": 117
+        },
+        {
+          "nombre": "Guidelines",
+          "bloques_detectados": 110
+        },
+        {
+          "nombre": "Accessibility",
+          "bloques_detectados": 38
+        }
+      ]
+    },
+    {
+      "url": "https://m3.material.io/components/snackbar",
+      "titulo": "Snackbar",
+      "json_publico": "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/26cf2750-80f7-43f8-a155-834aa01276df.json",
+      "version_publicada": "2026-11-17_08-50-14",
+      "consultada_utc": "2026-11-18T07:16:14+00:00",
+      "actualizada": "2026-07-28T08:03:08.607Z",
+      "sha256": "b54b350305d626169e8093e47df2c0631fcc02e8169024df3e308a89b669861f",
+      "http": 200,
+      "acceso": "contenido público recuperado",
+      "secciones": [
+        {
+          "nombre": "Overview",
+          "bloques_detectados": 10
+        },
+        {
+          "nombre": "Specs",
+          "bloques_detectados": 25
+        },
+        {
+          "nombre": "Guidelines",
+          "bloques_detectados": 122
+        },
+        {
+          "nombre": "Accessibility",
+          "bloques_detectados": 48
+        }
+      ]
+    },
+    {
+      "url": "https://m3.material.io/components/switch",
+      "titulo": "Switch",
+      "json_publico": "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/a4ad43f1-5c39-44b2-ae15-a7110bdf4fa6.json",
+      "version_publicada": "2026-11-17_08-50-14",
+      "consultada_utc": "2026-11-18T07:16:13+00:00",
+      "actualizada": "2026-07-17T07:03:01.922Z",
+      "sha256": "5d181e144b00817da10999a0bdfe8817a067368ab19c1f7b5abcb493c21c10dd",
+      "http": 200,
+      "acceso": "contenido público recuperado",
+      "secciones": [
+        {
+          "nombre": "Overview",
+          "bloques_detectados": 15
+        },
+        {
+          "nombre": "Specs",
+          "bloques_detectados": 107
+        },
+        {
+          "nombre": "Guidelines",
+          "bloques_detectados": 69
+        },
+        {
+          "nombre": "Accessibility",
+          "bloques_detectados": 35
+        }
+      ]
+    },
+    {
+      "url": "https://m3.material.io/components/tabs",
+      "titulo": "Tabs",
+      "json_publico": "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/f37f47ba-8e67-4f1e-98a3-3bea94879e52.json",
+      "version_publicada": "2026-11-17_08-50-14",
+      "consultada_utc": "2026-11-18T07:16:13+00:00",
+      "actualizada": "2026-07-17T07:03:01.541Z",
+      "sha256": "3b7a96ed176b32c403e78ec3d2b2d5d8dde459d889c406d9a6178f286079cba9",
+      "http": 200,
+      "acceso": "contenido público recuperado",
+      "secciones": [
+        {
+          "nombre": "Overview",
+          "bloques_detectados": 13
+        },
+        {
+          "nombre": "Specs",
+          "bloques_detectados": 74
+        },
+        {
+          "nombre": "Guidelines",
+          "bloques_detectados": 104
+        },
+        {
+          "nombre": "Accessibility",
+          "bloques_detectados": 47
+        }
+      ]
+    },
+    {
+      "url": "https://m3.material.io/components/text-fields",
+      "titulo": "Text fields",
+      "json_publico": "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/8741ef66-1a80-4b39-adb1-66bea5e6992f.json",
+      "version_publicada": "2026-11-17_08-50-14",
+      "consultada_utc": "2026-11-18T07:16:14+00:00",
+      "actualizada": "2026-09-08T08:21:17.878Z",
+      "sha256": "451794bfb4668c2c53f8785ab11afab5a5a083999f1c3212a29ac303f5bb7793",
+      "http": 200,
+      "acceso": "contenido público recuperado",
+      "secciones": [
+        {
+          "nombre": "Overview",
+          "bloques_detectados": 13
+        },
+        {
+          "nombre": "Specs",
+          "bloques_detectados": 148
+        },
+        {
+          "nombre": "Guidelines",
+          "bloques_detectados": 175
+        },
+        {
+          "nombre": "Accessibility",
+          "bloques_detectados": 44
+        }
+      ]
+    },
+    {
+      "url": "https://m3.material.io/components/tooltips",
+      "titulo": "Tooltips",
+      "json_publico": "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/cb07b841-eae0-4959-bbab-25b1971714ca.json",
+      "version_publicada": "2026-11-17_08-50-14",
+      "consultada_utc": "2026-11-18T07:16:14+00:00",
+      "actualizada": "2026-07-17T07:03:02.412Z",
+      "sha256": "2651f8a97d82d5ef8fcc7df857705d0435f845dbe6ece05d4f2f2e7531a43288",
+      "http": 200,
+      "acceso": "contenido público recuperado",
+      "secciones": [
+        {
+          "nombre": "Overview",
+          "bloques_detectados": 16
+        },
+        {
+          "nombre": "Specs",
+          "bloques_detectados": 53
+        },
+        {
+          "nombre": "Guidelines",
+          "bloques_detectados": 78
+        },
+        {
+          "nombre": "Accessibility",
+          "bloques_detectados": 38
+        }
+      ]
+    },
+    {
+      "url": "https://m3.material.io/foundations/content-design/style-guide",
+      "titulo": "Style guide",
+      "json_publico": "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/09101f02-d770-422e-ad62-1031f867c1aa.json",
+      "version_publicada": "2026-11-17_08-50-14",
+      "consultada_utc": "2026-11-18T07:16:16+00:00",
+      "actualizada": "2026-08-04T07:53:19.197Z",
+      "sha256": "a2412875002c4b345d78a1097cdbd8af8c2ae1c3958b3f0fb79371aacf32442a",
+      "http": 200,
+      "acceso": "contenido público recuperado",
+      "secciones": [
+        {
+          "nombre": "UX writing best practices",
+          "bloques_detectados": 23
+        },
+        {
+          "nombre": "Word choice",
+          "bloques_detectados": 25
+        },
+        {
+          "nombre": "Grammar and punctuation",
+          "bloques_detectados": 101
+        }
+      ]
+    },
+    {
+      "url": "https://m3.material.io/foundations/customization",
+      "titulo": "Customizing Material",
+      "json_publico": "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/d82ab2cd-75e3-4cd0-8117-ff5ccbc8de85.json",
+      "version_publicada": "2026-11-17_08-50-14",
+      "consultada_utc": "2026-11-18T07:16:15+00:00",
+      "actualizada": "2026-07-17T04:59:31.042Z",
+      "sha256": "c07c3f95eb3db6ff330376ce408167bd1cd9642ecf60eccd2d5cfed0891dc8d8",
+      "http": 200,
+      "acceso": "contenido público recuperado",
+      "secciones": [
+        {
+          "nombre": "Tab 1",
+          "bloques_detectados": 47
+        }
+      ]
+    },
+    {
+      "url": "https://m3.material.io/foundations/designing",
+      "titulo": "Designing",
+      "json_publico": "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/d352451b-8348-4816-abac-4d7983f72f88.json",
+      "version_publicada": "2026-11-17_08-50-14",
+      "consultada_utc": "2026-11-18T07:16:15+00:00",
+      "actualizada": "2026-07-17T05:01:47.617Z",
+      "sha256": "ffc6958877879d9f4fee1f89e975958af0d0bfa71c69f81c05011b445dcd669a",
+      "http": 200,
+      "acceso": "contenido público recuperado",
+      "secciones": [
+        {
+          "nombre": "Overview",
+          "bloques_detectados": 10
+        },
+        {
+          "nombre": "Color contrast",
+          "bloques_detectados": 29
+        },
+        {
+          "nombre": "Structure",
+          "bloques_detectados": 76
+        },
+        {
+          "nombre": "Flow",
+          "bloques_detectados": 40
+        },
+        {
+          "nombre": "Elements",
+          "bloques_detectados": 40
+        }
+      ]
+    },
+    {
+      "url": "https://m3.material.io/foundations/layout/breakpoints",
+      "titulo": "Breakpoints",
+      "json_publico": "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/16281dc1-7630-4e78-abaf-c9bc8be69663.json",
+      "version_publicada": "2026-11-17_08-50-14",
+      "consultada_utc": "2026-11-18T07:16:15+00:00",
+      "actualizada": "2026-07-17T04:55:59.912Z",
+      "sha256": "ddb23b160d7be47a32f7d5ecc12fad9161a74e22406ecac7bbf283a6effb39c5",
+      "http": 200,
+      "acceso": "contenido público recuperado",
+      "secciones": [
+        {
+          "nombre": "Overview",
+          "bloques_detectados": 200
+        },
+        {
+          "nombre": "Compact",
+          "bloques_detectados": 25
+        },
+        {
+          "nombre": "Medium",
+          "bloques_detectados": 53
+        },
+        {
+          "nombre": "Expanded",
+          "bloques_detectados": 35
+        },
+        {
+          "nombre": "Large & extra-large",
+          "bloques_detectados": 44
+        }
+      ]
+    },
+    {
+      "url": "https://m3.material.io/foundations/layout/layout-overview",
+      "titulo": "Overview",
+      "json_publico": "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/a12b2de7-b2c4-4a79-8503-d3b1e8d4d601.json",
+      "version_publicada": "2026-11-17_08-50-14",
+      "consultada_utc": "2026-11-18T07:16:16+00:00",
+      "actualizada": "2026-08-18T21:59:38.343Z",
+      "sha256": "513fdaab0f5f5b3000f93f2cbb94f32c655731c1ae05246e7fbdfd20dc8f8c95",
+      "http": 200,
+      "acceso": "contenido público recuperado",
+      "secciones": [
+        {
+          "nombre": "Overview",
+          "bloques_detectados": 69
+        },
+        {
+          "nombre": "Parts of layout",
+          "bloques_detectados": 64
+        },
+        {
+          "nombre": "Adaptive design",
+          "bloques_detectados": 64
+        }
+      ]
+    },
+    {
+      "url": "https://m3.material.io/styles/color/dynamic",
+      "titulo": "Dynamic",
+      "json_publico": "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/03571013-d450-49cc-8300-4c7ee70bb4ca.json",
+      "version_publicada": "2026-11-17_08-50-14",
+      "consultada_utc": "2026-11-18T07:16:16+00:00",
+      "actualizada": "2026-07-17T05:04:01.999Z",
+      "sha256": "651c223ab0ab7fd6e3f161526d06d46732bb0116da6b7d8f5d9507e9b7bc1152",
+      "http": 200,
+      "acceso": "contenido público recuperado",
+      "secciones": [
+        {
+          "nombre": "Choosing a source",
+          "bloques_detectados": 30
+        },
+        {
+          "nombre": "User-generated source",
+          "bloques_detectados": 51
+        },
+        {
+          "nombre": "Content-based source",
+          "bloques_detectados": 15
+        }
+      ]
+    },
+    {
+      "url": "https://m3.material.io/styles/color/system",
+      "titulo": "Color system",
+      "json_publico": "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/89e1e9ce-0d9c-4391-9182-818434527cda.json",
+      "version_publicada": "2026-11-17_08-50-14",
+      "consultada_utc": "2026-11-18T07:16:16+00:00",
+      "actualizada": "2026-07-23T20:32:56.894Z",
+      "sha256": "87b8f4d024ede3b8f080b608dceaa36511ae268c7313df98c414649c596b8e1a",
+      "http": 200,
+      "acceso": "contenido público recuperado",
+      "secciones": [
+        {
+          "nombre": "Overview",
+          "bloques_detectados": 105
+        },
+        {
+          "nombre": "How the system works",
+          "bloques_detectados": 155
+        }
+      ]
+    },
+    {
+      "url": "https://m3.material.io/styles/color/roles",
+      "titulo": "Color roles",
+      "json_publico": "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/ced25aa3-a367-44c6-a47e-439bc9e59d68.json",
+      "version_publicada": "2026-11-17_08-50-14",
+      "consultada_utc": "2026-11-18T07:16:17+00:00",
+      "actualizada": "2026-07-27T13:48:22.900Z",
+      "sha256": "06a7d87e3ea962ec84b919880ad3d8f3356ac457b1484d0e2e08eaf4640e9c12",
+      "http": 200,
+      "acceso": "contenido público recuperado",
+      "secciones": [
+        {
+          "nombre": "Tab 1",
+          "bloques_detectados": 199
+        }
+      ]
+    },
+    {
+      "url": "https://m3.material.io/styles/icons",
+      "titulo": "Icons",
+      "json_publico": "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/17aed561-a58a-44d4-852e-1e5be253a641.json",
+      "version_publicada": "2026-11-17_08-50-14",
+      "consultada_utc": "2026-11-18T07:16:17+00:00",
+      "actualizada": "2026-07-17T05:07:23.551Z",
+      "sha256": "68ae3da716116006801928b5bc23fc3ab3bbc0c65d48aab7277febd72a77e1a5",
+      "http": 200,
+      "acceso": "contenido público recuperado",
+      "secciones": [
+        {
+          "nombre": "Overview",
+          "bloques_detectados": 37
+        },
+        {
+          "nombre": "Designing icons",
+          "bloques_detectados": 111
+        },
+        {
+          "nombre": "Applying icons",
+          "bloques_detectados": 129
+        }
+      ]
+    },
+    {
+      "url": "https://m3.material.io/styles/motion/easing-and-duration",
+      "titulo": "Easing and duration",
+      "json_publico": "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/1d658c3f-ba19-48be-9b71-872c72c7166e.json",
+      "version_publicada": "2026-11-17_08-50-14",
+      "consultada_utc": "2026-11-18T07:16:17+00:00",
+      "actualizada": "2026-07-17T05:03:58.337Z",
+      "sha256": "552d316b034b16ee16d0dde4856b5f840d0d233f534c72a05b8fe4316b6432a1",
+      "http": 200,
+      "acceso": "contenido público recuperado",
+      "secciones": [
+        {
+          "nombre": "Applying easing and duration",
+          "bloques_detectados": 65
+        },
+        {
+          "nombre": "Tokens & specs",
+          "bloques_detectados": 70
+        }
+      ]
+    },
+    {
+      "url": "https://m3.material.io/styles/motion/transitions",
+      "titulo": "Transitions",
+      "json_publico": "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/2b9bdc79-df8e-4ad2-bdca-e0a3f083cd33.json",
+      "version_publicada": "2026-11-17_08-50-14",
+      "consultada_utc": "2026-11-18T07:16:17+00:00",
+      "actualizada": "2026-07-17T05:34:42.925Z",
+      "sha256": "d70790f9876cb332706fb79a664fe023d3c4acec17470b27cb1f87cd06d06e4b",
+      "http": 200,
+      "acceso": "contenido público recuperado",
+      "secciones": [
+        {
+          "nombre": "Transition patterns",
+          "bloques_detectados": 116
+        },
+        {
+          "nombre": "Applying transitions",
+          "bloques_detectados": 94
+        }
+      ]
+    },
+    {
+      "url": "https://m3.material.io/styles/typography",
+      "titulo": "Typography",
+      "json_publico": "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/f6a1d89a-1bbf-46d1-a177-f13b074897a5.json",
+      "version_publicada": "2026-11-17_08-50-14",
+      "consultada_utc": "2026-11-18T07:16:17+00:00",
+      "actualizada": "2026-08-28T15:09:40.768Z",
+      "sha256": "a19348f2c70744554e6e2428615a6b3574c81c6457d58345b2e1ae56d4a4c617",
+      "http": 200,
+      "acceso": "contenido público recuperado",
+      "secciones": [
+        {
+          "nombre": "Overview",
+          "bloques_detectados": 78
+        },
+        {
+          "nombre": "Fonts",
+          "bloques_detectados": 42
+        },
+        {
+          "nombre": "Type scale & tokens",
+          "bloques_detectados": 102
+        },
+        {
+          "nombre": "Applying type",
+          "bloques_detectados": 123
+        },
+        {
+          "nombre": "Editorial treatments",
+          "bloques_detectados": 73
+        }
+      ]
+    },
+    {
+      "url": "https://m3.material.io/components/toolbars",
+      "titulo": "Toolbars",
+      "json_publico": "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/4dc1681d-978a-4927-9ffa-8e2bd3796f64.json",
+      "version_publicada": "2026-11-17_08-50-14",
+      "consultada_utc": "2026-11-18T07:16:17+00:00",
+      "actualizada": "2026-07-28T08:14:45.120Z",
+      "sha256": "f02af5c45c0c5e55ddc440f8d0b73c2710de7d92af81f98a5ab843293decb8a4",
+      "http": 200,
+      "acceso": "contenido público recuperado",
+      "secciones": [
+        {
+          "nombre": "Overview",
+          "bloques_detectados": 31
+        },
+        {
+          "nombre": "Specs",
+          "bloques_detectados": 119
+        },
+        {
+          "nombre": "Guidelines",
+          "bloques_detectados": 164
+        },
+        {
+          "nombre": "Accessibility",
+          "bloques_detectados": 34
+        }
+      ]
+    },
+    {
+      "url": "https://m3.material.io/styles/shape",
+      "titulo": "Shape",
+      "json_publico": "https://m3.material.io/_dsm/content/m3/2026-11-17_08-50-14/5e04e8f6-7da6-475e-a1b0-3818021c0cea.json",
+      "version_publicada": "2026-11-17_08-50-14",
+      "consultada_utc": "2026-11-18T07:16:18+00:00",
+      "actualizada": "2026-07-17T05:28:54.725Z",
+      "sha256": "3767cfb024716780f2b8c046d33158a4b14fd45acc5a30acdf70d31a8f7c271f",
+      "http": 200,
+      "acceso": "contenido público recuperado",
+      "secciones": [
+        {
+          "nombre": "Overview & principles",
+          "bloques_detectados": 77
+        },
+        {
+          "nombre": "Corner radius scale",
+          "bloques_detectados": 69
+        },
+        {
+          "nombre": "Shape morph",
+          "bloques_detectados": 13
+        }
+      ]
+    }
+  ]
+}
