@@ -324,7 +324,7 @@ function headerModo(back,etq,titulo,cerrar){
 // Punto de color junto al nombre de un profesor: verde si solo comparte un estado, gris si no comparte nada.
 function punto(p){return p.g==='profesores'&&(!p.on||p.modo==='estado')?'<i class="dot '+(p.on?'on':'off')+'"></i>':''}
 // Fila de lista; `accion` es lo que hace al tocarla (por defecto, abrir su ficha). Un profesor sin ubicación
-// navegable sale atenuado, pero se abre igual: la ficha le explica por qué no hay ruta.
+// navegable sale atenuado y deshabilitado; la fila explica por qué no hay ruta.
 function item(p,soloHora,accion){
   var cu=p.g==='eventos'?'<small>'+cuando(p.e,soloHora)+'</small>':'';
   var cuerpo='<span class="tl">'+ic(p.k)+'</span><span class="tx"><b>'+esc(p.n)+punto(p)+'</b><small>'+sub(p)+'</small>'+cu+'</span>';
@@ -337,7 +337,7 @@ function destCard(p){return '<div class="dest"><span class="tl">'+ic(p.k)+'</spa
 function pinLogo(w,h,dot){return '<svg width="'+w+'" height="'+h+'" viewBox="-14 -26 28 28" aria-hidden="true"><path d="'+PIN+'" fill="#FF7A3D"/><circle cy="-19" r="4.6" fill="'+dot+'"/></svg>'}
 // Tarjeta grande de menú: acción, valor, color y icono de la miniatura, título, detalle e icono final.
 function card(a,v,color,icono,titulo,det,fin){
-  return '<button class="card" data-a="'+a+'" data-v="'+v+'"><span class="ct" style="background:'+color+'">'+ic(icono)+'</span><span class="tx"><b>'+titulo+'</b><small>'+det+'</small></span>'+ic(fin||'chev-r')+'</button>';
+  return '<button class="card" data-a="'+a+'" data-v="'+v+'"><span class="ct" style="background:'+color+';color:'+(['#14B8A6','#FF7A3D'].indexOf(color)>-1?'#10202C':'#fff')+'">'+ic(icono)+'</span><span class="tx"><b>'+titulo+'</b><small>'+det+'</small></span>'+ic(fin||'chev-r')+'</button>';
 }
 function tabsBar(cur){
   var T=[['home','home','Inicio'],['mapa','map','Mapa'],['recientes','clock','Recientes']];
@@ -345,7 +345,7 @@ function tabsBar(cur){
 }
 // Pestañas con forma de selector segmentado (type=button: dentro de un formulario no deben enviarlo).
 function seg(accion,actual,opciones){
-  return '<div class="seg" role="radiogroup">'+opciones.map(function(o){return '<button type="button" role="radio" aria-checked="'+(actual===o[0])+'" data-a="'+accion+'" data-v="'+o[0]+'">'+o[1]+'</button>'}).join('')+'</div>';
+  return '<div class="seg" role="radiogroup" aria-label="'+({modo:'Vista de la guía',tipo:'Tipo de evento',ev:'Fecha de los eventos',mtab:'Fecha de los eventos'}[accion]||'Opciones')+'">'+opciones.map(function(o){return '<button type="button" role="radio" tabindex="'+(actual===o[0]?0:-1)+'" aria-checked="'+(actual===o[0])+'" data-a="'+accion+'" data-v="'+o[0]+'">'+o[1]+'</button>'}).join('')+'</div>';
 }
 // Filtros en píldoras. El texto de cada opción puede llevar HTML.
 function chips(accion,actual,opciones){
@@ -353,9 +353,9 @@ function chips(accion,actual,opciones){
 }
 // Opción de una lista de selección única (radio).
 function opcion(accion,val,actual,icono,titulo,det){
-  return '<button type="button" class="opt" role="radio" aria-checked="'+(actual===val)+'" data-a="'+accion+'" data-v="'+val+'">'+ic(icono)+'<span class="tx"><b>'+titulo+'</b>'+(det?'<small>'+det+'</small>':'')+'</span><span class="rd"></span></button>';
+  return '<button type="button" class="opt" role="radio" tabindex="'+(actual===val?0:-1)+'" aria-checked="'+(actual===val)+'" data-a="'+accion+'" data-v="'+val+'">'+ic(icono)+'<span class="tx"><b>'+titulo+'</b>'+(det?'<small>'+det+'</small>':'')+'</span><span class="rd"></span></button>';
 }
-function campo(id,etq,valor,extra){return '<label class="fld"><span>'+etq+'</span><input name="'+id+'" value="'+esc(valor)+'" autocomplete="off" '+(extra||'')+'></label>'}
+function campo(id,etq,valor,extra){return '<label class="fld"><span>'+etq+'</span><input name="'+id+'" value="'+esc(valor)+'" autocomplete="'+(id==='u'?'username':'off')+'" '+(extra||'')+'></label>'}
 // Estado vacío dentro de una lista (H5). `a` = [acción, texto del botón, valor opcional] sugiere qué hacer.
 function sinResultados(t,a){
   return '<div class="none" role="status">'+ic('search')+'<p>'+(t||'No encontramos resultados.')+'</p>'+
@@ -452,17 +452,17 @@ function mapSVG(o){
   var f=o.piso, p=o.ruta?S.place:o.destino, fin=!!p&&p.f===f;
   var ini=!!o.ruta&&f===S.f0, mid=!!o.ruta&&S.f0!==S.place.f;
   var d=ini&&fin?'M40 90H249V50':ini&&mid?'M40 90H150':fin&&mid?'M150 90H249V50':'';
-  var bloque='fill="#D6DDE2"', dest='fill="#FFE2D3" stroke="#FF7A3D" stroke-width="1.5"';
+  var bloque='fill="#D6DDE2"', dest='fill="#FFE2D3" stroke="#B74312" stroke-width="1.5"';
   return '<svg viewBox="0 0 300 180" preserveAspectRatio="xMidYMid meet" aria-label="'+(o.ruta?'Mapa de la ruta':'Plano del edificio')+'" role="img">'+
    '<rect width="300" height="180" fill="#E6EBEE"/>'+
    '<rect x="16" y="16" width="70" height="50" rx="4" '+bloque+'/><rect x="100" y="16" width="70" height="50" rx="4" '+bloque+'/><rect x="214" y="16" width="70" height="50" rx="4" '+(fin?dest:bloque)+'/>'+
    '<rect x="16" y="114" width="70" height="50" rx="4" '+bloque+'/><rect x="100" y="114" width="70" height="50" rx="4" '+bloque+'/><rect x="214" y="114" width="70" height="50" rx="4" '+bloque+'/>'+
    '<rect x="8" y="76" width="284" height="28" fill="#FAFBFC"/>'+
-   (d?'<path class="route" d="'+d+'" fill="none" stroke="#14B8A6" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"/>':'')+
-   (mid&&(ini||fin)?'<g transform="translate(150 90)"><rect x="-12" y="-12" width="24" height="24" rx="7" fill="#fff" stroke="#14B8A6" stroke-width="2"/><path d="M-6 6h4v-4h4v-4h4" fill="none" stroke="#0E9F8E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>':'')+
-   (o.you&&o.youF===f?'<g id="you" transform="translate('+o.you[0]+' '+o.you[1]+')"><circle r="11" fill="#14B8A6" opacity=".25"/><circle r="6.5" fill="#14B8A6" stroke="#fff" stroke-width="2.6"/></g>':'')+
-   (o.yo?'<circle cx="'+o.yo[0]+'" cy="'+o.yo[1]+'" r="11" fill="#14B8A6" opacity=".25"/><circle cx="'+o.yo[0]+'" cy="'+o.yo[1]+'" r="6.5" fill="#14B8A6" stroke="#fff" stroke-width="2.6"/>':'')+
-   (fin?'<g transform="translate(249 56)"><path d="'+PIN+'" fill="#FF7A3D" stroke="#fff" stroke-width="1.6"/><circle cy="-19" r="4" fill="#fff"/></g>':'')+'</svg>'+
+   (d?'<path class="route" d="'+d+'" fill="none" stroke="#006B60" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"/>':'')+
+   (mid&&(ini||fin)?'<g transform="translate(150 90)"><rect x="-12" y="-12" width="24" height="24" rx="7" fill="#fff" stroke="#006B60" stroke-width="2"/><path d="M-6 6h4v-4h4v-4h4" fill="none" stroke="#006B60" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>':'')+
+   (o.you&&o.youF===f?'<g id="you" transform="translate('+o.you[0]+' '+o.you[1]+')"><circle r="11" fill="#006B60" opacity=".25"/><circle r="6.5" fill="#006B60" stroke="#fff" stroke-width="2.6"/></g>':'')+
+   (o.yo?'<circle cx="'+o.yo[0]+'" cy="'+o.yo[1]+'" r="11" fill="#006B60" opacity=".25"/><circle cx="'+o.yo[0]+'" cy="'+o.yo[1]+'" r="6.5" fill="#006B60" stroke="#fff" stroke-width="2.6"/>':'')+
+   (fin?'<g transform="translate(249 56)"><path d="'+PIN+'" fill="#B74312" stroke="#fff" stroke-width="1.6"/><circle cy="-19" r="4" fill="#fff"/></g>':'')+'</svg>'+
    (o.yo?'':'<span class="chipf">'+piso(f)+'</span>');
 }
 // Selector de piso: planta baja y pisos 1 a 3 (los de los datos de ejemplo). Botones de 48 px de alto como mínimo (ley de Fitts).
@@ -477,7 +477,8 @@ function arSVG(s,oculto){
   var T='#2FD6C3';
   function chev(y,sc,op){return '<path transform="translate(150 '+y+') scale('+sc+')" d="M-36 8L0 -14L36 8L36 20L0 -2L-36 20Z" fill="'+T+'" opacity="'+op+'"/>'}
   var g='';
-  if(s.i==='arrow-up')g=chev(232,1.25,1)+chev(190,.9,.8)+chev(158,.6,.6);
+  // Medido el 2026-11-17: opacidad .6 daba 2,84:1 sobre el suelo; .7 supera 3:1.
+  if(s.i==='arrow-up')g=chev(232,1.25,1)+chev(190,.9,.8)+chev(158,.6,.7);
   else if(s.i==='turn-r')g='<path d="M150 238V196Q150 166 182 166H214" fill="none" stroke="'+T+'" stroke-width="16" stroke-linecap="round"/><polygon points="212,146 242,166 212,186" fill="'+T+'"/>';
   else if(s.i==='turn-l')g='<path d="M150 238V196Q150 166 118 166H86" fill="none" stroke="'+T+'" stroke-width="16" stroke-linecap="round"/><polygon points="88,146 58,166 88,186" fill="'+T+'"/>';
   else if(s.i==='stairs')g=
@@ -529,9 +530,9 @@ var PANTALLAS={
   },
   login:function(){
     return '<section class="screen">'+header('Iniciar sesión','entrada')+'<form class="form" data-f="login">'+
-      campo('u','Usuario',S.lu,' autocapitalize="none" required')+
-      '<label class="fld"><span>Contraseña</span><input name="p" type="password" autocomplete="off" required></label>'+
-      (S.err?'<p class="err" role="alert">'+S.err+'</p>':'')+
+      campo('u','Usuario',S.lu,' autocapitalize="none" required'+(S.err?' aria-invalid="true" aria-describedby="login-error"':''))+
+      '<label class="fld"><span>Contraseña</span><input name="p" type="password" autocomplete="current-password" required'+(S.err?' aria-invalid="true" aria-describedby="login-error"':'')+'></label>'+
+      (S.err?'<p id="login-error" class="err" role="alert">'+S.err+'</p>':'')+
       '<p class="note" style="margin:0">Tu rol se toma de la cuenta y tu sesión se recuerda en este dispositivo. Cuentas de prueba: <b>estudiante</b> o <b>personal</b>, con la clave <b>1234</b>.</p>'+
       '<div class="foot"><button class="btn btn-or" type="submit">Entrar</button></div></form></section>';
   },
@@ -574,13 +575,12 @@ var PANTALLAS={
       (S.group==='eventos'?'':'<label class="search">'+ic('search')+'<input id="q" type="text" autocomplete="off" placeholder="'+ph+'" value="'+esc(S.query)+'" aria-label="'+ph+'"></label>')+
       (S.group==='lugares'?chips('cat',S.cat,CATEGORIAS):'')+
       (S.group==='eventos'?seg('ev',S.ev,[['hoy','Hoy'],['semana','Esta semana']]):'')+
-      '<div class="list" id="list">'+results()+'</div>'+
+      '<div class="list" id="list">'+results()+'</div><p class="sr-only" id="resultados" role="status"></p>'+
       (S.group==='atencion'?'<p class="vis">'+ic('info')+'Visible para todos</p>':'')+tabsBar('home')+'</section>';
   },
   /*
-   * Ficha de un lugar, evento, profesor o punto de atención (RF-24): lo que se sabe de él y el botón "Cómo llegar".
-   * Es el paso que faltaba entre elegir algo en una lista y "Punto de partida" (Tabla III, navegación). Un profesor
-   * sin ubicación navegable tiene la ficha pero el botón apagado, con la razón escrita.
+   * Ficha de evento o profesor navegable (RF-24): muestra los detalles antes de elegir la partida.
+   * Los lugares y puntos de atención saltan la ficha; los profesores sin ubicación navegable quedan deshabilitados en la lista.
    */
   ficha:function(){
     var p=S.place, e=p.e, tit, f;
@@ -620,7 +620,7 @@ var PANTALLAS={
   elegirlugar:function(){
     return '<section class="screen">'+header('Elegir lugar de inicio','partida')+
       '<label class="search">'+ic('search')+'<input id="qp" type="text" autocomplete="off" placeholder="Buscar un lugar" value="'+esc(S.qp)+'" aria-label="Buscar lugar de inicio"></label>'+
-      '<div class="list" id="listp">'+listaPartida()+'</div></section>';
+      '<div class="list" id="listp">'+listaPartida()+'</div><p class="sr-only" id="resultados" role="status"></p></section>';
   },
   // Guía simulada, en vista Mapa o Guía AR: sin botones de avance; el recorrido avanza solo (ver simTick). La X abre la hoja de terminar/cambiar; el logo también.
   nav:function(){
@@ -628,7 +628,7 @@ var PANTALLAS={
     var cab=headerModo(atrasRuta(),'Volver','Guía paso a paso',true);
     var banner='<div class="banner"><div class="t"><b>'+esc(p.n)+'</b><span>'+esc(ubic(p.b,p.f))+'</span></div>'+
       '<div class="d"><b><i id="sim-m">'+restante()+'</i> m</b><span>restantes · <i id="sim-min">'+Math.max(1,Math.ceil(restante()/30))+'</i> min</span></div></div>';
-    return '<section class="screen nav'+(ar?'':' np')+'">'+cab+banner+(ar?arBox(s,true):mapBox({piso:S.vista,ruta:true,you:posXY(),youF:pisoPaso()}))+
+    return '<section class="screen nav'+(ar?'':' np')+'">'+cab+'<p class="simulation-note">Simulación: el recorrido avanza automáticamente.</p>'+banner+(ar?arBox(s,true):mapBox({piso:S.vista,ruta:true,you:posXY(),youF:pisoPaso()}))+
       '<div class="inst" role="status" aria-live="polite">'+ic(s.i)+'<div><b>'+s.t+'</b><small id="sim-d">'+subPaso(S.step)+'</small></div></div>'+
       '<div class="dots" role="img" aria-label="Indicación '+(S.step+1)+' de '+S.steps.length+'">'+S.steps.map(function(_,i){return '<i class="'+(i<=S.step?'on':'')+'"></i>'}).join('')+'</div></section>';
   },
@@ -689,7 +689,7 @@ var PANTALLAS={
   ubicacion:function(){
     var on=locActiva();
     return '<section class="screen">'+header('Ubicación','home')+'<div class="body">'+estadoUbic()+
-      '<h3 class="sec">Qué compartes</h3><div class="opts" role="radiogroup" aria-label="Nivel de detalle">'+NIVELES.map(function(n){return opcion('nivel',n[0],S.loc.nivel,n[3],n[1],esc(n[2]))}).join('')+'</div>'+
+      '<p class="note">Simulación local: no se obtiene ni se comparte tu ubicación real.</p><h3 class="sec">Qué compartes</h3><div class="opts" role="radiogroup" aria-label="Nivel de detalle">'+NIVELES.map(function(n){return opcion('nivel',n[0],S.loc.nivel,n[3],n[1],esc(n[2]))}).join('')+'</div>'+
       '<h3 class="sec">Durante</h3><label class="dur">'+ic('clock')+'<select data-loc="dur" aria-label="Duración">'+DURACIONES.map(function(d){return '<option value="'+d[0]+'"'+(S.loc.dur===d[0]?' selected':'')+'>'+d[1]+'</option>'}).join('')+'</select></label>'+
       '<p class="note" style="margin:10px 0 0">Solo la ven las personas con sesión iniciada. Se apaga sola al terminar el tiempo.</p></div>'+
       '<div class="foot">'+(on?btn('soft','apagar','','Detener ubicación'):btn('or','compartir','','Compartir ubicación'))+'</div>'+tabsBar('home')+'</section>';
@@ -720,19 +720,20 @@ var PANTALLAS={
 };
 
 /*
- * Hoja de confirmación (reemplaza a confirm(), que bloquea la página y no se puede probar ni estilizar). Cubre las dos
- * confirmaciones que hay: terminar la guía (con la opción de cambiar de destino, RF-20) y eliminar un evento (H6).
+ * Hoja de confirmación (reemplaza a confirm(), que bloquea la página y no se puede probar ni estilizar). Cubre las
+ * confirmaciones: terminar la guía (con cambio de destino, RF-20), descartar cambios y eliminar un evento (H6).
  * Se dibuja encima de la pantalla; el fondo oscuro la cierra y Escape también.
  */
 /*
- * Aviso temporal (Shneiderman 3 y 6): confirma lo que acaba de pasar y, si se puede, ofrece Deshacer. Se quita solo a los 6 s
- * sin repintar la pantalla. S.undo guarda lo necesario para revertir el último borrado de evento.
+ * Aviso (Shneiderman 3 y 6): confirma lo ocurrido y ofrece Deshacer tras borrar. Los avisos informativos duran 6 s;
+ * Deshacer permanece hasta cambiar de pantalla. S.undo guarda lo necesario para revertir el último borrado.
  */
 var tToast=0;
 function aviso(txt,conDeshacer){
   S.toast={t:txt,u:!!conDeshacer};
   clearTimeout(tToast);
-  tToast=setTimeout(function(){S.toast=null;S.undo=null;var e=$('.toast');if(e)e.remove()},6000);
+  // Deshacer permanece disponible hasta cambiar de pantalla: no exige reaccionar antes de seis segundos.
+  if(!conDeshacer)tToast=setTimeout(function(){S.toast=null;var e=$('.toast');if(e)e.remove()},6000);
   render();
 }
 function toastHTML(){
@@ -750,7 +751,7 @@ function modalHTML(){
   else{
     var e=EVENTOS.filter(function(x){return x.id===m.id})[0];
     if(!e)return '';
-    c='<h2 id="mt">¿Eliminar este evento?</h2><p><b>'+esc(e.n)+'</b> dejará de verse en la agenda. Podrás deshacerlo unos segundos.</p>'+
+    c='<h2 id="mt">¿Eliminar este evento?</h2><p><b>'+esc(e.n)+'</b> dejará de verse en la agenda. Podrás deshacerlo mientras permanezcas en la lista.</p>'+
       btn('soft danger','borrarok','','Eliminar evento')+btn('soft','cerrarmodal','','Cancelar');
   }
   return '<div class="scrim" data-a="cerrarmodal"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mt">'+c+'</div>';
@@ -761,17 +762,42 @@ var PROFUNDIDAD={entrada:1,login:2,home:3,mapa:3,recientes:3,perfil:4,lista:4,ub
   ficha:5,sinpermiso:5,crear:5,permiso:6,permisonegado:6,partida:7,elegirlugar:8,nav:10,done:11,
   tutorial:11,permisocam:11,camaranegada:11,offline:11};
 
-var ultima='';
+var ultima='', focoModal=null;
 function render(){
   var vista=PANTALLAS[S.screen];
+  var activo=document.activeElement, accion=activo&&activo.dataset&&activo.dataset.a;
+  var valor=activo&&activo.dataset&&activo.dataset.v;
+  var focoDeLectura=activo&&activo.matches('h1,h2,.screen');
+  var mismoEstado=ultima===S.screen;
   $('#app').classList.toggle('osc',S.screen==='nav');
   $('#app').innerHTML=barraSup()+(vista?vista():'')+modalHTML()+toastHTML();
   // Volver a pintar la misma pantalla (cambiar de piso, de filtro…) no repite la animación de entrada.
   var el=$('#app .screen');
+  if(el){
+    el.setAttribute('role','main');
+    if(S.screen==='nav')el.setAttribute('aria-label','Guía paso a paso simulada');
+    // Un tutorial largo sin controles internos también debe poder desplazarse con el teclado.
+    el.querySelectorAll('.body,.perm').forEach(function(region){
+      if(!region.querySelector('button,input,select,textarea,summary,a[href]'))region.tabIndex=0;
+    });
+  }
   if(el&&ultima===S.screen)el.classList.add('same');
   ultima=S.screen;
   if(S.screen==='lista'&&S._focus){var q=$('#q');if(q)q.focus();S._focus=false}
-  if(S.modal){var b=$('.sheet button');if(b)b.focus()}
+  if(S.modal){
+    // aria-modal no desactiva el fondo por sí solo; inert también lo retira del recorrido del lector.
+    Array.from($('#app').children).forEach(function(n){if(!n.matches('.sheet,.scrim'))n.inert=true});
+    var b=$('.sheet [data-a="cerrarmodal"]')||$('.sheet button');if(b)b.focus();
+  }
+  else if(mismoEstado&&accion){
+    var candidato=Array.from(document.querySelectorAll('#app [data-a]')).find(function(e){return e.dataset.a===accion&&e.dataset.v===valor});
+    if(candidato)candidato.focus({preventScroll:true});
+  }
+  else if(mismoEstado&&focoDeLectura){
+    // Un aviso tras guardar repinta la vista: conserva el título que mostrar() acababa de enfocar.
+    var lectura=$('#app .screen h1,#app .screen h2')||el;
+    if(lectura){lectura.tabIndex=-1;lectura.focus({preventScroll:true})}
+  }
   guardarEstado();
 }
 // Muestra una pantalla SIN tocar el historial del navegador (lo usan to() y el botón Atrás). Devuelve la pantalla real.
@@ -785,8 +811,8 @@ function mostrar(scr){
   S.modal=null;S.screen=scr;render();
   var el=$('#app .screen');
   if(el&&d)el.classList.add(d>0?'fwd':'rev');
-  // El foco pasa al título de la pantalla nueva (teclado y lectores de pantalla), salvo que ya haya uno (el buscador).
-  var h=$('#app .screen h1, #app .screen h2');
+  // El foco pasa al título o a la región principal si no hay título, salvo que ya esté en un control (el buscador).
+  var h=$('#app .screen h1, #app .screen h2')||el;
   if(h&&!$('#app').contains(document.activeElement)){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}
   return scr;
 }
@@ -845,6 +871,7 @@ function restaurar(){
 window.addEventListener('popstate',function(e){
   var s=e.state&&e.state.s;
   if(!s)return;
+  if(S.modal){history.pushState({s:S.screen},'');S.modal=null;render();restaurarFocoModal();return}
   clearTimeout(tTrack);
   var v=valida(s);
   if(v!==S.screen&&sinGuardar()){history.pushState({s:S.screen},'');S.modal={t:'descartar',dest:v};render();return}
@@ -1007,7 +1034,7 @@ var ACCIONES={
     to('partida');
   },
   cambiardestino:function(){ACCIONES.open({dataset:{v:'todo',focus:'1'}})},
-  cerrarmodal:function(){S.modal=null;render()},   // la simulación sigue donde se quedó (simTick no avanza con una hoja abierta)
+  cerrarmodal:function(){S.modal=null;render();restaurarFocoModal()},   // la simulación sigue donde se quedó (simTick no avanza con una hoja abierta)
   // Al llegar (la guía lo llama sola al terminar el recorrido), el destino pasa al inicio de "Recientes" sin duplicarse.
   arrive:function(){S.recents=[S.place.id].concat(S.recents.filter(function(x){return x!==S.place.id})).slice(0,6);to('done')},
 
@@ -1075,8 +1102,15 @@ var FORMULARIOS={
 
 $('#app').addEventListener('click',function(e){
   var t=e.target.closest('[data-a]'); if(!t) return;
+  if(!S.modal)focoModal={accion:t.dataset.a,valor:t.dataset.v};
   var f=ACCIONES[t.dataset.a]; if(f) f(t);
 });
+function restaurarFocoModal(){
+  if(!focoModal){var h=$('.screen h1,.screen h2');if(h){h.tabIndex=-1;h.focus()}return;}
+  var destino=Array.from(document.querySelectorAll('#app [data-a]')).find(function(e){return e.dataset.a===focoModal.accion&&e.dataset.v===focoModal.valor});
+  if(destino)destino.focus({preventScroll:true});
+  focoModal=null;
+}
 $('#app').addEventListener('submit',function(e){
   e.preventDefault();
   var f=FORMULARIOS[e.target.dataset.f]; if(f) f(e.target);
@@ -1097,10 +1131,34 @@ function copiar(e){
 $('#app').addEventListener('input',function(e){
   if(e.target.id==='q'){S.query=e.target.value;$('#list').innerHTML=results()}
   if(e.target.id==='qp'){S.qp=e.target.value;$('#listp').innerHTML=listaPartida()}
+  if(e.target.id==='q'||e.target.id==='qp'){
+    var lista=$('#list')||$('#listp'),anuncio=$('#resultados');
+    var cantidad=lista.querySelectorAll('.li').length;
+    if(anuncio)anuncio.textContent=cantidad+(cantidad===1?' resultado.':' resultados.');
+  }
   copiar(e);
 });
 $('#app').addEventListener('change',copiar);
-document.addEventListener('keydown',function(e){if(e.key==='Escape'&&S.modal){S.modal=null;render()}});
+document.addEventListener('keydown',function(e){
+  // Los radios hechos con botones conservan Tab y ofrecen también las flechas esperadas por ARIA.
+  var radio=e.target.closest('[role="radio"]');
+  if(!S.modal&&radio&&['ArrowRight','ArrowDown','ArrowLeft','ArrowUp','Home','End'].indexOf(e.key)>-1){
+    var grupo=radio.closest('[role="radiogroup"]'),opciones=Array.from(grupo.querySelectorAll('[role="radio"]'));
+    var i=opciones.indexOf(radio),n=e.key==='Home'?0:e.key==='End'?opciones.length-1:(i+(['ArrowRight','ArrowDown'].indexOf(e.key)>-1?1:-1)+opciones.length)%opciones.length;
+    e.preventDefault();opciones[n].focus();opciones[n].click();return;
+  }
+  if(!S.modal)return;
+  if(e.key==='Escape'){S.modal=null;render();restaurarFocoModal();return}
+  // La hoja es modal: el teclado no debe alcanzar controles de la pantalla que queda detrás.
+  if(e.key==='Tab'){
+    var botones=Array.from(document.querySelectorAll('.sheet button:not([disabled])'));
+    if(!botones.length)return;
+    var primero=botones[0],ultimo=botones[botones.length-1];
+    if(!$('.sheet').contains(document.activeElement)){e.preventDefault();primero.focus();return}
+    if(e.shiftKey&&document.activeElement===primero){e.preventDefault();ultimo.focus()}
+    else if(!e.shiftKey&&document.activeElement===ultimo){e.preventDefault();primero.focus()}
+  }
+});
 // Conexión real del navegador: se suma a la simulada en Ajustes. Solo repinta donde se ve el estado.
 function cambioRed(){S.offline=navigator.onLine===false;if(['home','offline','ajustes'].indexOf(S.screen)>-1)render()}
 window.addEventListener('online',cambioRed);
