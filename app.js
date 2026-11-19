@@ -20,7 +20,7 @@
  * Historial y recarga: to() empuja una entrada en el historial y el botón Atrás la deshace (popstate); el estado de la
  * navegación se guarda en sessionStorage y se repone al recargar (ver mostrar/guardarEstado/restaurar).
  *
- * Formato de ubicación único (Tabla III): "Edificio › Piso › Lugar", siempre en ese orden (ver ubic()).
+ * Formato de ubicación único (Tabla III): "Zona › Piso › Lugar", siempre en ese orden (ver ubic()).
  *
  * Los permisos de ubicación (S.geo) y de cámara (S.cam) se piden ANTES de la pantalla que los usa: la ubicación antes
  * de "Punto de partida", la cámara al abrir la guía AR. Todo está simulado: no hay geolocalización, ni cámara AR, ni
@@ -47,7 +47,7 @@ function ic(n){return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="c
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 // Sin abreviaturas: "PB" no lo entiende un visitante (Tabla III, rotulado).
 function piso(f){return f===0?'Planta baja':'Piso '+f}
-// Formato único de ubicación: Edificio › Piso › Lugar (el último es opcional).
+// Formato único de ubicación: Zona › Piso › Lugar (el último es opcional).
 function ubic(b,f,lugar){return b+' › '+piso(f)+(lugar?' › '+lugar:'')}
 // Búsqueda sin mayúsculas ni tildes ("Cafetería" se encuentra con "cafeteria").
 function norm(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
@@ -110,7 +110,7 @@ var SES=sesionGuardada();
  *   screen   pantalla visible          group    grupo de la lista actual ('todo' = búsqueda global)
  *   user     {n,rol,u} con sesión, o null (visitante)   recordada  true si había una sesión (o visita) guardada
  *   from     pantalla desde la que se eligió el destino (a ella vuelve "Volver")
- *   query    texto del buscador        cat  categoría de Lugares ('todos' = sin filtro; edificio y piso se buscan escribiéndolos)
+ *   query    texto del buscador        cat  categoría de Lugares ('todos' = sin filtro; zona y piso se buscan escribiéndolos)
  *   ev       pestaña de Eventos ('hoy' | 'semana')
  *   place    destino elegido (ver byId)   geo, cam  permisos simulados: null (sin preguntar) | 'ok' | 'no'
  *   sel      opción marcada en "Punto de partida": 'aqui' | 'norte' | 'sur' | 'lugar' (olugar = id del lugar elegido)
@@ -167,7 +167,7 @@ function restoTxt(){
 /*
  * Destinos. Todo lo navegable se normaliza a {id,g,n,b,f,m,turn,k,...}: lugares y puntos de atención ya vienen así;
  * eventos y profesores se calculan al pedirlos (byId) porque dependen de otro dato:
- *   evento     hereda edificio, piso y ruta de su lugar; añade `lug` (nombre del lugar) y `e` (el evento).
+ *   evento     hereda zona, piso y ruta de su lugar; añade `lug` (nombre del lugar) y `e` (el evento).
  *   profesor   añade `on`, `modo`, `s` y `nav`; `nav` es false si no comparte ubicación o solo comparte un estado.
  */
 function lugById(id){return D.LUGARES.filter(function(p){return p.id===+id})[0]}
@@ -207,7 +207,7 @@ function modo(){return ESCRITORIO.matches||S.cam!=='ok'?'plano':S.modo}
 
 /*
  * Pasos de la ruta, calculados con los metros del destino (p.m).
- * Desde un lugar: |m destino − m origen| (mínimo 15 m) + 30 m si es otro edificio; el resto de
+ * Desde un lugar: |m destino − m origen| (mínimo 15 m) + 30 m si es otra zona; el resto de
  * partidas usan p.m con ajuste: entrada sur +15 m, "Tu ubicación" −20 m. Todas las partidas que no son un
  * lugar arrancan en PB; S.f0 guarda el piso de partida para dibujar el mapa y la escalera.
  * Reparto: 60 % del recorrido recto (mínimo 10 m), 12 m de escaleras si cambia el piso, 40 %
@@ -309,8 +309,9 @@ function pisoPaso(){
  * el logo abre la hoja "¿Terminar la guía?" en vez de salir de golpe. Las cabeceras de cada pantalla ("Volver" + título) quedan debajo.
  */
 function barraSup(){
-  var u=S.user, oscuro=S.screen==='nav';
-  return '<header class="topbar"><button class="logo" data-a="logo" aria-label="Pathnode, ir al inicio">'+pinLogo(22,26,oscuro?'#1A2630':'#F6F8F9')+'<span>Pathnode</span></button>'+
+  var u=S.user;
+  // El logo (2026-11-18) es logo.svg: la misma imagen sirve de favicon (index.html). Cambiarlo allí lo cambia en toda la app.
+  return '<header class="topbar"><button class="logo" data-a="logo" aria-label="Pathnode, ir al inicio"><img class="lg" src="logo.svg" alt="" width="30" height="30"><span>Pathnode</span></button>'+
     '<button class="ib" data-a="ayuda" aria-label="Ayuda">'+ic('help')+'</button>'+
     '<button class="ib" data-a="perfil" aria-label="Perfil de '+esc(u?u.n:'visitante')+'">'+ic('user-circle')+(esPersonal()&&locActiva()?'<i class="dot on pdot" role="img" aria-label="ubicación simulada activa"></i>':'')+'</button></header>';
 }
@@ -340,7 +341,6 @@ function item(p,soloHora,accion){
 }
 // Tarjeta del destino elegido (evento, partida, ruta, llegada).
 function destCard(p){return '<div class="dest"><span class="tl">'+ic(p.k)+'</span><div><b>'+esc(p.n)+'</b><small>'+sub(p)+'</small>'+(p.g==='eventos'?'<small>'+cuando(p.e)+'</small>':'')+'</div></div>'}
-function pinLogo(w,h,dot){return '<svg width="'+w+'" height="'+h+'" viewBox="-14 -26 28 28" aria-hidden="true"><path d="'+PIN+'" fill="#FF7A3D"/><circle cy="-19" r="4.6" fill="'+dot+'"/></svg>'}
 // Tarjeta grande de menú: acción, valor, color y icono de la miniatura, título, detalle e icono final.
 function card(a,v,color,icono,titulo,det,fin){
   return '<button class="card" data-a="'+a+'" data-v="'+v+'"><span class="ct" style="background:'+color+';color:'+(['#14B8A6','#FF7A3D'].indexOf(color)>-1?'#10202C':'#fff')+'">'+ic(icono)+'</span><span class="tx"><b>'+titulo+'</b><small>'+det+'</small></span>'+ic(fin||'chev-r')+'</button>';
@@ -402,7 +402,7 @@ function filaEvento(e){return item(destinoEvento(e),false,'editarev')}
 
 /*
  * Destinos que ve el usuario en un grupo, con un orden visible (Tabla III):
- *   lugares     por edificio, luego piso y nombre (la lista pinta un encabezado por edificio)
+ *   lugares     por zona, luego piso y nombre (la lista pinta un encabezado por zona)
  *   profesores  primero los que se pueden buscar (ubicación navegable), luego los que solo dan un estado, luego los
  *               sin ubicación; dentro de cada uno, por apellido. Solo con sesión.
  *   eventos     por fecha y hora, desde hoy
@@ -415,7 +415,7 @@ function visibles(g){
   if(g==='profesores')return S.user?D.PROFESORES.map(destinoProf).sort(function(a,b){return rango(a)-rango(b)||apellido(a).localeCompare(apellido(b),'es')}):[];
   return EVENTOS.filter(function(e){return difDias(e.fecha)>=0}).sort(porFecha).map(destinoEvento);
 }
-// Lugares con un encabezado por edificio (llegan ya ordenados por edificio).
+// Lugares con un encabezado por zona del campus (llegan ya ordenados por zona).
 function porEdificio(r){
   var h='',b=null;
   r.forEach(function(p){if(p.b!==b){b=p.b;h+='<h3 class="sec">'+esc(b)+'</h3>'}h+=item(p)});
@@ -464,7 +464,7 @@ function mapSVG(o){
   var ini=!!o.ruta&&f===S.f0, mid=!!o.ruta&&S.f0!==S.place.f;
   var d=ini&&fin?'M40 90H249V50':ini&&mid?'M40 90H150':fin&&mid?'M150 90H249V50':'';
   var bloque='fill="#D6DDE2"', dest='fill="#FFE2D3" stroke="#B74312" stroke-width="1.5"';
-  return '<svg viewBox="0 0 300 180" preserveAspectRatio="xMidYMid meet" aria-label="'+(o.ruta?'Mapa de la ruta':'Plano del edificio')+'" role="img">'+
+  return '<svg viewBox="0 0 300 180" preserveAspectRatio="xMidYMid meet" aria-label="'+(o.ruta?'Mapa de la ruta':'Plano del campus')+'" role="img">'+
    '<rect width="300" height="180" fill="#E6EBEE"/>'+
    '<rect x="16" y="16" width="70" height="50" rx="4" '+bloque+'/><rect x="100" y="16" width="70" height="50" rx="4" '+bloque+'/><rect x="214" y="16" width="70" height="50" rx="4" '+(fin?dest:bloque)+'/>'+
    '<rect x="16" y="114" width="70" height="50" rx="4" '+bloque+'/><rect x="100" y="114" width="70" height="50" rx="4" '+bloque+'/><rect x="214" y="114" width="70" height="50" rx="4" '+bloque+'/>'+
@@ -538,7 +538,7 @@ var PANTALLAS={
   // una frase de lo que hace la app y dos botones con verbo. "Continuar como visitante" va primero (decisión del usuario, 2026-11-18):
   // es la entrada más rápida y la que usa la mayoría de quien llega por primera vez.
   entrada:function(){
-    return '<section class="screen"><div class="body"><h2 class="ask">Bienvenido a Pathnode</h2><p class="note" style="margin:0">Encuentra salones, oficinas y eventos dentro del edificio, paso a paso.</p>'+
+    return '<section class="screen"><div class="body"><h2 class="ask">Bienvenido a Pathnode</h2><p class="note" style="margin:0">Encuentra salones, oficinas y eventos del campus UCAB Guayana, paso a paso.</p>'+
       '<div class="cards">'+card('visitante','','#64748B','user','Continuar como visitante','Explora lugares y eventos sin cuenta')+
       card('login','','#0F766E','lock','Iniciar sesión','Para estudiantes, profesores y personal')+'</div>'+
       '</div></section>';
@@ -580,7 +580,7 @@ var PANTALLAS={
   },
   mapa:function(){
     return '<section class="screen">'+titleHeader('Mapa')+mapBox({piso:S.vista})+
-      '<p class="note">Plano de ejemplo del edificio. Busca un lugar para ver tu ruta sobre el plano.</p>'+
+      '<p class="note">Plano de ejemplo del campus. Busca un lugar para ver tu ruta sobre el plano.</p>'+
       '<div class="foot"><button class="btn btn-or" data-a="open" data-v="lugares" data-focus="1">Buscar un lugar</button></div>'+tabsBar('mapa')+'</section>';
   },
   // Los destinos frecuentes viven aquí y no en Inicio (2026-11-18): en Inicio competían con la barra inferior, que es la
@@ -610,10 +610,10 @@ var PANTALLAS={
     var p=S.place, e=p.e, tit, f;
     if(p.g==='eventos'){
       tit='Evento';
-      f=fila('Cuándo',cuando(e))+fila('Edificio',p.b)+fila('Piso',piso(p.f))+fila('Lugar',p.lug)+fila('Tipo',nombreDe(TIPOS,e.t))+(e.d?fila('Descripción',e.d):'');
+      f=fila('Cuándo',cuando(e))+fila('Zona',p.b)+fila('Piso',piso(p.f))+fila('Lugar',p.lug)+fila('Tipo',nombreDe(TIPOS,e.t))+(e.d?fila('Descripción',e.d):'');
     }else{
       tit='Profesor';   // solo se llega con ubicación navegable (item() no abre a los demás)
-      f=fila('Estado','Ubicación compartida')+fila('Edificio',p.b)+fila('Piso',piso(p.f))+(p.modo==='salon'?fila('Cubículo',p.s):'');
+      f=fila('Estado','Ubicación compartida')+fila('Zona',p.b)+fila('Piso',piso(p.f))+(p.modo==='salon'?fila('Cubículo',p.s):'');
     }
     return '<section class="screen">'+header(tit,S.from)+'<div class="body">'+destCard(p)+'<div class="resumen"><dl>'+f+'</dl></div>'+
       // Anticipa el flujo (Shneiderman 4): se sabe qué sigue antes de tocar "Cómo llegar".
@@ -637,7 +637,7 @@ var PANTALLAS={
       '<div class="map mini">'+mapSVG({piso:0,yo:yo})+'</div>'+
       '<h3 class="sec">Selecciona tu punto de inicio</h3><div class="opts" role="radiogroup" aria-label="Punto de inicio">'+
       opcion('sel','aqui',S.sel,'target','Mi ubicación exacta',S.geo==='ok'?'':'Permiso desactivado · toca para ver cómo activarlo')+
-      opcion('sel','norte',S.sel,'pin','Entrada norte','')+opcion('sel','sur',S.sel,'pin','Entrada sur','')+
+      opcion('sel','norte',S.sel,'pin',nombreDe(PUNTOS,'norte',2),'')+opcion('sel','sur',S.sel,'pin',nombreDe(PUNTOS,'sur',2),'')+
       opcion('sel','lugar',S.sel,'map','Elegir un lugar',S.olugar?esc(lugById(S.olugar).n):'Busca un salón u oficina')+'</div></div>'+
       '<div class="foot"><button class="btn btn-or" data-a="inicio">Confirmar inicio</button></div></section>';
   },
@@ -1020,7 +1020,7 @@ var ACCIONES={
     var p=byId(t.dataset.v); if(!p) return;
     if(p.g==='profesores'&&!p.nav)return;
     S.from=S.screen;S.place=p;S.origin=null;S.viaPartida=false;
-    // Lugares y puntos de atención: la fila ya trae edificio y piso, así que se salta la ficha (−1 toque).
+    // Lugares y puntos de atención: la fila ya trae zona y piso, así que se salta la ficha (−1 toque).
     if(p.g==='lugares'||p.g==='atencion')abrirPartida();else to('ficha');
   },
   ir:function(){abrirPartida()},

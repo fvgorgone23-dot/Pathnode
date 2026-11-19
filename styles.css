@@ -547,3 +547,6 @@ button.search{margin:0;width:100%;border:0;text-align:left;font-size:1rem;cursor
 @media (forced-colors:active){.app .rw{border:0;border-radius:0}.app .rw+.rw{border-top:1px solid CanvasText}.app .grp{border:1px solid CanvasText}}
 .app .rw{min-height:56px}
 .li .n{font-size:.8125rem}
+
+/* Logo (logo.svg): insignia de 30 px; el texto "Pathnode" va al lado. */
+.topbar .logo .lg{width:30px;height:30px;flex:none;border-radius:8px}

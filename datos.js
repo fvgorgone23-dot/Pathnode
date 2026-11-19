@@ -1,6 +1,6 @@
 /*
  * Datos de Pathnode: iconos, lugares, puntos de atención, profesores, eventos y opciones de pantalla.
- * Aquí está todo lo que cambia cuando cambia el edificio; la lógica vive en app.js.
+ * Aquí está todo lo que cambia cuando cambia el campus (ahora, la UCAB Guayana); la lógica vive en app.js.
  *
  * Se publica como `window.PN_DATOS` (scripts clásicos, sin módulos) para que index.html
  * siga abriéndose con doble clic desde el disco: los módulos ES exigen servirlo por http.
@@ -52,32 +52,40 @@ var ICONOS={
 var PIN='M0 0C-8 -9 -11 -14 -11 -19a11 11 0 1 1 22 0C11 -14 8 -9 0 0z';
 
 /*
- * Lugares de ejemplo (los de los mockups). Todos son destinos de navegación.
+ * Campus UCAB Guayana (Universidad Católica Andrés Bello, Prolongación Av. Atlántico, Puerto Ordaz; comparte campus con el
+ * Colegio Loyola Gumilla). Datos adaptados el 2026-11-18. QUÉ ES REAL Y QUÉ ES PROVISIONAL:
+ *   - Reales (hay fuente publicada): la Biblioteca Central (ucab.edu.ve/guayana/investigacion/biblioteca/), el auditorio, el
+ *     anfiteatro, el Aula Verde (sendero ambiental) y los jardines con lago; y la Av. Atlántico como acceso.
+ *   - Provisionales: las zonas (Zona central, Zona académica, Zona administrativa, Áreas verdes), los pisos, las distancias (m),
+ *     los giros y los lugares como aulas, laboratorios, cafetín y secretaría. No se encontró un plano ni una lista oficial de
+ *     edificios: sustituir por los del campus cuando se tengan. La UCAB no usa "módulo" ni "pabellón" en lo publicado.
+ * Lugares de ejemplo. Todos son destinos de navegación.
  *   id    número único (lo usan FRECUENTES, los eventos y los destinos recientes)
  *   g     grupo: 'lugares' (clave de GRUPOS)
- *   n     nombre que se muestra          b  edificio         f  piso (0 = planta baja)
+ *   n     nombre que se muestra          b  zona del campus     f  piso (0 = planta baja)
  *   c     categoría del filtro de Lugares: 'salon' | 'oficina' | 'lab' | 'servicio' | 'otro' (este solo sale en "Todos")
  *   m     metros desde la entrada: base de los pasos y de la distancia total (ver buildSteps en app.js)
  *   turn  hacia dónde se gira al final de la ruta: 'derecha' | 'izquierda'
  *   k     icono (clave de ICONOS)
  */
 var LUGARES=[
- {id:1,g:'lugares',n:'Sala de juntas',b:'Torre Norte',f:2,m:60,turn:'derecha',k:'users',c:'oficina'},
- {id:2,g:'lugares',n:'Laboratorio 1',b:'Torre Sur',f:1,m:70,turn:'izquierda',k:'flask',c:'lab'},
- {id:3,g:'lugares',n:'Aula 101',b:'Torre Norte',f:1,m:35,turn:'derecha',k:'users',c:'salon'},
- {id:4,g:'lugares',n:'Biblioteca',b:'Edificio Principal',f:2,m:45,turn:'izquierda',k:'book',c:'servicio'},
- {id:5,g:'lugares',n:'Cafetería',b:'Edificio Principal',f:0,m:30,turn:'derecha',k:'coffee',c:'servicio'},
- {id:6,g:'lugares',n:'Auditorio',b:'Edificio Principal',f:1,m:50,turn:'izquierda',k:'users',c:'salon'},
- {id:7,g:'lugares',n:'Plaza central',b:'Exteriores',f:0,m:25,turn:'derecha',k:'building',c:'otro'},
- {id:8,g:'lugares',n:'Oficina de Admisiones',b:'Edificio Principal',f:1,m:40,turn:'derecha',k:'briefcase',c:'oficina'},
- {id:9,g:'lugares',n:'Laboratorio 2',b:'Torre Sur',f:2,m:75,turn:'izquierda',k:'flask',c:'lab'}
+ {id:1,g:'lugares',n:'Sala de juntas',b:'Zona administrativa',f:2,m:60,turn:'derecha',k:'users',c:'oficina'},
+ {id:2,g:'lugares',n:'Laboratorio 1',b:'Zona académica',f:1,m:70,turn:'izquierda',k:'flask',c:'lab'},
+ {id:3,g:'lugares',n:'Aula 101',b:'Zona académica',f:1,m:35,turn:'derecha',k:'users',c:'salon'},
+ {id:4,g:'lugares',n:'Biblioteca Central',b:'Zona central',f:2,m:45,turn:'izquierda',k:'book',c:'servicio'},
+ {id:5,g:'lugares',n:'Cafetín',b:'Zona central',f:0,m:30,turn:'derecha',k:'coffee',c:'servicio'},
+ {id:6,g:'lugares',n:'Auditorio',b:'Zona central',f:1,m:50,turn:'izquierda',k:'users',c:'salon'},
+ {id:7,g:'lugares',n:'Anfiteatro',b:'Áreas verdes',f:0,m:25,turn:'derecha',k:'users',c:'otro'},
+ {id:8,g:'lugares',n:'Secretaría',b:'Zona administrativa',f:1,m:40,turn:'derecha',k:'briefcase',c:'oficina'},
+ {id:9,g:'lugares',n:'Laboratorio 2',b:'Zona académica',f:2,m:75,turn:'izquierda',k:'flask',c:'lab'},
+ {id:10,g:'lugares',n:'Aula Verde',b:'Áreas verdes',f:0,m:65,turn:'izquierda',k:'pin',c:'otro'}
 ];
 
 // Puntos de atención: visibles para todos (también para visitantes). `b` es el sitio dentro del campus.
 var ATENCION=[
  {id:21,g:'atencion',n:'Seguridad',b:'Entrada principal',f:0,m:20,turn:'derecha',k:'shield'},
  {id:22,g:'atencion',n:'Seguridad',b:'Estacionamiento',f:0,m:55,turn:'izquierda',k:'shield'},
- {id:23,g:'atencion',n:'Información',b:'Edificio Principal',f:0,m:30,turn:'derecha',k:'info'}
+ {id:23,g:'atencion',n:'Información',b:'Zona central',f:0,m:30,turn:'derecha',k:'info'}
 ];
 
 /*
@@ -90,18 +98,18 @@ var ATENCION=[
  *         configure en Ubicación (app.js ignora los de aquí), para que lo vea quien entre como estudiante.
  */
 var PROFESORES=[
- {id:31,g:'profesores',n:'Prof. Pérez',on:true,modo:'estado',b:'Torre Sur',f:1,m:50,turn:'izquierda',s:'Cubículo 2'},
- {id:32,g:'profesores',n:'Prof. Gómez',on:true,modo:'edificio',b:'Edificio Principal',f:2,m:48,turn:'derecha',s:'Cubículo 4'},
- {id:33,g:'profesores',n:'Prof. Rivas',u:'personal',on:false,modo:'edificio',b:'Torre Norte',f:3,m:65,turn:'derecha',s:'Cubículo 12'},
- {id:34,g:'profesores',n:'Prof. Martínez',on:true,modo:'edificio',b:'Torre Sur',f:1,m:52,turn:'izquierda',s:'Cubículo 7'},
- {id:35,g:'profesores',n:'Prof. López',on:true,modo:'edificio',b:'Torre Norte',f:3,m:62,turn:'izquierda',s:'Cubículo 9'}
+ {id:31,g:'profesores',n:'Prof. Pérez',on:true,modo:'estado',b:'Zona académica',f:1,m:50,turn:'izquierda',s:'Cubículo 2'},
+ {id:32,g:'profesores',n:'Prof. Gómez',on:true,modo:'edificio',b:'Zona académica',f:2,m:48,turn:'derecha',s:'Cubículo 4'},
+ {id:33,g:'profesores',n:'Prof. Rivas',u:'personal',on:false,modo:'edificio',b:'Zona académica',f:3,m:65,turn:'derecha',s:'Cubículo 12'},
+ {id:34,g:'profesores',n:'Prof. Martínez',on:true,modo:'edificio',b:'Zona académica',f:1,m:52,turn:'izquierda',s:'Cubículo 7'},
+ {id:35,g:'profesores',n:'Prof. López',on:true,modo:'edificio',b:'Zona académica',f:3,m:62,turn:'izquierda',s:'Cubículo 9'}
 ];
 
 /*
  * Eventos de ejemplo. El personal los crea y edita en "Mis eventos"; app.js guarda esa lista en
  * localStorage y solo usa esta si no hay copia guardada.
  *   id    número único (desde 101)       t  tipo: 'evento' | 'charla' | 'taller' (clave de TIPOS)
- *   n     nombre                          l  id del lugar (de LUGARES): de ahí salen edificio, piso y ruta
+ *   n     nombre                          l  id del lugar (de LUGARES): de ahí salen zona, piso y ruta
  *   h     hora "HH:MM" (24 h)            d  descripción (opcional)
  *   dia   días desde hoy (0 = hoy): app.js lo convierte en `fecha` ("AAAA-MM-DD") en cada carga, para que los de
  *         ejemplo siempre caigan en "Hoy" y "Esta semana". Al editar uno se borra `dia` y manda la `fecha` elegida.
@@ -129,7 +137,7 @@ var GRUPOS={
 };
 
 // Filtros de la lista de Lugares: [clave de `c`, texto]. "todos" no filtra. Sin abreviaturas ("Lab." se leía cortado).
-// Se combinan con los filtros de edificio y piso (app.js). Plaza central ('otro') solo sale en "Todos".
+// Se combinan con los filtros de zona y piso (app.js). Anfiteatro y Aula Verde ('otro') solo salen en "Todos".
 var CATEGORIAS=[['todos','Todos'],['salon','Salones'],['oficina','Oficinas'],['lab','Laboratorios'],['servicio','Servicios']];
 
 // Tipos de evento al crearlo: [clave, texto].
@@ -137,7 +145,8 @@ var TIPOS=[['evento','Evento'],['charla','Charla'],['taller','Taller']];
 
 // Nivel de detalle al compartir la ubicación: [clave de `modo`, título, explicación, icono].
 var NIVELES=[
- ['edificio','Edificio y piso','Muestra el edificio y el piso en el que estás','building'],
+ // La clave 'edificio' es interna (S.loc.nivel, modo de PROFESORES): se conserva aunque el texto diga "zona".
+ ['edificio','Zona y piso','Muestra la zona del campus y el piso en el que estás','building'],
  ['salon','Salón o cubículo exacto','Muestra el salón o cubículo específico','door'],
  ['estado','Solo un estado','Muestra solo "Disponible para consulta"','user']
 ];
@@ -161,11 +170,12 @@ var USUARIOS=[
 ];
 
 // Destinos frecuentes (se muestran en la pestaña Recientes, no en Inicio): [id del lugar, icono, color de fondo de la miniatura].
-var FRECUENTES=[[4,'book','#E4D9C6'],[5,'coffee','#F0E2CE'],[1,'users','#BFD3E6']];
+var FRECUENTES=[[4,'book','#E4D9C6'],[5,'coffee','#F0E2CE'],[6,'users','#BFD3E6']];
 
 // Puntos de encuentro para elegir la partida: [clave, icono, nombre, detalle].
 // La clave afecta a la distancia en buildSteps (app.js).
-var PUNTOS=[['norte','pin','Entrada norte','Punto de encuentro · Planta baja'],['sur','pin','Entrada sur','Punto de encuentro · Planta baja']];
+// Las claves 'norte' y 'sur' son internas (la 'sur' suma 15 m): el texto es el del campus UCAB Guayana (provisional: ver LUGARES).
+var PUNTOS=[['norte','pin','Entrada principal','Prolongación Av. Atlántico · Planta baja'],['sur','pin','Estacionamiento','Punto de encuentro · Planta baja']];
 
 /*
  * Tutorial de la guía AR (RF-26): se muestra la primera vez que se usa la guía (la AR es la vista principal; no se puede
