@@ -26,8 +26,8 @@
  * de "Punto de partida", la cámara al abrir la guía AR. Todo está simulado: no hay geolocalización, ni cámara AR, ni
  * servidor. Las respuestas se recuerdan mientras la página esté abierta y se cambian en Ajustes.
  *
- * La guía (pantalla nav) es una simulación que avanza SOLA, como un GPS, en sus dos vistas (Mapa y Guía AR, se cambia entre
- * ellas con el selector de arriba): la persona "camina" por la ruta (S.pos metros), las indicaciones cambian al llegar a cada
+ * La guía (pantalla nav) es una simulación que avanza SOLA, como un GPS, en sus dos vistas (Guía AR, la principal, y Mapa; se
+ * cambia entre ellas con el selector de arriba): la persona "camina" por la ruta (S.pos metros), las indicaciones cambian al llegar a cada
  * tramo y al final llega automáticamente (2026-11-11: se quitaron Anterior / Siguiente / "Sí, llegué" / "Todavía no"). En la
  * vista AR espera a que el seguimiento esté activo (S.track) antes de caminar.
  *
@@ -115,7 +115,8 @@ var SES=sesionGuardada();
  *   place    destino elegido (ver byId)   geo, cam  permisos simulados: null (sin preguntar) | 'ok' | 'no'
  *   sel      opción marcada en "Punto de partida": 'aqui' | 'norte' | 'sur' | 'lugar' (olugar = id del lugar elegido)
  *   origin   partida confirmada: {t:'aqui'} | {t:'punto',k} | {t:'lugar',id}      qp  buscador del selector de lugar
- *   modo     'plano' (mapa 2D) | 'ar' (guía AR simulada)       vista  piso que se dibuja en el mapa     f0  piso de partida
+ *   modo     'ar' (guía AR simulada, la vista principal y la de arranque) | 'plano' (mapa 2D, la alternativa; ver modo())
+ *   vista    piso que se dibuja en el mapa     f0  piso de partida
  *   track    estado del seguimiento AR: 'ubicando' | 'activo' | 'perdida'      retorno  pantalla a la que vuelve la guía AR
  *   tutVuelta  pantalla a la que vuelve el tutorial si se abrió desde Ayuda (o null)
  *   steps    pasos de la ruta (buildSteps)   step  índice del paso actual (sale de pos)
@@ -130,7 +131,7 @@ var SES=sesionGuardada();
  *   _focus   pide enfocar el buscador en el próximo render (se apaga solo)
  */
 var S={screen:SES.recordada?'home':'entrada',group:'lugares',user:SES.user,recordada:SES.recordada,err:'',from:'home',query:'',cat:'todos',
-  ev:'hoy',place:null,geo:null,cam:null,sel:'aqui',olugar:0,origin:null,qp:'',modo:'plano',vista:0,f0:0,step:0,steps:[],pos:0,hold:0,esperaLleg:0,
+  ev:'hoy',place:null,geo:null,cam:null,sel:'aqui',olugar:0,origin:null,qp:'',modo:'ar',vista:0,f0:0,step:0,steps:[],pos:0,hold:0,esperaLleg:0,
   track:'ubicando',retorno:'nav',tutVuelta:null,viaPartida:false,offline:navigator.onLine===false,pend:null,modal:null,ayVuelta:'perfil',
   offVuelta:'home',offNota:false,ajVuelta:'perfil',pfVuelta:'home',lu:'',recents:[],
   loc:{on:false,nivel:'edificio',dur:60,hasta:0},mtab:'todos',ed:null,ed0:null,toast:null,undo:null};
@@ -200,7 +201,9 @@ function sub(p){return esc(subT(p))}
 
 // La guía AR solo existe en teléfono y tableta (puntero táctil); en escritorio (ratón) solo hay Mapa 2D.
 var ESCRITORIO=window.matchMedia('(hover:hover) and (pointer:fine)');
-function modo(){return ESCRITORIO.matches?'plano':S.modo}
+// Vista que se dibuja de verdad. La AR es la principal (2026-11-18), pero solo se muestra con la cámara simulada permitida:
+// sin permiso (o con él retirado en Ajustes) se ve el mapa y el selector lo marca, para que lo que se ve y lo que se marca coincidan.
+function modo(){return ESCRITORIO.matches||S.cam!=='ok'?'plano':S.modo}
 
 /*
  * Pasos de la ruta, calculados con los metros del destino (p.m).
@@ -314,11 +317,12 @@ function barraSup(){
 // Cabecera con botón "Volver" a la pantalla `back`.
 function header(title,back){return '<header class="hd"><button class="ib" data-a="to" data-v="'+back+'" aria-label="Volver">'+ic('chev-l')+'</button><h2>'+title+'</h2></header>'}
 function titleHeader(title){return '<header class="hd"><h2 style="padding-left:12px">'+title+'</h2></header>'}
-// Cabecera de ruta y navegación: "Volver" + pestañas Mapa / Guía AR (en escritorio no hay AR: solo el título).
+// Cabecera de ruta y navegación: "Volver" + pestañas Guía AR / Mapa, con la AR primero por ser la función principal
+// (en escritorio no hay AR: solo el título).
 // Con `cerrar` añade la X de "Terminar guía" (H3): abre la hoja que permite seguir, cambiar de destino o terminar.
 function headerModo(back,etq,titulo,cerrar){
   return '<header class="hd"><button class="ib" data-a="to" data-v="'+back+'" aria-label="'+etq+'">'+ic('chev-l')+'</button>'+
-    (ESCRITORIO.matches?'<h2>'+titulo+'</h2>':seg('modo',S.modo,[['plano','Mapa'],['ar','Guía AR']]))+
+    (ESCRITORIO.matches?'<h2>'+titulo+'</h2>':seg('modo',modo(),[['ar','Guía AR'],['plano','Mapa']]))+
     (cerrar?'<button class="ib" data-a="terminar" aria-label="Terminar guía">'+ic('x')+'</button>':'')+'</header>';
 }
 // Punto de color junto al nombre de un profesor: verde si solo comparte un estado, gris si no comparte nada.
@@ -523,10 +527,12 @@ function tabDe(desde){return desde==='mapa'||desde==='recientes'?desde:'home'}
 
 var PANTALLAS={
   // Entrada (Tabla II, ley de Jakob): como en las apps conocidas, se entra sin cuenta o se inicia sesión; el rol sale de la cuenta.
+  // Texto cambiado el 2026-11-18: la pregunta "¿Cómo quieres entrar?" sonaba rara. Se sigue el patrón de las apps conocidas: saludo,
+  // una frase de lo que hace la app y dos botones con verbo ("Iniciar sesión" primero; "Continuar como visitante" debajo, igual de visible).
   entrada:function(){
-    return '<section class="screen"><div class="body"><p class="note" style="margin:0 0 4px">Tu guía dentro de cualquier edificio</p><h2 class="ask">¿Cómo quieres entrar?</h2>'+
-      '<div class="cards">'+card('visitante','','#64748B','user','Entrar como visitante','Lugares, eventos y seguridad e información, sin cuenta')+
-      card('login','','#0F766E','lock','Iniciar sesión','Estudiantes, profesores y personal')+'</div>'+
+    return '<section class="screen"><div class="body"><h2 class="ask">Bienvenido a Pathnode</h2><p class="note" style="margin:0">Encuentra salones, oficinas y eventos dentro del edificio, paso a paso.</p>'+
+      '<div class="cards">'+card('login','','#0F766E','lock','Iniciar sesión','Para estudiantes, profesores y personal')+
+      card('visitante','','#64748B','user','Continuar como visitante','Explora lugares y eventos sin cuenta')+'</div>'+
       '</div></section>';
   },
   login:function(){
@@ -814,7 +820,12 @@ function mostrar(scr){
   var d=PROFUNDIDAD[scr]-PROFUNDIDAD[S.screen];
   if(scr!==S.screen){S.toast=null;S.undo=null;clearTimeout(tToast)}   // un aviso pertenece a la pantalla donde salió: no tapa la siguiente
   if(scr==='partida')S.viaPartida=true;
-  if(scr==='nav')iniciarSim();else detenerSim();   // la guía camina sola mientras se ve; fuera de ella se pausa
+  if(scr==='nav'){
+    iniciarSim();   // la guía camina sola mientras se ve; fuera de ella se pausa
+    // Si la AR pasa a ser la vista activa sin haber pasado por continuarAR (p. ej. cámara permitida en Ajustes), el seguimiento
+    // se quedaría en "Ubicándote…" y la guía no caminaría nunca.
+    if(modo()==='ar'&&S.track==='ubicando')seguimiento();
+  }else detenerSim();
   S.modal=null;S.screen=scr;render();
   var el=$('#app .screen');
   if(el&&d)el.classList.add(d>0?'fwd':'rev');
@@ -901,7 +912,14 @@ function reintentar(){
 }
 // Una ruta nueva (destino o partida elegidos) empieza la guía en el paso 0, sin pantalla de vista previa (se quitó el
 // 2026-11-11: obligaba a tocar "Iniciar guía" justo después de dar el punto de partida). El tiempo estimado está en el banner.
-function ruta(reemplazar){conRed(function(){buildSteps();S.pos=0;S.step=0;S.hold=4;S.esperaLleg=0;S.vista=pisoPaso();if(modo()==='ar')seguimiento();to('nav',reemplazar)})}
+// La AR es la vista de arranque (2026-11-18): la primera vez pasa por el tutorial y el permiso de cámara antes de la guía
+// (S.retorno='nav'). Con la cámara ya rechazada no se insiste: la guía abre en el mapa y "Guía AR" sigue disponible.
+function ruta(reemplazar){conRed(function(){
+  buildSteps();S.pos=0;S.step=0;S.hold=4;S.esperaLleg=0;S.vista=pisoPaso();
+  if(!ESCRITORIO.matches&&S.modo==='ar'&&(!leer(TUTO)||S.cam===null)){S.retorno='nav';S.tutVuelta=null;entrarAR(reemplazar);return}
+  if(modo()==='ar')seguimiento();
+  to('nav',reemplazar);
+})}
 /*
  * Entrar a "Punto de partida". El permiso de ubicación se pide ANTES de esta pantalla (Tabla III, prioridad alta):
  * sin preguntar → pantalla de permiso; ya dado → directo a la ruta desde "Tu ubicación"; ya rechazado → parte una entrada
@@ -923,11 +941,12 @@ function abrirPartida(){
  * cámara (S.cam) → vista AR. Cada paso llama de nuevo a continuarAR() al terminar. Rechazar la cámara no bloquea la app:
  * siempre queda el mapa.
  */
-function continuarAR(){
-  if(S.cam!=='ok'){to(S.cam==='no'?'camaranegada':'permisocam');return}
+function entrarAR(reemplazar){if(!leer(TUTO))to('tutorial',reemplazar);else continuarAR(reemplazar)}
+function continuarAR(reemplazar){
+  if(S.cam!=='ok'){to(S.cam==='no'?'camaranegada':'permisocam',reemplazar);return}
   S.modo='ar';
   if(S.retorno==='nav')seguimiento();
-  to(S.retorno);
+  to(S.retorno,reemplazar);
 }
 // El seguimiento simulado tarda 1,6 s en "ubicarte"; después queda activo hasta que se pierde (Simular pérdida).
 var tTrack=0;
@@ -1012,8 +1031,8 @@ var ACCIONES={
   // Cambiar a la guía AR pasa por el tutorial y el permiso de cámara (ver continuarAR); volver al mapa es directo.
   modo:function(t){
     if(t.dataset.v==='ar'){
-      S.retorno=S.screen;
-      if(!leer(TUTO)){S.tutVuelta=null;to('tutorial')}else continuarAR();
+      S.retorno=S.screen;S.tutVuelta=null;
+      entrarAR();
     }else{S.modo=t.dataset.v;render()}
   },
   tutfin:function(){

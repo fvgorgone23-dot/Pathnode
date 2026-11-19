@@ -168,8 +168,8 @@ var FRECUENTES=[[4,'book','#E4D9C6'],[5,'coffee','#F0E2CE'],[1,'users','#BFD3E6'
 var PUNTOS=[['norte','pin','Entrada norte','Punto de encuentro · Planta baja'],['sur','pin','Entrada sur','Punto de encuentro · Planta baja']];
 
 /*
- * Tutorial de la guía AR (RF-26): se muestra la primera vez que se usa la guía, con opción de saltarlo, y se puede
- * volver a ver desde Ayuda. Cada paso: [icono, título, texto]. El último es el aviso de seguridad al caminar.
+ * Tutorial de la guía AR (RF-26): se muestra la primera vez que se usa la guía (la AR es la vista principal; no se puede
+ * saltar, porque incluye el aviso de seguridad) y se puede volver a ver desde Ayuda. Cada paso: [icono, título, texto]. El último es el aviso de seguridad al caminar.
  */
 var TUTORIAL=[
  ['camera','Guía AR simulada','Las flechas aparecen sobre un pasillo dibujado. Esta demostración no enciende tu cámara.'],
@@ -181,7 +181,7 @@ var TUTORIAL=[
 // Preguntas frecuentes de la pantalla Ayuda: [pregunta, respuesta].
 var AYUDA=[
  ['¿Cómo llego a un lugar?','Busca un lugar y selecciónalo. Esta demostración simula la ubicación y el avance de la ruta; también puedes elegir una entrada o un lugar de partida.'],
- ['¿Qué es la guía AR?','Es una simulación con flechas sobre un pasillo dibujado; no usa la cámara. Está disponible en teléfonos y tabletas.'],
+ ['¿Qué es la guía AR?','Es la vista principal de la guía: una simulación con flechas sobre un pasillo dibujado; no usa la cámara. Está disponible en teléfonos y tabletas, y siempre puedes pasar al mapa.'],
  ['¿Por qué me piden la ubicación?','El permiso y el punto de partida son simulados: no se obtiene tu ubicación real. Puedes elegir una entrada o un lugar.'],
  ['¿Quién ve mi ubicación?','Nadie recibe tu ubicación real. El estado de compartir es una simulación local que termina al cumplirse el tiempo elegido.'],
  ['Cámara, ubicación y conexión','Los permisos de cámara y ubicación en Ajustes son simulados. Puedes probar el estado sin conexión y su recuperación.']
