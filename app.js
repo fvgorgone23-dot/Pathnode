@@ -528,11 +528,12 @@ function tabDe(desde){return desde==='mapa'||desde==='recientes'?desde:'home'}
 var PANTALLAS={
   // Entrada (Tabla II, ley de Jakob): como en las apps conocidas, se entra sin cuenta o se inicia sesión; el rol sale de la cuenta.
   // Texto cambiado el 2026-11-18: la pregunta "¿Cómo quieres entrar?" sonaba rara. Se sigue el patrón de las apps conocidas: saludo,
-  // una frase de lo que hace la app y dos botones con verbo ("Iniciar sesión" primero; "Continuar como visitante" debajo, igual de visible).
+  // una frase de lo que hace la app y dos botones con verbo. "Continuar como visitante" va primero (decisión del usuario, 2026-11-18):
+  // es la entrada más rápida y la que usa la mayoría de quien llega por primera vez.
   entrada:function(){
     return '<section class="screen"><div class="body"><h2 class="ask">Bienvenido a Pathnode</h2><p class="note" style="margin:0">Encuentra salones, oficinas y eventos dentro del edificio, paso a paso.</p>'+
-      '<div class="cards">'+card('login','','#0F766E','lock','Iniciar sesión','Para estudiantes, profesores y personal')+
-      card('visitante','','#64748B','user','Continuar como visitante','Explora lugares y eventos sin cuenta')+'</div>'+
+      '<div class="cards">'+card('visitante','','#64748B','user','Continuar como visitante','Explora lugares y eventos sin cuenta')+
+      card('login','','#0F766E','lock','Iniciar sesión','Para estudiantes, profesores y personal')+'</div>'+
       '</div></section>';
   },
   login:function(){
@@ -549,13 +550,11 @@ var PANTALLAS={
     // Ubicación y Mis eventos son tarjetas del menú, no pestañas: la barra inferior es el único nivel global (Tabla III).
     if(esPersonal())tarjetas+=card('to','ubicacion','#0F766E','pin','Ubicación',locActiva()?'Simulación activa · quedan '+restoTxt():'Simulación pausada')+
       card('to','miseventos','#64748B','calendar','Mis eventos','Crea, edita y elimina tus eventos');
-    var frec=FRECUENTES.filter(function(f){return byId(f[0])}).map(function(f){var q=byId(f[0]);return '<button class="fq" data-a="pick" data-v="'+q.id+'"><span class="th" style="background:'+f[2]+'">'+ic(f[1])+'</span><span class="l">'+esc(q.n)+'</span></button>'}).join('');
     return '<section class="screen"><div class="body">'+
       '<h2 class="ask">¿Qué deseas encontrar?</h2>'+
       '<button class="search" data-a="open" data-v="todo" data-focus="1">'+ic('search')+ph+'</button>'+
       (S.offline?'<p class="offbar" role="status">'+ic('wifi-off')+'Sin conexión. La ruta se calculará cuando vuelvas a conectarte.</p>':'')+
-      '<div class="cards">'+tarjetas+'</div>'+
-      '<h3 class="sec">Destinos frecuentes</h3><div class="freq">'+frec+'</div></div>'+tabsBar('home')+'</section>';
+      '<div class="cards">'+tarjetas+'</div></div>'+tabsBar('home')+'</section>';
   },
   // Perfil (Tabla III: destino que no estaba diseñado): quién eres, la ubicación compartida y las opciones de la cuenta.
   perfil:function(){
@@ -570,10 +569,14 @@ var PANTALLAS={
       '<p class="note">Plano de ejemplo del edificio. Busca un lugar para ver tu ruta sobre el plano.</p>'+
       '<div class="foot"><button class="btn btn-or" data-a="open" data-v="lugares" data-focus="1">Buscar un lugar</button></div>'+tabsBar('mapa')+'</section>';
   },
+  // Los destinos frecuentes viven aquí y no en Inicio (2026-11-18): en Inicio competían con la barra inferior, que es la
+  // navegación principal, y desordenaban la jerarquía. Aquí son atajos de lo mismo que esta pestaña: volver a sitios conocidos.
   recientes:function(){
     var r=S.recents.filter(byId);
+    var frec=FRECUENTES.filter(function(f){return byId(f[0])}).map(function(f){var q=byId(f[0]);return '<button class="fq" data-a="pick" data-v="'+q.id+'"><span class="th" style="background:'+f[2]+'">'+ic(f[1])+'</span><span class="l">'+esc(q.n)+'</span></button>'}).join('');
     return '<section class="screen">'+titleHeader('Recientes')+'<div class="list">'+(r.length?r.map(function(id){return item(byId(id))}).join(''):
-      sinResultados('Aún no has llegado a ningún lugar. Tus destinos recientes aparecerán aquí.',['open','Buscar un lugar','lugares']))+'</div>'+tabsBar('recientes')+'</section>';
+      sinResultados('Aún no has llegado a ningún lugar. Tus destinos recientes aparecerán aquí.',['open','Buscar un lugar','lugares']))+
+      (frec?'<h3 class="sec">Destinos frecuentes</h3><div class="freq">'+frec+'</div>':'')+'</div>'+tabsBar('recientes')+'</section>';
   },
   // Lista de un grupo (Lugares, Profesores, Eventos, Seguridad e información) o búsqueda global ('todo').
   lista:function(){

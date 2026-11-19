@@ -38,7 +38,7 @@ button,input,select,textarea{font-family:inherit}
   .app{font-size:1rem}
   .list{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
   /* los títulos de grupo (edificios) y los estados vacíos ocupan toda la fila; si no, quedan como una celda más entre las tarjetas */
-  .list>.sec,.list>.none{grid-column:1/-1}
+  .list>.sec,.list>.none,.list>.freq{grid-column:1/-1}
   .list>.sec{margin:12px 0 0}
   .form{width:100%;max-width:560px;margin:0 auto}
 }

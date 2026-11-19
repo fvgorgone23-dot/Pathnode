@@ -160,7 +160,7 @@ var USUARIOS=[
  {u:'personal',p:'1234',n:'Prof. Rivas',rol:'personal'}
 ];
 
-// Destinos frecuentes del menú: [id del lugar, icono, color de fondo de la miniatura].
+// Destinos frecuentes (se muestran en la pestaña Recientes, no en Inicio): [id del lugar, icono, color de fondo de la miniatura].
 var FRECUENTES=[[4,'book','#E4D9C6'],[5,'coffee','#F0E2CE'],[1,'users','#BFD3E6']];
 
 // Puntos de encuentro para elegir la partida: [clave, icono, nombre, detalle].
