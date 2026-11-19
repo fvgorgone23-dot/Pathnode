@@ -528,3 +528,22 @@ button.search{margin:0;width:100%;border:0;text-align:left;font-size:1rem;cursor
   .tab[aria-current="page"]{border-bottom:3px solid Highlight}
   .scrim{background:Canvas;opacity:.85}
 }
+
+/* Inicio y listas al estilo de Mail y Gmail (2026-11-18). Lista agrupada de Inicio: icono lineal en un solo color, una línea,
+   dato a la derecha y flecha; el divisor empieza donde empieza el texto (16 de relleno + 22 de icono + 14 de separación). */
+.grp{position:relative;margin-top:16px;border-radius:20px;background:var(--card);box-shadow:0 0 0 1px var(--line);overflow:hidden}
+.rw{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:0 16px;border:0;background:transparent;color:inherit;font-size:1.0625rem;text-align:left;cursor:pointer}
+.rw+.rw::before{content:"";position:absolute;top:0;left:52px;right:0;border-top:1px solid var(--line)}
+.rw>.ic:first-child{color:var(--teal-d)}
+.rw>.ic:last-child{width:18px;height:18px;color:var(--ink2)}
+.rw .tx{flex:1;min-width:0}
+.rw b{font-weight:500}
+.rw .n,.li .n{color:var(--ink2);font-size:.9375rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.body>.sec{margin:24px 4px 0}
+/* filas de las listas como los correos de Gmail: avatar circular en el color de Pathnode, título y datos debajo */
+.tl{border-radius:50%;background:var(--selected);color:var(--selected-ink)}
+.li .n{align-self:flex-start;margin-top:2px}
+@media (hover:hover){.app .rw:hover:not(:disabled){filter:brightness(.94)}}
+@media (forced-colors:active){.app .rw{border:0;border-radius:0}.app .rw+.rw{border-top:1px solid CanvasText}.app .grp{border:1px solid CanvasText}}
+.app .rw{min-height:56px}
+.li .n{font-size:.8125rem}

@@ -330,8 +330,10 @@ function punto(p){return p.g==='profesores'&&(!p.on||p.modo==='estado')?'<i clas
 // Fila de lista; `accion` es lo que hace al tocarla (por defecto, abrir su ficha). Un profesor sin ubicación
 // navegable sale atenuado y deshabilitado; la fila explica por qué no hay ruta.
 function item(p,soloHora,accion){
-  var cu=p.g==='eventos'?'<small>'+cuando(p.e,soloHora)+'</small>':'';
-  var cuerpo='<span class="tl">'+ic(p.k)+'</span><span class="tx"><b>'+esc(p.n)+punto(p)+'</b><small>'+sub(p)+'</small>'+cu+'</span>';
+  // Eventos al estilo de Gmail: la hora a la derecha, como la hora de un correo; el día (si no es la lista de hoy) va debajo.
+  var cu=p.g==='eventos'&&!soloHora?'<small>'+diaTxt(p.e.fecha)+'</small>':'';
+  var hora=p.g==='eventos'?'<span class="n">'+horaTxt(p.e.h)+'</span>':'';
+  var cuerpo='<span class="tl">'+ic(p.k)+'</span><span class="tx"><b>'+esc(p.n)+punto(p)+'</b><small>'+sub(p)+'</small>'+cu+'</span>'+hora;
   // Un profesor sin ubicación navegable no abre nada: su fila ya dice por qué (antes abría una ficha que solo lo repetía).
   if(p.g==='profesores'&&!p.nav)return '<button class="li off" disabled>'+cuerpo+'</button>';
   return '<button class="li" data-a="'+(accion||'pick')+'" data-v="'+p.id+'">'+cuerpo+ic('chev-r')+'</button>';
@@ -342,6 +344,11 @@ function pinLogo(w,h,dot){return '<svg width="'+w+'" height="'+h+'" viewBox="-14
 // Tarjeta grande de menú: acción, valor, color y icono de la miniatura, título, detalle e icono final.
 function card(a,v,color,icono,titulo,det,fin){
   return '<button class="card" data-a="'+a+'" data-v="'+v+'"><span class="ct" style="background:'+color+';color:'+(['#14B8A6','#FF7A3D'].indexOf(color)>-1?'#10202C':'#fff')+'">'+ic(icono)+'</span><span class="tx"><b>'+titulo+'</b><small>'+det+'</small></span>'+ic(fin||'chev-r')+'</button>';
+}
+// Fila de las listas agrupadas de Inicio (estilo Mail): icono, título, dato opcional a la derecha (número o estado) y flecha.
+function filaGrupo(a,v,icono,titulo,dato){
+  return '<button class="rw" data-a="'+a+'" data-v="'+v+'">'+ic(icono)+'<span class="tx"><b>'+titulo+'</b></span>'+
+    (dato!==''&&dato!=null?'<span class="n">'+dato+'</span>':'')+ic('chev-r')+'</button>';
 }
 function tabsBar(cur){
   var T=[['home','home','Inicio'],['mapa','map','Mapa'],['recientes','clock','Recientes']];
@@ -546,15 +553,22 @@ var PANTALLAS={
   },
   home:function(){
     var ph=S.user?'Buscar lugar, profesor o evento…':'Buscar lugar o evento…';
-    var tarjetas=Object.keys(GRUPOS).filter(function(k){return !GRUPOS[k][5]||S.user}).map(function(k){var g=GRUPOS[k];return card('open',k,g[3],g[2],g[0],g[1])}).join('');
-    // Ubicación y Mis eventos son tarjetas del menú, no pestañas: la barra inferior es el único nivel global (Tabla III).
-    if(esPersonal())tarjetas+=card('to','ubicacion','#0F766E','pin','Ubicación',locActiva()?'Simulación activa · quedan '+restoTxt():'Simulación pausada')+
-      card('to','miseventos','#64748B','calendar','Mis eventos','Crea, edita y elimina tus eventos');
+    // Lista agrupada al estilo de "Buzones" de Mail (decisión del usuario, 2026-11-18): icono lineal en un solo color, una línea,
+    // número a la derecha y flecha. Los números son lo que verás al abrir cada lista (eventos: los de hoy, la pestaña por defecto).
+    var cuantos={lugares:D.LUGARES.length,profesores:visibles('profesores').length,atencion:D.ATENCION.length,
+      eventos:EVENTOS.filter(function(e){return enRango(e,'hoy')}).length};
+    function filaDe(k){var g=GRUPOS[k];return filaGrupo('open',k,g[2],g[0],k==='eventos'?(cuantos[k]?cuantos[k]+' hoy':''):cuantos[k])}
+    var claves=Object.keys(GRUPOS).filter(function(k){return !GRUPOS[k][5]||S.user});
+    var principal=claves.filter(function(k){return k!=='atencion'}).map(filaDe).join('');
+    // Ubicación y Mis eventos son filas del menú, no pestañas: la barra inferior es el único nivel global (Tabla III).
+    var personal=esPersonal()?'<h3 class="sec">Para profesores y personal</h3><div class="grp">'+
+      filaGrupo('to','ubicacion','pin','Ubicación',locActiva()?'Activa':'Pausada')+
+      filaGrupo('to','miseventos','calendar','Mis eventos',EVENTOS.filter(function(e){return e.by===S.user.u}).length)+'</div>':'';
     return '<section class="screen"><div class="body">'+
       '<h2 class="ask">¿Qué deseas encontrar?</h2>'+
       '<button class="search" data-a="open" data-v="todo" data-focus="1">'+ic('search')+ph+'</button>'+
       (S.offline?'<p class="offbar" role="status">'+ic('wifi-off')+'Sin conexión. La ruta se calculará cuando vuelvas a conectarte.</p>':'')+
-      '<div class="cards">'+tarjetas+'</div></div>'+tabsBar('home')+'</section>';
+      '<div class="grp">'+principal+'</div><div class="grp">'+filaDe('atencion')+'</div>'+personal+'</div>'+tabsBar('home')+'</section>';
   },
   // Perfil (Tabla III: destino que no estaba diseñado): quién eres, la ubicación compartida y las opciones de la cuenta.
   perfil:function(){
