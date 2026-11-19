@@ -256,6 +256,25 @@ function puntoEn(pts,f){
     L-=d;
   }
 }
+// Hacia dónde mira la persona en el plano, en grados SVG (0 = derecha/este, −90 = arriba/norte). Es simulado: coincide con el sentido en que
+// camina por la ruta (primero por el pasillo hacia la derecha y, al final, hacia arriba hacia el destino). Parada en la escalera mira al este;
+// en el último paso (el destino está adelante) mira al norte, hacia el aula.
+function rumboEn(pts,f){
+  var L=0,k;
+  for(k=1;k<pts.length;k++)L+=Math.abs(pts[k][0]-pts[k-1][0])+Math.abs(pts[k][1]-pts[k-1][1]);
+  L*=f;
+  for(k=1;k<pts.length;k++){
+    var dx=pts[k][0]-pts[k-1][0], dy=pts[k][1]-pts[k-1][1], d=Math.abs(dx)+Math.abs(dy);
+    if(L<=d||k===pts.length-1)return Math.round(Math.atan2(dy,dx)*180/Math.PI);
+    L-=d;
+  }
+  return 0;
+}
+function rumboXY(){
+  var i=pasoEn(S.pos), s=S.steps[i], pts=tramo(i);
+  if(pts.length===1)return s.i==='pin'?-90:0;
+  return rumboEn(pts,s.m?Math.min(1,(S.pos-inicios()[i])/s.m):1);
+}
 function posXY(){
   var i=pasoEn(S.pos), s=S.steps[i];
   return puntoEn(tramo(i),s.m?Math.min(1,(S.pos-inicios()[i])/s.m):1);
@@ -273,6 +292,7 @@ function pintarSim(){
   var mn=$('#sim-min');if(mn)mn.textContent=Math.max(1,Math.ceil(restante()/30));
   var d=$('#sim-d');if(d)d.textContent=subPaso(S.step);
   var y=$('#you');if(y){var q=posXY();y.setAttribute('transform','translate('+q[0]+' '+q[1]+')')}
+  var dir=$('#you-dir');if(dir)dir.setAttribute('transform','rotate('+rumboXY()+')');
 }
 function simTick(){
   if(S.screen!=='nav'||S.modal)return;
@@ -457,7 +477,7 @@ function listaPartida(){
  * Planos de ejemplo (siempre el mismo dibujo; el piso solo cambia qué se marca).
  *   piso     piso que se dibuja               ruta     true: dibuja la ruta de S.place desde S.f0 (con la escalera
  *   destino  destino a resaltar sin ruta        si cambia el piso: sube por (150,90), a mitad del pasillo)
- *   yo       [x,y] punto de partida de ejemplo   you  [x,y] punto móvil de la guía (id=you, simTick lo mueve) y youF su piso
+ *   yo       [x,y] punto de partida de ejemplo   you  [x,y] punto móvil de la guía (id=you, simTick lo mueve), youF su piso y rumbo los grados hacia donde mira (triángulo y cono)
  */
 function mapSVG(o){
   var f=o.piso, p=o.ruta?S.place:o.destino, fin=!!p&&p.f===f;
@@ -471,14 +491,18 @@ function mapSVG(o){
    '<rect x="8" y="76" width="284" height="28" fill="#FAFBFC"/>'+
    (d?'<path class="route" d="'+d+'" fill="none" stroke="#006B60" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"/>':'')+
    (mid&&(ini||fin)?'<g transform="translate(150 90)"><rect x="-12" y="-12" width="24" height="24" rx="7" fill="#fff" stroke="#006B60" stroke-width="2"/><path d="M-6 6h4v-4h4v-4h4" fill="none" stroke="#006B60" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>':'')+
-   (o.you&&o.youF===f?'<g id="you" transform="translate('+o.you[0]+' '+o.you[1]+')"><circle r="11" fill="#006B60" opacity=".25"/><circle r="6.5" fill="#006B60" stroke="#fff" stroke-width="2.6"/></g>':'')+
+   (o.you&&o.youF===f?'<defs><linearGradient id="vista" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="44" y2="0"><stop offset="0" stop-color="#006B60" stop-opacity=".6"/><stop offset="1" stop-color="#006B60" stop-opacity="0"/></linearGradient></defs>'+
+     // Cono de visión (se desvanece hacia delante) y triángulo de rumbo: apuntan hacia donde mira la persona (ver rumboXY).
+     '<g id="you" transform="translate('+o.you[0]+' '+o.you[1]+')"><g id="you-dir" transform="rotate('+(o.rumbo||0)+')"><path d="M0 0L44 -21A48.8 48.8 0 0 1 44 21Z" fill="url(#vista)"/>'+
+     '<circle r="11" fill="#006B60" opacity=".25"/><circle r="6.5" fill="#006B60" stroke="#fff" stroke-width="2.6"/><path d="M10 -7L20 0L10 7Z" fill="#006B60" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></g></g>':'')+
    (o.yo?'<circle cx="'+o.yo[0]+'" cy="'+o.yo[1]+'" r="11" fill="#006B60" opacity=".25"/><circle cx="'+o.yo[0]+'" cy="'+o.yo[1]+'" r="6.5" fill="#006B60" stroke="#fff" stroke-width="2.6"/>':'')+
-   (fin?'<g transform="translate(249 56)"><path d="'+PIN+'" fill="#B74312" stroke="#fff" stroke-width="1.6"/><circle cy="-19" r="4" fill="#fff"/></g>':'')+'</svg>'+
-   (o.yo?'':'<span class="chipf">'+piso(f)+'</span>');
+   (fin?'<g transform="translate(249 56)"><path d="'+PIN+'" fill="#B74312" stroke="#fff" stroke-width="1.6"/><circle cy="-19" r="4" fill="#fff"/></g>':'')+'</svg>';
 }
-// Selector de piso: planta baja y pisos 1 a 3 (los de los datos de ejemplo). Botones de 48 px de alto como mínimo (ley de Fitts).
-function pisos(sel){return '<div class="floors" role="group" aria-label="Piso">'+[3,2,1,0].map(function(n){return '<button data-a="piso" data-v="'+n+'" aria-pressed="'+(n===sel)+'">'+piso(n)+'</button>'}).join('')+'</div>'}
-function mapBox(o){return '<div class="mapbox"><div class="map">'+mapSVG(o)+'</div>'+pisos(o.piso)+'</div>'}
+/*
+ * Mapa con una etiqueta pequeña encima que dice el piso en que te encuentras (2026-11-18, pedido del usuario). Ya no hay selector de pisos:
+ * en la guía el piso cambia solo al subir o bajar por la escalera (S.vista = pisoPaso()); en la pestaña Mapa es el último piso conocido.
+ */
+function mapBox(o){return '<div class="mapbox"><p class="mapfloor">'+ic('pin')+'<span class="sr-only">Piso actual: </span>'+piso(o.piso)+'</p><div class="map">'+mapSVG(o)+'</div></div>'}
 
 /*
  * Escena de la guía AR (simulada): un pasillo en perspectiva con la indicación del paso `s` (s.i):
@@ -652,7 +676,7 @@ var PANTALLAS={
     var cab=headerModo(atrasRuta(),'Volver','Guía paso a paso',true);
     var banner='<div class="banner"><div class="t"><b>'+esc(p.n)+'</b><span>'+esc(ubic(p.b,p.f))+'</span></div>'+
       '<div class="d"><b><i id="sim-m">'+restante()+'</i> m</b><span>restantes · <i id="sim-min">'+Math.max(1,Math.ceil(restante()/30))+'</i> min</span></div></div>';
-    return '<section class="screen nav'+(ar?'':' np')+'">'+cab+'<p class="simulation-note">Simulación: el recorrido avanza automáticamente.</p>'+banner+(ar?arBox(s,true):mapBox({piso:S.vista,ruta:true,you:posXY(),youF:pisoPaso()}))+
+    return '<section class="screen nav'+(ar?'':' np')+'">'+cab+'<p class="simulation-note">Simulación: el recorrido avanza automáticamente.</p>'+banner+(ar?arBox(s,true):mapBox({piso:S.vista,ruta:true,you:posXY(),youF:pisoPaso(),rumbo:rumboXY()}))+
       '<div class="inst" role="status" aria-live="polite">'+ic(s.i)+'<div><b>'+s.t+'</b><small id="sim-d">'+subPaso(S.step)+'</small></div></div>'+
       '<div class="dots" role="img" aria-label="Indicación '+(S.step+1)+' de '+S.steps.length+'">'+S.steps.map(function(_,i){return '<i class="'+(i<=S.step?'on':'')+'"></i>'}).join('')+'</div></section>';
   },
@@ -1065,7 +1089,6 @@ var ACCIONES={
   perder:function(){S.track='perdida';render()},
   reubicar:function(){seguimiento();render()},
 
-  piso:function(t){S.vista=+t.dataset.v;render()},
   // Terminar la guía (H3 / RF-20): la hoja (la simulación queda en pausa mientras está abierta) ofrece seguir, cambiar el inicio, cambiar de destino o terminar.
   terminar:function(){S.modal={t:'terminar'};render()},
   terminarok:function(){to('home')},
