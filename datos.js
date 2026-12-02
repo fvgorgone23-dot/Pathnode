@@ -182,7 +182,7 @@ var PUNTOS=[['norte','pin','Entrada principal','Prolongación Av. Atlántico · 
  * saltar, porque incluye el aviso de seguridad) y se puede volver a ver desde Ayuda. Cada paso: [icono, título, texto]. El último es el aviso de seguridad al caminar.
  */
 var TUTORIAL=[
- ['camera','Guía AR simulada','Las flechas aparecen sobre un pasillo dibujado. Esta demostración no enciende tu cámara.'],
+ ['camera','Guía AR con tu cámara','Las flechas aparecen sobre lo que ve la cámara trasera. Te pediremos permiso; no se graba nada y se apaga al salir de la guía.'],
  ['arrow-up','Sigue las flechas','Camina hacia donde apuntan. Si cambias de piso o debes girar, la guía te lo indica con tiempo.'],
  ['map','Si pierdes la señal, usa el mapa','Cuando la guía no sepa dónde estás te lo dirá. Puedes reintentar o pasar a la vista de mapa en cualquier momento.'],
  ['alert','Mira por dónde caminas','La guía es una ayuda, no un reemplazo de tus ojos. Detente para mirar la pantalla y cuida las escaleras y las puertas.']
@@ -191,10 +191,10 @@ var TUTORIAL=[
 // Preguntas frecuentes de la pantalla Ayuda: [pregunta, respuesta].
 var AYUDA=[
  ['¿Cómo llego a un lugar?','Busca un lugar y selecciónalo. Esta demostración simula la ubicación y el avance de la ruta; también puedes elegir una entrada o un lugar de partida.'],
- ['¿Qué es la guía AR?','Es la vista principal de la guía: una simulación con flechas sobre un pasillo dibujado; no usa la cámara. Está disponible en teléfonos y tabletas, y siempre puedes pasar al mapa.'],
+ ['¿Qué es la guía AR?','Es la vista principal de la guía: muestra las indicaciones sobre la imagen de tu cámara trasera. En esta demostración las flechas siguen la ruta a ritmo de caminata; todavía no detectan el pasillo. Está disponible en teléfonos y tabletas, y siempre puedes pasar al mapa.'],
  ['¿Por qué me piden la ubicación?','El permiso y el punto de partida son simulados: no se obtiene tu ubicación real. Puedes elegir una entrada o un lugar.'],
  ['¿Quién ve mi ubicación?','Nadie recibe tu ubicación real. El estado de compartir es una simulación local que termina al cumplirse el tiempo elegido.'],
- ['Cámara, ubicación y conexión','Los permisos de cámara y ubicación en Ajustes son simulados. Puedes probar el estado sin conexión y su recuperación.']
+ ['Cámara, ubicación y conexión','La cámara es real y la pide tu navegador; en Ajustes puedes apagarla. La ubicación y la conexión son simuladas: puedes probar el estado sin conexión y su recuperación.']
 ];
 
 window.PN_DATOS={ICONOS:ICONOS,PIN:PIN,LUGARES:LUGARES,ATENCION:ATENCION,PROFESORES:PROFESORES,EVENTOS:EVENTOS,

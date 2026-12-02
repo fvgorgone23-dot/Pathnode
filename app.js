@@ -23,8 +23,10 @@
  * Formato de ubicación único (Tabla III): "Zona › Piso › Lugar", siempre en ese orden (ver ubic()).
  *
  * Los permisos de ubicación (S.geo) y de cámara (S.cam) se piden ANTES de la pantalla que los usa: la ubicación antes
- * de "Punto de partida", la cámara al abrir la guía AR. Todo está simulado: no hay geolocalización, ni cámara AR, ni
- * servidor. Las respuestas se recuerdan mientras la página esté abierta y se cambian en Ajustes.
+ * de "Punto de partida", la cámara al abrir la guía AR. La CÁMARA ES REAL desde el MVP del 2026-12-02 (ver CAM): la guía AR
+ * pone la cámara trasera de fondo, pero las flechas siguen el paso de la ruta y no están ancladas al pasillo (eso es WebXR,
+ * plan-ar.md). Lo demás sigue simulado: no hay geolocalización ni servidor. Las respuestas se recuerdan mientras la
+ * página esté abierta y se cambian en Ajustes.
  *
  * La guía (pantalla nav) es una simulación que avanza SOLA, como un GPS, en sus dos vistas (Guía AR, la principal, y Mapa; se
  * cambia entre ellas con el selector de arriba): la persona "camina" por la ruta (S.pos metros), las indicaciones cambian al llegar a cada
@@ -232,7 +234,10 @@ function total(){return S.steps.reduce(function(a,s){return a+s.m},0)}
  * una demostración de 20-80 m dure 5-20 s. Antes de empezar espera 4 ticks (1 s) para que se lea la primera indicación. Mientras
  * hay una hoja abierta (¿Terminar la guía?) o se está en otra pantalla, no avanza. El punto se mueve por el plano de ejemplo
  * siguiendo la misma ruta que dibuja mapSVG; el cambio de indicación repinta la pantalla y el resto solo actualiza textos y el punto.
+ * Con la cámara real encendida (2026-12-02) la persona camina de verdad con el teléfono, así que el avance baja a 0,3 m por tick
+ * (1,2 m/s, una caminata normal); sin cámara se conserva el ritmo rápido de demostración.
  */
+var PASO_SIM=1, PASO_CAMINATA=0.3;
 var tSim=0;
 function inicios(){var t=0;return S.steps.map(function(s){var a=t;t+=s.m;return a})}
 function pasoEn(pos){var c=inicios(),k=0;c.forEach(function(a,i){if(pos>=a)k=i});return k}
@@ -302,7 +307,7 @@ function simTick(){
     if(++S.esperaLleg>=6)ACCIONES.arrive();   // 1,5 s mostrando "Tu destino está adelante" y llega solo
     return;
   }
-  S.pos=Math.min(total(),S.pos+1);
+  S.pos=Math.min(total(),S.pos+(modo()==='ar'&&camEnVivo()?PASO_CAMINATA:PASO_SIM));
   var i=pasoEn(S.pos);
   if(i!==S.step){S.step=i;S.vista=pisoPaso();render()}else pintarSim();
 }
@@ -508,7 +513,7 @@ function mapBox(o){return '<div class="mapbox"><p class="mapfloor">'+ic('pin')+'
  * Escena de la guía AR (simulada): un pasillo en perspectiva con la indicación del paso `s` (s.i):
  * flechas hacia delante, giro, escalera (con el piso al que se sube) o el pin de destino al fondo.
  */
-function arSVG(s,oculto){
+function arSVG(s,oculto,cam){
   var T='#2FD6C3';
   function chev(y,sc,op){return '<path transform="translate(150 '+y+') scale('+sc+')" d="M-36 8L0 -14L36 8L36 20L0 -2L-36 20Z" fill="'+T+'" opacity="'+op+'"/>'}
   var g='';
@@ -523,6 +528,8 @@ function arSVG(s,oculto){
     '<path d="'+(s.up?'M150 118V84M136 98l14-14 14 14':'M150 84V118M136 104l14 14 14-14')+'" fill="none" stroke="'+T+'" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>';
   else g='<ellipse cx="150" cy="152" rx="34" ry="7" fill="#000" opacity=".25"/><g transform="translate(150 150) scale(2.3)"><path d="'+PIN+'" fill="#FF7A3D" stroke="#fff" stroke-width="1"/><circle cy="-19" r="4" fill="#fff"/></g>';
   if(oculto)g='';   // sin posición no se dibuja la indicación: mostrarla sería mentir
+  // Con la cámara en vivo el pasillo dibujado sobra: solo va la indicación, encima del video (sombra en styles.css, .ar.cam).
+  if(cam)return '<svg viewBox="0 0 300 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+g+'</svg>';
   return '<svg viewBox="0 0 300 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+
    '<rect width="300" height="260" fill="#1F2A33"/><polygon points="0,0 300,0 190,85 110,85" fill="#18222A"/>'+
    '<polygon points="0,0 110,85 110,135 0,260" fill="#2A3640"/><polygon points="300,0 190,85 190,135 300,260" fill="#2A3640"/>'+
@@ -538,8 +545,10 @@ function arSVG(s,oculto){
 var DEMO=/[?&]demo(&|$)/.test(location.search);
 function arBox(s,vivo){
   var txt={ubicando:'Ubicándote…',activo:'Seguimiento activo',perdida:'Posición perdida'};
-  return '<div class="ar">'+arSVG(s,vivo&&S.track!=='activo')+
-    (!(vivo&&S.track==='perdida')?'<span class="badge">Simulación de guía AR</span>':'')+
+  // El video de la cámara no va en este HTML: colocarCam() lo mete en .ar después de cada render (ver CAM).
+  var cam=vivo&&camEnVivo();
+  return '<div class="ar'+(cam?' cam':'')+'">'+arSVG(s,vivo&&S.track!=='activo',cam)+
+    (!(vivo&&S.track==='perdida')?'<span class="badge">'+(cam?'Cámara en vivo · indicaciones de demostración':'Simulación de guía AR')+'</span>':'')+
     (vivo&&S.track!=='perdida'?'<span class="trk '+S.track+'" role="status">'+txt[S.track]+'</span>':'')+
     (vivo&&S.track==='perdida'?'<div class="lost" role="alert">'+ic('alert')+'<b>Seguimiento simulado interrumpido</b><p>Reintenta la simulación o sigue con el mapa.</p>'+
       '<div class="two">'+btn('teal','reubicar','','Reintentar')+btn('soft','modo','plano','Ver en el mapa')+'</div></div>':'')+
@@ -676,7 +685,7 @@ var PANTALLAS={
     var cab=headerModo(atrasRuta(),'Volver','Guía paso a paso',true);
     var banner='<div class="banner"><div class="t"><b>'+esc(p.n)+'</b><span>'+esc(ubic(p.b,p.f))+'</span></div>'+
       '<div class="d"><b><i id="sim-m">'+restante()+'</i> m</b><span>restantes · <i id="sim-min">'+Math.max(1,Math.ceil(restante()/30))+'</i> min</span></div></div>';
-    return '<section class="screen nav'+(ar?'':' np')+'">'+cab+'<p class="simulation-note">Simulación: el recorrido avanza automáticamente.</p>'+banner+(ar?arBox(s,true):mapBox({piso:S.vista,ruta:true,you:posXY(),youF:pisoPaso(),rumbo:rumboXY()}))+
+    return '<section class="screen nav'+(ar?'':' np')+'">'+cab+'<p class="simulation-note">'+(ar&&camEnVivo()?'Demostración: las indicaciones avanzan a ritmo de caminata.':'Simulación: el recorrido avanza automáticamente.')+'</p>'+banner+(ar?arBox(s,true):mapBox({piso:S.vista,ruta:true,you:posXY(),youF:pisoPaso(),rumbo:rumboXY()}))+
       '<div class="inst" role="status" aria-live="polite">'+ic(s.i)+'<div><b>'+s.t+'</b><small id="sim-d">'+subPaso(S.step)+'</small></div></div>'+
       '<div class="dots" role="img" aria-label="Indicación '+(S.step+1)+' de '+S.steps.length+'">'+S.steps.map(function(_,i){return '<i class="'+(i<=S.step?'on':'')+'"></i>'}).join('')+'</div></section>';
   },
@@ -696,12 +705,13 @@ var PANTALLAS={
   },
   permisocam:function(){
     return '<section class="screen">'+header('Cámara',S.retorno)+
-      '<div class="perm"><span class="checkc">'+ic('camera')+'</span><h2>Permitir la cámara</h2><p>Este permiso es simulado: la guía muestra un pasillo dibujado y no enciende tu cámara.</p></div>'+
+      '<div class="perm"><span class="checkc">'+ic('camera')+'</span><h2>Permitir la cámara</h2><p>La guía usa la cámara trasera para mostrar las indicaciones sobre lo que tienes delante. No se graba ni se envía nada, y se apaga al salir de la guía.</p></div>'+
       '<div class="foot"><button class="btn btn-or" data-a="permitircam">Permitir mientras uso la app</button><button class="btn btn-soft" data-a="rechazarcam">Ahora no</button></div></section>';
   },
   camaranegada:function(){
-    return estadoPantalla(S.retorno,'camera','Cámara simulada desactivada','Puedes activar el permiso simulado en Ajustes o seguir con el mapa.',
-      btn('or','ajustes','camaranegada','Abrir ajustes')+btn('soft','usarmapa','','Seguir con el mapa'),'warn');
+    // Si el navegador ya bloqueó la cámara, Reintentar vuelve aquí: hay que permitirla en los permisos del sitio del navegador.
+    return estadoPantalla(S.retorno,'camera','Cámara desactivada','Para ver la guía sobre la cámara, permítela (si el navegador la bloqueó, en los permisos del sitio). Mientras tanto, puedes seguir con el mapa.',
+      btn('or','permitircam','','Reintentar')+btn('soft','usarmapa','','Seguir con el mapa'),'warn');
   },
 
   /* ----- Estados: sin conexión, sin permiso ----- */
@@ -726,7 +736,7 @@ var PANTALLAS={
   // Ajustes simulados: reemplazan los del teléfono para poder probar permisos denegados y la falta de conexión.
   ajustes:function(){
     var est=function(v){return v==='ok'?'Permitida':v==='no'?'Denegada':'Aún no se ha pedido'};
-    return '<section class="screen">'+header('Ajustes y permisos',S.ajVuelta)+'<div class="body"><p class="note" style="margin:8px 0 12px">Simulación: estos interruptores no cambian los ajustes de tu teléfono.</p>'+
+    return '<section class="screen">'+header('Ajustes y permisos',S.ajVuelta)+'<div class="body"><p class="note" style="margin:8px 0 12px">La cámara es real: apagarla aquí la detiene en la guía. Ubicación y conexión son simuladas y no cambian los ajustes de tu teléfono.</p>'+
       '<div class="opts">'+interruptor('aj','geo','pin','Ubicación',est(S.geo),S.geo==='ok')+interruptor('aj','cam','camera','Cámara',est(S.cam),S.cam==='ok')+
       interruptor('aj','red','wifi','Conexión a internet',S.offline?'Sin conexión (simulada)':'Con conexión',!S.offline)+'</div></div>'+
       '<div class="foot">'+btn('or','ajlisto','','Listo')+'</div></section>';
@@ -837,6 +847,7 @@ function render(){
   }
   if(el&&ultima===S.screen)el.classList.add('same');
   ultima=S.screen;
+  colocarCam();
   if(S.screen==='lista'&&S._focus){var q=$('#q');if(q)q.focus();S._focus=false}
   if(S.modal){
     // aria-modal no desactiva el fondo por sí solo; inert también lo retira del recorrido del lector.
@@ -996,6 +1007,54 @@ function seguimiento(){
   tTrack=setTimeout(function(){if(S.track==='ubicando'){S.track='activo';if(S.screen==='nav')render()}},1600);
 }
 
+/*
+ * Cámara real de la guía AR (MVP 2026-12-02). Trampas:
+ *   - getUserMedia solo existe en contexto seguro (https o localhost). Abierto con doble clic o por http en el teléfono no
+ *     hay cámara: la guía cae al pasillo dibujado sin errores (camDisponible() falso).
+ *   - render() reescribe #app entero en cada cambio de indicación; un <video> dentro del HTML se recrearía y parpadearía.
+ *     Por eso hay UN solo <video> (CAM.video) que colocarCam() vuelve a meter en .ar después de cada render: mover el
+ *     elemento no corta el stream.
+ *   - Fuera de la guía AR la cámara se apaga (privacidad y batería); al volver se pide otra vez el stream, que el
+ *     navegador concede sin preguntar si el permiso del sitio ya está dado.
+ *   - Si falla al encenderse sola (colocarCam), CAM.fallo evita reintentar en cada render; Reintentar o Ajustes lo limpian.
+ */
+var CAM={stream:null,video:null,pidiendo:false,fallo:false};
+function camDisponible(){return !!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)}
+function camEnVivo(){return !!CAM.stream}
+// ok() con el stream listo; fallo('negada') si la persona o el navegador la bloquean, fallo('error') si no hay cámara o está ocupada.
+function encenderCam(ok,fallo){
+  if(CAM.stream){ok();return}
+  if(!camDisponible()){fallo('error');return}
+  CAM.pidiendo=true;
+  navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false}).then(function(st){
+    CAM.pidiendo=false;CAM.fallo=false;CAM.stream=st;
+    if(!CAM.video){
+      CAM.video=document.createElement('video');CAM.video.className='camfondo';
+      CAM.video.muted=true;CAM.video.setAttribute('playsinline','');CAM.video.setAttribute('aria-hidden','true');   // playsinline: sin él iOS abre el video a pantalla completa
+    }
+    CAM.video.srcObject=st;ok();
+  },function(e){
+    CAM.pidiendo=false;
+    fallo(e&&(e.name==='NotAllowedError'||e.name==='SecurityError')?'negada':'error');
+  });
+}
+function apagarCam(){
+  if(CAM.stream){CAM.stream.getTracks().forEach(function(t){t.stop()});CAM.stream=null}
+  if(CAM.video){CAM.video.srcObject=null;if(CAM.video.parentNode)CAM.video.parentNode.removeChild(CAM.video)}
+}
+// Se llama al final de cada render(): mete el video en la caja AR de la guía, o apaga la cámara si ya no se ve.
+function colocarCam(){
+  var box=S.screen==='nav'&&modo()==='ar'?$('#app .ar'):null;
+  if(!box){apagarCam();return}
+  if(CAM.stream){
+    box.insertBefore(CAM.video,box.firstChild);   // primero: el dibujo de la indicación y las etiquetas quedan encima
+    var p=CAM.video.play();if(p&&p.catch)p.catch(function(){});
+  }else if(S.cam==='ok'&&camDisponible()&&!CAM.pidiendo&&!CAM.fallo){
+    // Se volvió a la guía (o se recargó la página) con el permiso ya dado: se enciende sola y se repinta con el video.
+    encenderCam(function(){if(S.screen==='nav')render()},function(){CAM.fallo=true});
+  }
+}
+
 /* ---------- Eventos: un solo listener, una acción por data-a ---------- */
 
 // t = el botón pulsado (t.dataset.v es su valor, t.dataset.focus pide enfocar el buscador).
@@ -1017,9 +1076,12 @@ var ACCIONES={
   ayuda:function(){if(S.screen!=='ayuda')S.ayVuelta=S.screen;to('ayuda')},
   perfil:function(){if(S.screen!=='perfil')S.pfVuelta=S.screen;to('perfil')},
   ajustes:function(t){S.ajVuelta=t.dataset.v||S.screen;to('ajustes')},
-  // Interruptores de Ajustes (simulados): ubicación y cámara alternan permitida/denegada; conexión, con/sin.
+  // Interruptores de Ajustes: ubicación (simulada) y cámara alternan permitida/denegada; conexión (simulada), con/sin.
+  // La cámara es real: desde aquí no se puede retirar el permiso del navegador, pero apagarla impide usarla en la guía.
+  // Encenderla solo marca el permiso; el navegador la pide de verdad al abrir la guía AR (colocarCam).
   aj:function(t){
     var v=t.dataset.v;
+    if(v==='cam')CAM.fallo=false;
     if(v==='red')S.offline=!S.offline;
     else S[v]=S[v]==='ok'?'no':'ok';
     render();
@@ -1082,7 +1144,15 @@ var ACCIONES={
     if(v)to(v);else continuarAR();
   },
   vertut:function(){S.tutVuelta=S.screen;to('tutorial')},
-  permitircam:function(){S.cam='ok';continuarAR()},
+  // Permiso real (2026-12-02): pide la cámara al navegador. Sin https o sin cámara no hay a quién pedirla: se sigue con el
+  // pasillo dibujado (S.cam='ok' sin stream) en vez de bloquear la guía.
+  permitircam:function(){
+    CAM.fallo=false;
+    encenderCam(function(){S.cam='ok';continuarAR()},function(r){
+      if(r==='negada'){S.cam='no';to('camaranegada',S.screen==='camaranegada')}
+      else{S.cam='ok';CAM.fallo=true;continuarAR()}
+    });
+  },
   rechazarcam:function(){S.cam='no';to('camaranegada')},
   usarmapa:function(){S.modo='plano';to(S.retorno)},
   // Seguimiento AR (RF-19): "Simular pérdida" solo existe para poder probar el estado; Reintentar vuelve a ubicar.
