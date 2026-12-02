@@ -514,15 +514,17 @@ function conRumbo(p){if(!p)return p;var r=rumboYo();return r==null?p:{lat:p.lat,
  * Cómo se calcula:
  *   - La presión baja al subir: cerca del nivel del mar 1 hPa ≈ 8,3 m (M_POR_HPA). Se suaviza (media móvil, SUAVE_HPA)
  *     porque el sensor oscila unos ±0,05 hPa (≈ 40 cm).
- *   - Referencia de planta baja (PISO.base): se toma AFUERA, cuando el GPS es bueno (±15 m o mejor) y dentro del campus,
- *     y se va actualizando mientras se siga afuera (el clima cambia la presión ~1 hPa en horas). Bajo techo el GPS
- *     empeora y la referencia queda fija: la diferencia es la altura subida.
+ *   - Referencia de planta baja (PISO.base): se toma AFUERA, cuando el GPS es muy bueno (±8 m o mejor, GPS_AFUERA) y dentro
+ *     del campus, y se va actualizando mientras se siga afuera (el clima cambia la presión ~1 hPa en horas). Bajo techo el GPS
+ *     empeora y la referencia queda fija: la diferencia es la altura subida. El umbral era ±15 m y se bajó a ±8 m
+ *     (2026-12-02): bajo techo Android puede dar ±10-15 m con el Wi-Fi, y la app habría creído seguir afuera, con el
+ *     piso clavado en planta baja. Solo el GPS a cielo abierto baja de ±8 m. No está medido en un teléfono real.
  *   - piso = altura / ALTO_PISO. ALTO_PISO = 3,5 m es una suposición para edificios universitarios: medirlo en el campus
  *     (subir un piso con la app abierta y ver cuántos hPa cambia) y corregirlo aquí con la fecha.
  *   - Supone el campus plano: si una entrada está más alta que otra, la planta baja de ese edificio sale como piso ±1.
  *     Tocar la etiqueta del piso en la guía recalibra "aquí es planta baja" (acción calpiso).
  */
-var M_POR_HPA=8.3, ALTO_PISO=3.5, SUAVE_HPA=.15;
+var M_POR_HPA=8.3, ALTO_PISO=3.5, SUAVE_HPA=.15, GPS_AFUERA=8;
 var PISO={on:false,hpa:null,base:null,n:null};
 function barometro(){
   var C=window.Capacitor;
@@ -540,7 +542,7 @@ function iniciarPiso(){
 }
 function nuevaPresion(h){
   PISO.hpa=PISO.hpa==null?h:PISO.hpa+SUAVE_HPA*(h-PISO.hpa);
-  if(GPS.pos&&gpsFresco()&&GPS.pos.acc<=15&&gpsEnCampus())PISO.base=PISO.hpa;   // afuera, con buen GPS: planta baja
+  if(GPS.pos&&gpsFresco()&&GPS.pos.acc<=GPS_AFUERA&&gpsEnCampus())PISO.base=PISO.hpa;   // afuera, con GPS muy bueno: planta baja
   if(PISO.base==null)return;
   var n=Math.max(0,Math.round((PISO.base-PISO.hpa)*M_POR_HPA/ALTO_PISO));
   if(n!==PISO.n){PISO.n=n;if(S.screen==='nav')render()}
