@@ -1,0 +1,14 @@
+{
+  "appId": "app.pathnode.guia",
+  "appName": "Pathnode",
+  "webDir": "nativo",
+  "server": {
+    "url": "https://fvgorgone23-dot.github.io/Pathnode/",
+    "errorPath": "sin-conexion.html",
+    "allowNavigation": ["fvgorgone23-dot.github.io"]
+  },
+  "android": {
+    "appendUserAgent": "Pathnode/1.0 (app Android, guia del campus UCAB Guayana)",
+    "allowMixedContent": false
+  }
+}

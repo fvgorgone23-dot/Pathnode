@@ -600,6 +600,9 @@ button.search{margin:0;width:100%;border:0;text-align:left;font-size:1rem;cursor
 .nav.full .leaflet-control-zoom{display:none}
 .nav.full .leaflet-top{top:calc(env(safe-area-inset-top,0px) + 160px)}
 .nav.full .leaflet-bottom{bottom:calc(env(safe-area-inset-bottom,0px) + 78px)}
+/* Piso por barómetro (solo app Android): etiqueta sobre la tarjeta de abajo; naranja si no es el piso del destino. */
+.nav.full .piso{display:inline-block;margin:0 0 8px;padding:6px 12px;border:0;border-radius:999px;background:rgba(12,26,38,.88);color:#2FD6C3;font:inherit;font-weight:700;font-size:.875rem}
+.nav.full .piso.otro{background:#B74312;color:#fff}
 /* Texto en vivo de la guía AR con brújula: hacia dónde girar el teléfono (girarFlecha). */
 .ar .giro{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:3;padding:6px 14px;border-radius:999px;
   background:rgba(15,23,42,.82);color:#fff;font-weight:700;font-size:15px;white-space:nowrap}

@@ -1,0 +1,16 @@
+{
+  "name": "pathnode",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Guía del campus UCAB Guayana: web (GitHub Pages) y app Android con Capacitor. Ver nativo/index.html.",
+  "scripts": {
+    "android:sync": "cap sync android",
+    "android:apk": "cap sync android && cd android && gradlew.bat assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.0.0",
+    "@capacitor/cli": "9.0.0",
+    "@capacitor/core": "9.0.0",
+    "@capgo/capacitor-barometer": "9.0.0"
+  }
+}

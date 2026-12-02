@@ -159,6 +159,7 @@ function recargarLugares(){
   ENTRADAS=t.filter(function(p){return p.c==='entrada'}).sort(function(a,b){return a.n.localeCompare(b.n,'es')});
 }
 limpiarPublicados();
+iniciarPiso();   // solo hace algo dentro de la app Android
 recargarLugares();
 
 /*
@@ -505,6 +506,52 @@ function rumboYo(){
   return null;
 }
 function conRumbo(p){if(!p)return p;var r=rumboYo();return r==null?p:{lat:p.lat,lng:p.lng,acc:p.acc,rumbo:r}}
+
+/*
+ * Piso con el barómetro (2026-12-02): SOLO en la app Android (Capacitor + @capgo/capacitor-barometer). En el navegador
+ * window.Capacitor no existe y todo esto queda apagado: la web no puede leer el barómetro.
+ *
+ * Cómo se calcula:
+ *   - La presión baja al subir: cerca del nivel del mar 1 hPa ≈ 8,3 m (M_POR_HPA). Se suaviza (media móvil, SUAVE_HPA)
+ *     porque el sensor oscila unos ±0,05 hPa (≈ 40 cm).
+ *   - Referencia de planta baja (PISO.base): se toma AFUERA, cuando el GPS es bueno (±15 m o mejor) y dentro del campus,
+ *     y se va actualizando mientras se siga afuera (el clima cambia la presión ~1 hPa en horas). Bajo techo el GPS
+ *     empeora y la referencia queda fija: la diferencia es la altura subida.
+ *   - piso = altura / ALTO_PISO. ALTO_PISO = 3,5 m es una suposición para edificios universitarios: medirlo en el campus
+ *     (subir un piso con la app abierta y ver cuántos hPa cambia) y corregirlo aquí con la fecha.
+ *   - Supone el campus plano: si una entrada está más alta que otra, la planta baja de ese edificio sale como piso ±1.
+ *     Tocar la etiqueta del piso en la guía recalibra "aquí es planta baja" (acción calpiso).
+ */
+var M_POR_HPA=8.3, ALTO_PISO=3.5, SUAVE_HPA=.15;
+var PISO={on:false,hpa:null,base:null,n:null};
+function barometro(){
+  var C=window.Capacitor;
+  if(!C||!C.isNativePlatform||!C.isNativePlatform())return null;
+  return (C.Plugins&&C.Plugins.CapacitorBarometer)||(C.registerPlugin?C.registerPlugin('CapacitorBarometer'):null);
+}
+function iniciarPiso(){
+  var B=barometro();if(!B)return;
+  B.isAvailable().then(function(r){
+    if(!r||!r.isAvailable)return;
+    PISO.on=true;
+    B.addListener('measurement',function(m){if(m&&m.pressure)nuevaPresion(m.pressure)});
+    return B.startMeasurementUpdates();
+  }).catch(function(){PISO.on=false});
+}
+function nuevaPresion(h){
+  PISO.hpa=PISO.hpa==null?h:PISO.hpa+SUAVE_HPA*(h-PISO.hpa);
+  if(GPS.pos&&gpsFresco()&&GPS.pos.acc<=15&&gpsEnCampus())PISO.base=PISO.hpa;   // afuera, con buen GPS: planta baja
+  if(PISO.base==null)return;
+  var n=Math.max(0,Math.round((PISO.base-PISO.hpa)*M_POR_HPA/ALTO_PISO));
+  if(n!==PISO.n){PISO.n=n;if(S.screen==='nav')render()}
+}
+// Etiqueta del piso para la guía (vacía si no hay barómetro o aún no hay referencia).
+function etiquetaPiso(destino){
+  if(!PISO.on||PISO.n==null)return '';
+  var dif=destino&&destino.f!=null&&destino.f!==PISO.n;
+  return '<button class="piso'+(dif?' otro':'')+'" data-a="calpiso" aria-label="Estás en '+piso(PISO.n)+'. Toca si estás en planta baja para recalibrar">'+
+    piso(PISO.n)+(dif?' · destino '+piso(destino.f):'')+'</button>';
+}
 
 /* ---------- Piezas de HTML que se repiten entre pantallas ---------- */
 
@@ -900,7 +947,7 @@ var PANTALLAS={
       return '<section class="screen nav full">'+(ar?arBox(s,true):mapBox('ruta'))+
         '<div class="sobre arriba">'+headerModo(atrasRuta(),'Volver','Guía paso a paso',true)+
           '<div class="inst" role="status" aria-live="polite">'+ic(s.i)+'<div><b>'+s.t+'</b><small id="sim-d">'+subPaso(S.step)+'</small></div></div></div>'+
-        '<div class="sobre abajo"><div class="meta"><div class="t"><b>'+esc(p.n)+'</b>'+prec+'</div><div class="d">'+dist+'</div></div></div></section>';
+        '<div class="sobre abajo">'+etiquetaPiso(p)+'<div class="meta"><div class="t"><b>'+esc(p.n)+'</b>'+prec+'</div><div class="d">'+dist+'</div></div></div></section>';
     }
     var cab=headerModo(atrasRuta(),'Volver','Guía paso a paso',true);
     // Sin ruta todavía (esperando la primera lectura del GPS) no hay distancia: "0 m" parecía que ya había llegado.
@@ -1468,6 +1515,7 @@ var ACCIONES={
   usarmapa:function(){S.modo='plano';to(S.retorno)},
   // Seguimiento AR (RF-19): "Simular pérdida" solo existe para poder probar el estado; Reintentar vuelve a ubicar.
   perder:function(){S.track='perdida';render()},
+  calpiso:function(){if(PISO.hpa==null)return;PISO.base=PISO.hpa;PISO.n=0;render();aviso('Listo: aquí es la planta baja.')},
   // El permiso ya se pidió en el manejador de clics (pedirBrujula); se repinta cuando lleguen los primeros datos.
   brujula:function(){pedirBrujula();setTimeout(function(){if(!brujulaActiva())aviso('No llega la brújula: revisa "Movimiento y orientación" en los ajustes de Safari.');render()},1500)},
   reubicar:function(){if(modoGPS()){tEsperaGPS=Date.now();dejarVigilar();colocarGPS()}seguimiento();render()},

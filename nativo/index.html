@@ -1,0 +1,22 @@
+<!doctype html>
+<!--
+  Carpeta web de la app Android (Capacitor, webDir de capacitor.config.json). Va aquí lo que el JSON no puede explicar:
+
+  - La app NO lleva copia de la página: carga la publicada (server.url = GitHub Pages). Así los lugares nuevos y los
+    arreglos llegan sin instalar otro APK, y el mapa pide las teselas de OpenStreetMap con el Referer de github.io, como
+    exige su política de uso (decisión 2026-12-02, plan-android.md). Si un día se empaquetan los archivos (Play Store), hay
+    que resolver las teselas aparte.
+  - Si la página no carga (sin internet), Capacitor muestra sin-conexion.html (server.errorPath).
+  - Esta página solo se ve si se quita server.url: redirige a la publicada.
+  - appendUserAgent identifica la app ante los servidores de teselas (también lo pide la política de OSM).
+  - Cámara y GPS de la página: el WebView de Capacitor pide los permisos de Android si están en el manifiesto
+    (android/app/src/main/AndroidManifest.xml: CAMERA, ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION).
+
+  Compilar el APK: `npm run android:apk` (necesita JAVA_HOME = Java 21 y ANDROID_HOME = el SDK; ver plan-android.md).
+  Sale en android/app/build/outputs/apk/debug/app-debug.apk.
+-->
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pathnode</title>
+<meta http-equiv="refresh" content="0;url=https://fvgorgone23-dot.github.io/Pathnode/"></head>
+<body style="font-family:sans-serif;background:#1A2630;color:#fff;display:grid;place-items:center;min-height:100vh;margin:0">
+<p>Abriendo Pathnode…</p></body></html>
