@@ -435,8 +435,15 @@ function actualizarGuia(){
   if(i!==S.step||cambio){S.step=i;render()}else pintarSim();
 }
 // Lo llama simTick en modo GPS: pérdida de señal y la espera de 2 s mostrando "Tu destino está adelante" antes de llegar.
+// Sin ninguna lectura en ESPERA_GPS (lección 2026-12-02, en un iPhone bajo techo y en el navegador de otra app: se quedaba
+// para siempre en "Buscando tu GPS…" y sin trayecto en el mapa) se pasa a elegir la partida, que traza la ruta simulada.
+var ESPERA_GPS=15000, tEsperaGPS=0;
 function vigilarGPS(){
   if(S.llego){if(++S.esperaLleg>=8)ACCIONES.arrive();return}
+  if(!RUTA&&tEsperaGPS&&Date.now()-tEsperaGPS>ESPERA_GPS){
+    tEsperaGPS=0;S.sel=selPorDefecto();to('partida',true);
+    aviso('No recibimos tu GPS. Elige desde dónde sales: una entrada o un punto del mapa.');return;
+  }
   if(S.track==='activo'&&!gpsFresco()){S.track='perdida';render()}
 }
 
@@ -860,8 +867,10 @@ var PANTALLAS={
   nav:function(){
     var p=S.place, s=S.steps[S.step], ar=modo()==='ar';
     var cab=headerModo(atrasRuta(),'Volver','Guía paso a paso',true);
+    // Sin ruta todavía (esperando la primera lectura del GPS) no hay distancia: "0 m" parecía que ya había llegado.
     var banner='<div class="banner"><div class="t"><b>'+esc(p.n)+'</b><span>'+esc(ubic(p.b,p.f))+'</span></div>'+
-      '<div class="d"><b><i id="sim-m">'+restante()+'</i> m</b><span>restantes · <i id="sim-min">'+minutos(restante())+'</i> min</span></div></div>';
+      (RUTA?'<div class="d"><b><i id="sim-m">'+restante()+'</i> m</b><span>restantes · <i id="sim-min">'+minutos(restante())+'</i> min</span></div>':
+        '<div class="d"><b>…</b><span>calculando ruta</span></div>')+'</div>';
     // Qué es real en esta guía: el GPS (con su precisión) o la simulación del recorrido desde una partida elegida.
     var nota=modoGPS()?(GPS.pos?'Siguiendo tu GPS · precisión ±<i id="sim-acc">'+GPS.pos.acc+'</i> m':'Buscando tu GPS…')+(RUTA&&RUTA.recta?' · ruta en línea recta':''):
       ar&&camEnVivo()?'Recorrido simulado desde '+esc(nombreOrigen())+' a ritmo de caminata.':'Simulación: el recorrido avanza automáticamente.';
@@ -1172,7 +1181,7 @@ function restaurar(){
   if(S.place&&modoGPS())S.pos=0;
   S.screen=valida(g.screen);
   if(S.cam==='ok')escucharBrujula();   // los oyentes no sobreviven a la recarga (antes solo los ponía permitircam)
-  if(S.screen==='nav'){if(modo()==='ar')seguimiento();iniciarSim()}
+  if(S.screen==='nav'){tEsperaGPS=Date.now();if(modo()==='ar')seguimiento();iniciarSim()}
 }
 // Atrás / Adelante del navegador: se muestra la pantalla guardada en esa entrada del historial.
 window.addEventListener('popstate',function(e){
@@ -1204,7 +1213,7 @@ function reintentar(){
 // La AR es la vista de arranque (2026-11-18): la primera vez pasa por el tutorial y el permiso de cámara antes de la guía
 // (S.retorno='nav'). Con la cámara ya rechazada no se insiste: la guía abre en el mapa y "Guía AR" sigue disponible.
 function ruta(reemplazar){conRed(function(){
-  buildSteps();S.pos=0;S.step=0;S.hold=4;S.esperaLleg=0;S.llego=false;ultRuta=Date.now();
+  buildSteps();S.pos=0;S.step=0;S.hold=4;S.esperaLleg=0;S.llego=false;ultRuta=Date.now();tEsperaGPS=Date.now();
   if(!ESCRITORIO.matches&&S.modo==='ar'&&(!leer(TUTO)||S.cam===null)){S.retorno='nav';S.tutVuelta=null;entrarAR(reemplazar);return}
   if(modo()==='ar')seguimiento();
   to('nav',reemplazar);
@@ -1422,7 +1431,7 @@ var ACCIONES={
   usarmapa:function(){S.modo='plano';to(S.retorno)},
   // Seguimiento AR (RF-19): "Simular pérdida" solo existe para poder probar el estado; Reintentar vuelve a ubicar.
   perder:function(){S.track='perdida';render()},
-  reubicar:function(){if(modoGPS()){dejarVigilar();colocarGPS()}seguimiento();render()},
+  reubicar:function(){if(modoGPS()){tEsperaGPS=Date.now();dejarVigilar();colocarGPS()}seguimiento();render()},
 
   // Terminar la guía (H3 / RF-20): la hoja (la simulación queda en pausa mientras está abierta) ofrece seguir, cambiar el inicio, cambiar de destino o terminar.
   terminar:function(){S.modal={t:'terminar'};render()},
