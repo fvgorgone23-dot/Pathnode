@@ -14,9 +14,8 @@
 
 ## Checklist para mañana
 
-1. [ ] **Publicar por HTTPS** (sin HTTPS no hay cámara ni GPS). Hay dos opciones:
-   - GitHub Pages, con el repositorio público.
-   - Netlify Drop: arrastras la carpeta del proyecto, sin `pathnode-rf-07…` ni `.playwright-cli`.
+1. [x] **Publicado por HTTPS** en https://fvgorgone23-dot.github.io/Pathnode/ (GitHub Pages desde `main`, 2026-12-02).
+   Cada push a `main` se publica solo, en uno o dos minutos.
 2. [ ] **Cargar los lugares en el campus.** Entras como `personal` / `1234` → Inicio → Lugares del campus →
    Nuevo lugar → "Usar mi ubicación (GPS)" con foto → Guardar. Al terminar, Exportar.
 3. [ ] **Publicar los lugares** para que los vea todo el mundo:
@@ -45,5 +44,5 @@
 
 ## Decisiones
 
-- [x] Publicar en GitHub Pages (2026-12-02; el enlace es público). Falta habilitarlo: el repositorio es privado.
+- [x] Publicar en GitHub Pages (2026-12-02): el repositorio pasó a ser público para poder usar Pages con el plan gratuito.
 - [x] Con GPS, la guía avanza por la posición real. Sin GPS, avanza sola a ritmo de caminata (2026-12-02).
