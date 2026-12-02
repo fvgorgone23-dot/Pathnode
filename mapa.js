@@ -82,7 +82,8 @@ function colocar(hueco,c){
   moverYo(cfg.yo);
   if(cfg.clave!==claveAnt){
     claveAnt=cfg.clave;
-    if(cfg.encuadre==='ruta'&&cfg.ruta)M.fitBounds(L.latLngBounds(cfg.ruta.pts),{padding:[30,30],maxZoom:19});
+    if(cfg.encuadre==='ruta'&&cfg.ruta)M.fitBounds(L.latLngBounds(cfg.ruta.pts),cfg.margen?
+      {paddingTopLeft:[30,cfg.margen[0]],paddingBottomRight:[30,cfg.margen[1]],maxZoom:19}:{padding:[30,30],maxZoom:19});
     else if(cfg.encuadre==='marca'&&cfg.marca)M.setView(cfg.marca,19);
     else if(cfg.encuadre==='lugares'&&lim.length>1)M.fitBounds(L.latLngBounds(lim),{padding:[30,30],maxZoom:18});
     else M.fitBounds(L.latLngBounds(C.limite),{padding:[8,8]});
@@ -91,11 +92,17 @@ function colocar(hueco,c){
 }
 // Punto azul con círculo de precisión y, si yo.rumbo existe (brújula, o sentido de la ruta simulada), un cono hacia donde
 // se mira. Se llama en cada lectura del GPS sin repintar la pantalla; girarYo solo rota el cono (brújula, muchas veces por s).
-var yoMarca=null;
+// Con cfg.seguir (la guía) el mapa sigue al punto cuando se acerca al borde o a lo que tapa la pantalla completa
+// (cfg.margen); si la persona arrastra el mapa, la deja explorar 10 s (libreHasta) antes de volver a seguirla.
+var yoMarca=null, libreHasta=0;
 function moverYo(yo){
   if(!M)return;
   yoCapa.clearLayers();yoMarca=null;
   if(!yo)return;
+  if(cfg.seguir&&Date.now()>libreHasta){
+    var pt=M.latLngToContainerPoint([yo.lat,yo.lng]), sz=M.getSize(), mg=cfg.margen||[30,30];
+    if(pt.x<40||pt.x>sz.x-40||pt.y<mg[0]+20||pt.y>sz.y-mg[1]-20)M.panTo([yo.lat,yo.lng],{animate:true,duration:.4});
+  }
   if(yo.acc)L.circle([yo.lat,yo.lng],{radius:yo.acc,color:'#2563EB',weight:1,fillOpacity:.12,interactive:false}).addTo(yoCapa);
   yoMarca=L.marker([yo.lat,yo.lng],{icon:icono('yo','<i class="cono"></i><b class="punto"></b>',20),interactive:false,zIndexOffset:1000}).addTo(yoCapa);
   girarYo(yo.rumbo);

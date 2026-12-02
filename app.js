@@ -510,7 +510,8 @@ function conRumbo(p){if(!p)return p;var r=rumboYo();return r==null?p:{lat:p.lat,
 
 /*
  * Barra superior FIJA (decisión 2026-11-11, consistencia): logo "Pathnode" (siempre lleva al inicio), Ayuda y Perfil, idéntica
- * en todas las pantallas, también en la guía. Va fuera de la pantalla que se desliza, así que no se mueve al navegar. En la guía,
+ * en todas las pantallas. Excepción (2026-12-02): en el móvil la guía va a pantalla completa y la barra se oculta (clase .lleno,
+ * ver render y PANTALLAS.nav). Va fuera de la pantalla que se desliza, así que no se mueve al navegar. En la guía de escritorio,
  * el logo abre la hoja "¿Terminar la guía?" en vez de salir de golpe. Las cabeceras de cada pantalla ("Volver" + título) quedan debajo.
  */
 function barraSup(){
@@ -678,7 +679,8 @@ function selLL(){
 function cfgMapa(tipo){
   var todos=LUGARES.concat(ATENCION);
   if(tipo==='ruta')return {clave:'ruta'+S.place.id+JSON.stringify(S.origin)+(RUTA?Math.round(RUTA.total):''),encuadre:'ruta',ruta:RUTA,
-    origen:RUTA&&RUTA.pts[0],destino:[S.place.lat,S.place.lng],yo:conRumbo(posActual())};
+    origen:RUTA&&RUTA.pts[0],destino:[S.place.lat,S.place.lng],yo:conRumbo(posActual()),
+    seguir:true,margen:ESCRITORIO.matches?null:[170,100]};   // margen: alto de lo que tapa arriba y abajo (pantalla completa)
   if(tipo==='partida')return {clave:'partida'+S.place.id,encuadre:'campus',destino:[S.place.lat,S.place.lng],origen:selLL(),yo:GPS.pos,
     // Fuera del campus no hay caminos: la ruta salía en línea recta por la ciudad (3 km, visto el 2026-12-02).
     alTocar:function(ll){if(!GEO.enCampus(ll)){aviso('Ese punto está fuera del campus: marca dónde estás dentro de la UCAB.');return}S.omapa=ll;S.sel='mapa';render()}};
@@ -741,14 +743,19 @@ function arBox(s,vivo){
   var cam=vivo&&camEnVivo(), gps=vivo&&modoGPS(), bru=vivo&&flechaBrujula();
   // Etiqueta honesta de qué es real: cámara, GPS y brújula, o la simulación.
   var etq=gps?(cam?'Cámara en vivo · ':'')+(bru?'GPS y brújula':'GPS'):(cam?'Cámara en vivo · recorrido simulado':'Simulación de guía AR')+(bru?' · brújula':'');
+  // En el móvil (pantalla completa) no van la etiqueta ni "Seguimiento activo": solo se avisa mientras ubica o si se pierde.
+  // En iPhone la brújula pide permiso con un toque: si no llega, un botón lo ofrece (Safari no lo pregunta solo).
+  var lleno=vivo&&!ESCRITORIO.matches;
+  var pideBruj=lleno&&!bru&&S.track==='activo'&&window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function';
   return '<div class="ar'+(cam?' cam':'')+'">'+arSVG(s,vivo&&S.track!=='activo',cam,bru)+
-    (!(vivo&&S.track==='perdida')?'<span class="badge">'+etq+'</span>':'')+
+    (!(vivo&&S.track==='perdida')&&!lleno?'<span class="badge">'+etq+'</span>':'')+
     (bru&&S.track==='activo'?'<span class="giro" id="ar-giro" role="status"></span>':'')+
-    (vivo&&S.track!=='perdida'?'<span class="trk '+S.track+'" role="status">'+txt[S.track]+'</span>':'')+
+    (pideBruj?'<button class="btnbruj" data-a="brujula">'+ic('target')+'Activar brújula</button>':'')+
+    (vivo&&S.track!=='perdida'&&!(lleno&&S.track==='activo')?'<span class="trk '+S.track+'" role="status">'+txt[S.track]+'</span>':'')+
     (vivo&&S.track==='perdida'?'<div class="lost" role="alert">'+ic('alert')+(gps?'<b>Perdimos tu ubicación</b><p>Sal a un lugar abierto y reintenta, o sigue con el mapa.</p>':'<b>Seguimiento simulado interrumpido</b><p>Reintenta la simulación o sigue con el mapa.</p>')+
       '<div class="two">'+btn('teal','reubicar','','Reintentar')+btn('soft','modo','plano','Ver en el mapa')+'</div></div>':'')+
-    (vivo&&DEMO&&S.track==='activo'?'<button class="sim" data-a="perder">Simular pérdida</button>':'')+'</div>'+
-    '<span class="safe">'+ic('alert')+'Mira por dónde caminas</span>';
+    (vivo&&DEMO&&S.track==='activo'&&!lleno?'<button class="sim" data-a="perder">Simular pérdida</button>':'')+'</div>'+
+    (lleno?'':'<span class="safe">'+ic('alert')+'Mira por dónde caminas</span>');
 }
 
 /* ---------- Pantallas: cada una devuelve su HTML a partir de S ---------- */
@@ -879,8 +886,22 @@ var PANTALLAS={
       '<div class="list" id="listp">'+listaPartida()+'</div><p class="sr-only" id="resultados" role="status"></p></section>';
   },
   // Guía simulada, en vista Mapa o Guía AR: sin botones de avance; el recorrido avanza solo (ver simTick). La X abre la hoja de terminar/cambiar; el logo también.
+  /*
+   * En el móvil la guía va a PANTALLA COMPLETA (pedido del usuario el 2026-12-02): la cámara o el mapa de fondo y encima
+   * solo lo que sirve al caminar: arriba Atrás / Guía AR-Mapa / Terminar y la indicación; abajo destino, metros y minutos.
+   * Se quitaron (solo en el móvil) la barra de Pathnode, la nota de simulación, "Seguimiento activo", "Mira por dónde
+   * caminas" y los puntos de pasos: saturaban la imagen. El escritorio sigue con el diseño de dos columnas (más abajo).
+   */
   nav:function(){
     var p=S.place, s=S.steps[S.step], ar=modo()==='ar';
+    if(!ESCRITORIO.matches){
+      var dist=RUTA?'<b><i id="sim-m">'+restante()+'</i> m</b><span><i id="sim-min">'+minutos(restante())+'</i> min</span>':'<b>…</b><span>calculando</span>';
+      var prec=modoGPS()&&GPS.pos?'<small class="prec">GPS ±<i id="sim-acc">'+GPS.pos.acc+'</i> m</small>':'';
+      return '<section class="screen nav full">'+(ar?arBox(s,true):mapBox('ruta'))+
+        '<div class="sobre arriba">'+headerModo(atrasRuta(),'Volver','Guía paso a paso',true)+
+          '<div class="inst" role="status" aria-live="polite">'+ic(s.i)+'<div><b>'+s.t+'</b><small id="sim-d">'+subPaso(S.step)+'</small></div></div></div>'+
+        '<div class="sobre abajo"><div class="meta"><div class="t"><b>'+esc(p.n)+'</b>'+prec+'</div><div class="d">'+dist+'</div></div></div></section>';
+    }
     var cab=headerModo(atrasRuta(),'Volver','Guía paso a paso',true);
     // Sin ruta todavía (esperando la primera lectura del GPS) no hay distancia: "0 m" parecía que ya había llegado.
     var banner='<div class="banner"><div class="t"><b>'+esc(p.n)+'</b><span>'+esc(ubic(p.b,p.f))+'</span></div>'+
@@ -1080,6 +1101,7 @@ function render(){
   var focoDeLectura=activo&&activo.matches('h1,h2,.screen');
   var mismoEstado=ultima===S.screen;
   $('#app').classList.toggle('osc',S.screen==='nav');
+  $('#app').classList.toggle('lleno',S.screen==='nav'&&!ESCRITORIO.matches);   // guía a pantalla completa: sin barra de Pathnode
   if(observadorAviso){observadorAviso.disconnect();observadorAviso=null}
   $('#app').innerHTML=barraSup()+(vista?vista():'')+modalHTML()+toastHTML();
   // El aviso puede crecer con texto ampliado; el FAB se desplaza por su altura real.
@@ -1446,6 +1468,8 @@ var ACCIONES={
   usarmapa:function(){S.modo='plano';to(S.retorno)},
   // Seguimiento AR (RF-19): "Simular pérdida" solo existe para poder probar el estado; Reintentar vuelve a ubicar.
   perder:function(){S.track='perdida';render()},
+  // El permiso ya se pidió en el manejador de clics (pedirBrujula); se repinta cuando lleguen los primeros datos.
+  brujula:function(){pedirBrujula();setTimeout(function(){if(!brujulaActiva())aviso('No llega la brújula: revisa "Movimiento y orientación" en los ajustes de Safari.');render()},1500)},
   reubicar:function(){if(modoGPS()){tEsperaGPS=Date.now();dejarVigilar();colocarGPS()}seguimiento();render()},
 
   // Terminar la guía (H3 / RF-20): la hoja (la simulación queda en pausa mientras está abierta) ofrece seguir, cambiar el inicio, cambiar de destino o terminar.
