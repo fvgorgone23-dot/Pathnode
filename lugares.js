@@ -23,5 +23,7 @@
  * (comillas dobles, sin comas finales).
  */
 window.PN_LUGARES=[
-{"id":1796226367203,"n":"Biblioteca","c":"servicio","lat":8.2967848,"lng":-62.711615,"f":0,"d":"Entrada por la puerta de vidrio, junto a la escalera. Sala de lectura, préstamo de libros y computadoras. Lunes a viernes, 7:00 a 18:00.","foto":"fotos/biblioteca-1796226367203.jpg"}
+{"id":1796226367203,"n":"Biblioteca","c":"servicio","lat":8.2967848,"lng":-62.711615,"f":0,"d":"Entrada por la puerta de vidrio, junto a la escalera. Sala de lectura, préstamo de libros y computadoras. Lunes a viernes, 7:00 a 18:00.","foto":"fotos/biblioteca-1796226367203.jpg"},
+{"id":1796229523004,"n":"Auditorio Guido Arnal Arroyo","c":"salon","lat":8.2961093,"lng":-62.7117178,"f":0,"foto":"fotos/auditorio-guido-arnal-arroyo-1796229523004.jpg"},
+{"id":1796229555895,"n":"Anfiteatro UCAB","c":"servicio","lat":8.296344,"lng":-62.7119404,"f":0,"foto":"fotos/anfiteatro-ucab-1796229555895.jpg"}
 ];
