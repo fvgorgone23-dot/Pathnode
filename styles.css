@@ -562,7 +562,16 @@ button.search{margin:0;width:100%;border:0;text-align:left;font-size:1rem;cursor
 .lpin.lugar{width:30px;height:30px;border-radius:50%;background:#0F766E;color:#fff;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .lpin.lugar .ic{width:16px;height:16px}
 .lpin.origen{border-radius:50%;background:#0F766E;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
-.lpin.yo{border-radius:50%;background:#2563EB;border:3px solid #fff;box-shadow:0 0 0 6px rgba(37,99,235,.25)}
+/* El punto y el cono son hijos: un hijo con z-index negativo se pintaría encima del fondo del marcador (Leaflet crea un
+   contexto de apilamiento con su transform), así que el punto va como <b> después del cono. */
+.lpin.yo{position:relative;overflow:visible}
+.lpin.yo .punto{position:absolute;inset:0;border-radius:50%;background:#2563EB;border:3px solid #fff;box-shadow:0 0 0 6px rgba(37,99,235,.25)}
+.lpin.yo .cono{position:absolute;left:50%;top:50%;width:130px;height:130px;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+  background:conic-gradient(from -30deg,rgba(37,99,235,.7) 0deg 60deg,transparent 60deg);
+  -webkit-mask:radial-gradient(circle,#000 35%,transparent 71%);mask:radial-gradient(circle,#000 35%,transparent 71%)}
+/* Texto en vivo de la guía AR con brújula: hacia dónde girar el teléfono (girarFlecha). */
+.ar .giro{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:3;padding:6px 14px;border-radius:999px;
+  background:rgba(15,23,42,.82);color:#fff;font-weight:700;font-size:15px;white-space:nowrap}
 .lpin.destino span,.lpin.marca span{display:block;width:30px;height:30px;margin-top:-2px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#B74312;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4)}
 .lpin.marca span{background:#7C3AED}
 .leaflet-container a{color:#0F5F57}

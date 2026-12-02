@@ -89,17 +89,26 @@ function colocar(hueco,c){
   }
   return true;
 }
-// Punto azul con círculo de precisión. Se llama en cada lectura del GPS sin repintar la pantalla.
+// Punto azul con círculo de precisión y, si yo.rumbo existe (brújula, o sentido de la ruta simulada), un cono hacia donde
+// se mira. Se llama en cada lectura del GPS sin repintar la pantalla; girarYo solo rota el cono (brújula, muchas veces por s).
+var yoMarca=null;
 function moverYo(yo){
   if(!M)return;
-  yoCapa.clearLayers();
+  yoCapa.clearLayers();yoMarca=null;
   if(!yo)return;
   if(yo.acc)L.circle([yo.lat,yo.lng],{radius:yo.acc,color:'#2563EB',weight:1,fillOpacity:.12,interactive:false}).addTo(yoCapa);
-  L.marker([yo.lat,yo.lng],{icon:icono('yo','',20),interactive:false,zIndexOffset:1000}).addTo(yoCapa);
+  yoMarca=L.marker([yo.lat,yo.lng],{icon:icono('yo','<i class="cono"></i><b class="punto"></b>',20),interactive:false,zIndexOffset:1000}).addTo(yoCapa);
+  girarYo(yo.rumbo);
+}
+function girarYo(r){
+  var el=yoMarca&&yoMarca.getElement&&yoMarca.getElement();if(!el)return;
+  var c=el.querySelector('.cono');if(!c)return;
+  if(r==null){c.style.display='none';return}
+  c.style.display='';c.style.transform='translate(-50%,-50%) rotate('+Math.round(r)+'deg)';
 }
 function centrar(p,z){if(M)M.setView(p,z||M.getZoom())}
 // Saca el mapa de la página (al ir a una pantalla sin mapa) sin destruirlo: así no se recargan las teselas al volver.
 function quitar(){if(DIV&&DIV.parentNode)DIV.parentNode.removeChild(DIV)}
 
-window.PN_MAPA={disponible:disponible,colocar:colocar,moverYo:moverYo,centrar:centrar,quitar:quitar};
+window.PN_MAPA={disponible:disponible,colocar:colocar,moverYo:moverYo,girarYo:girarYo,centrar:centrar,quitar:quitar};
 })();

@@ -341,7 +341,7 @@ function subPaso(i){
   return 'en '+Math.max(1,Math.ceil(inicios()[i]+s.m-S.pos))+' m';
 }
 function pintarSim(){
-  MAPA.moverYo(posActual());
+  MAPA.moverYo(conRumbo(posActual()));
   girarFlecha();
   var m=$('#sim-m');if(!m)return;
   m.textContent=restante();
@@ -406,7 +406,7 @@ function colocarGPS(){
   if(hace)vigilar();else dejarVigilar();
 }
 function alMoverse(){
-  MAPA.moverYo(S.screen==='nav'?posActual():GPS.pos);   // fuera de la guía, posActual seguiría la última ruta simulada
+  MAPA.moverYo(conRumbo(S.screen==='nav'?posActual():GPS.pos));   // fuera de la guía, posActual seguiría la última ruta simulada
   if(S.screen==='nav'&&modoGPS())actualizarGuia();
 }
 /*
@@ -448,8 +448,10 @@ function vigilarGPS(){
 }
 
 /*
- * Brújula (MVP 2026-12-02): con el GPS, la flecha de la guía AR apunta de verdad hacia donde sigue la ruta: rumbo de la
- * ruta (GEO.rumboRuta, 10 m por delante) menos el rumbo del teléfono. Android Chrome da 'deviceorientationabsolute'
+ * Brújula (MVP 2026-12-02): la flecha de la guía AR apunta de verdad hacia donde sigue la ruta: rumbo de la ruta
+ * (GEO.rumboRuta, 10 m por delante de la posición, real o simulada) menos el rumbo del teléfono, y un texto en vivo dice
+ * hacia dónde girar el teléfono (#ar-giro). En el mapa, el punto azul lleva un cono con ese rumbo (MAPA.girarYo). Antes
+ * solo funcionaba con GPS; se extendió al recorrido simulado a pedido del usuario (2026-12-02). Android Chrome da 'deviceorientationabsolute'
  * (alpha respecto al norte, en sentido antihorario: rumbo = 360 − alpha); iPhone da webkitCompassHeading y exige pedir
  * permiso con un toque (pedirBrujula se llama desde "Permitir" de la cámara). Sin brújula se ven las flechas por paso.
  */
@@ -480,18 +482,29 @@ function pedirBrujula(){
   }catch(e){}
 }
 function brujulaActiva(){return BRUJ.rumbo!=null&&Date.now()-BRUJ.t<3000}
-// ¿La guía AR muestra la flecha de brújula? Con GPS, ruta y brújula viva, y mientras no se está llegando.
-function flechaBrujula(){return modoGPS()&&!!RUTA&&brujulaActiva()&&S.steps[S.step]&&S.steps[S.step].i!=='pin'}
+// ¿La guía AR muestra la flecha de brújula? Con ruta (GPS o simulada) y brújula viva, y mientras no se está llegando.
+function flechaBrujula(){return !!RUTA&&brujulaActiva()&&S.steps[S.step]&&S.steps[S.step].i!=='pin'}
 var rafFlecha=0;
 function girarFlecha(){
   if(rafFlecha)return;
   rafFlecha=requestAnimationFrame(function(){
     rafFlecha=0;
+    MAPA.girarYo(rumboYo());
     var f=$('#ar-flecha');if(!f||!RUTA||BRUJ.rumbo==null)return;
-    var rel=GEO.difAng(BRUJ.rumbo,GEO.rumboRuta(RUTA,S.pos,10));
+    var rel=GEO.difAng(BRUJ.rumbo,GEO.rumboRuta(RUTA,S.pos,10));   // + = la ruta sigue a la derecha de donde apunta el teléfono
     f.setAttribute('transform','rotate('+Math.round(rel)+' 150 190)');
+    var g=$('#ar-giro');if(g){var t=textoGiro(rel);if(g.textContent!==t)g.textContent=t}
   });
 }
+// Margen de 25° para "Vas bien": la brújula del teléfono oscila unos ±10-15° al caminar.
+function textoGiro(rel){var a=Math.abs(rel);return a<=25?'Vas bien: sigue de frente':a>=150?'Date la vuelta':rel>0?'Gira el teléfono a la derecha':'Gira el teléfono a la izquierda'}
+// Rumbo del cono del punto azul: la brújula si está viva; si no, en el recorrido simulado, el sentido de la ruta.
+function rumboYo(){
+  if(brujulaActiva())return BRUJ.rumbo;
+  if(S.screen==='nav'&&!modoGPS()&&RUTA)return GEO.rumboRuta(RUTA,S.pos,10);
+  return null;
+}
+function conRumbo(p){if(!p)return p;var r=rumboYo();return r==null?p:{lat:p.lat,lng:p.lng,acc:p.acc,rumbo:r}}
 
 /* ---------- Piezas de HTML que se repiten entre pantallas ---------- */
 
@@ -665,15 +678,16 @@ function selLL(){
 function cfgMapa(tipo){
   var todos=LUGARES.concat(ATENCION);
   if(tipo==='ruta')return {clave:'ruta'+S.place.id+JSON.stringify(S.origin)+(RUTA?Math.round(RUTA.total):''),encuadre:'ruta',ruta:RUTA,
-    origen:RUTA&&RUTA.pts[0],destino:[S.place.lat,S.place.lng],yo:posActual()};
+    origen:RUTA&&RUTA.pts[0],destino:[S.place.lat,S.place.lng],yo:conRumbo(posActual())};
   if(tipo==='partida')return {clave:'partida'+S.place.id,encuadre:'campus',destino:[S.place.lat,S.place.lng],origen:selLL(),yo:GPS.pos,
-    alTocar:function(ll){S.omapa=ll;S.sel='mapa';render()}};
+    // Fuera del campus no hay caminos: la ruta salía en línea recta por la ciudad (3 km, visto el 2026-12-02).
+    alTocar:function(ll){if(!GEO.enCampus(ll)){aviso('Ese punto está fuera del campus: marca dónde estás dentro de la UCAB.');return}S.omapa=ll;S.sel='mapa';render()}};
   if(tipo==='admin')return {clave:'admin'+todos.length,encuadre:todos.length>1?'lugares':'campus',lugares:marcadores(todos),yo:GPS.pos,
     alLugar:function(id){ACCIONES.editlug({dataset:{v:id}})}};
   if(tipo==='lugar')return {clave:'lugar'+(S.lf.id||0)+'-'+(S.lf.centrar||0),encuadre:S.lf.lat!=null?'marca':'campus',
     marca:S.lf.lat!=null?[S.lf.lat,S.lf.lng]:null,yo:S.lf.acc!=null?{lat:S.lf.lat,lng:S.lf.lng,acc:S.lf.acc}:null,
     alTocar:marcarLugar,alMarca:marcarLugar};
-  return {clave:'campus'+todos.length,encuadre:todos.length>1?'lugares':'campus',lugares:marcadores(todos),yo:S.geo==='ok'?GPS.pos:null,
+  return {clave:'campus'+todos.length,encuadre:todos.length>1?'lugares':'campus',lugares:marcadores(todos),yo:S.geo==='ok'?conRumbo(GPS.pos):null,
     alLugar:function(id){ACCIONES.pick({dataset:{v:id}})}};
 }
 function colocarMapa(){
@@ -726,9 +740,10 @@ function arBox(s,vivo){
   // El video de la cámara no va en este HTML: colocarCam() lo mete en .ar después de cada render (ver CAM).
   var cam=vivo&&camEnVivo(), gps=vivo&&modoGPS(), bru=vivo&&flechaBrujula();
   // Etiqueta honesta de qué es real: cámara, GPS y brújula, o la simulación.
-  var etq=gps?(cam?'Cámara en vivo · ':'')+(bru?'GPS y brújula':'GPS'):cam?'Cámara en vivo · recorrido simulado':'Simulación de guía AR';
+  var etq=gps?(cam?'Cámara en vivo · ':'')+(bru?'GPS y brújula':'GPS'):(cam?'Cámara en vivo · recorrido simulado':'Simulación de guía AR')+(bru?' · brújula':'');
   return '<div class="ar'+(cam?' cam':'')+'">'+arSVG(s,vivo&&S.track!=='activo',cam,bru)+
     (!(vivo&&S.track==='perdida')?'<span class="badge">'+etq+'</span>':'')+
+    (bru&&S.track==='activo'?'<span class="giro" id="ar-giro" role="status"></span>':'')+
     (vivo&&S.track!=='perdida'?'<span class="trk '+S.track+'" role="status">'+txt[S.track]+'</span>':'')+
     (vivo&&S.track==='perdida'?'<div class="lost" role="alert">'+ic('alert')+(gps?'<b>Perdimos tu ubicación</b><p>Sal a un lugar abierto y reintenta, o sigue con el mapa.</p>':'<b>Seguimiento simulado interrumpido</b><p>Reintenta la simulación o sigue con el mapa.</p>')+
       '<div class="two">'+btn('teal','reubicar','','Reintentar')+btn('soft','modo','plano','Ver en el mapa')+'</div></div>':'')+
@@ -1605,6 +1620,8 @@ var FORMULARIOS={
 
 $('#app').addEventListener('click',function(e){
   var t=e.target.closest('[data-a]'); if(!t) return;
+  // iPhone solo deja pedir la brújula dentro de un toque, y la ruta se abre tras un paso asíncrono (conRed): se pide aquí.
+  if(!brujulaActiva()&&['nav','partida','ficha','mapa','permisocam','lugares','home'].indexOf(S.screen)>-1)pedirBrujula();
   if(!S.modal)focoModal={accion:t.dataset.a,valor:t.dataset.v};
   var f=ACCIONES[t.dataset.a]; if(f) f(t);
 });
