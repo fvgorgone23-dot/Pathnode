@@ -52,77 +52,36 @@ var ICONOS={
 var PIN='M0 0C-8 -9 -11 -14 -11 -19a11 11 0 1 1 22 0C11 -14 8 -9 0 0z';
 
 /*
- * Campus UCAB Guayana (Universidad Católica Andrés Bello, Prolongación Av. Atlántico, Puerto Ordaz; comparte campus con el
- * Colegio Loyola Gumilla). Datos adaptados el 2026-11-18. QUÉ ES REAL Y QUÉ ES PROVISIONAL:
- *   - Reales (hay fuente publicada): la Biblioteca Central (ucab.edu.ve/guayana/investigacion/biblioteca/), el auditorio, el
- *     anfiteatro, el Aula Verde (sendero ambiental) y los jardines con lago; y la Av. Atlántico como acceso.
- *   - Provisionales: las zonas (Zona central, Zona académica, Zona administrativa, Áreas verdes), los pisos, las distancias (m),
- *     los giros y los lugares como aulas, laboratorios, cafetín y secretaría. No se encontró un plano ni una lista oficial de
- *     edificios: sustituir por los del campus cuando se tengan. La UCAB no usa "módulo" ni "pabellón" en lo publicado.
- * Lugares de ejemplo. Todos son destinos de navegación.
- *   id    número único (lo usan FRECUENTES, los eventos y los destinos recientes)
- *   g     grupo: 'lugares' (clave de GRUPOS)
- *   n     nombre que se muestra          b  zona del campus     f  piso (0 = planta baja)
- *   c     categoría del filtro de Lugares: 'salon' | 'oficina' | 'lab' | 'servicio' | 'otro' (este solo sale en "Todos")
- *   m     metros desde la entrada: base de los pasos y de la distancia total (ver buildSteps en app.js)
- *   turn  hacia dónde se gira al final de la ruta: 'derecha' | 'izquierda'
- *   k     icono (clave de ICONOS)
+ * Campus UCAB Guayana (Universidad Católica Andrés Bello, Puerto Ordaz). Desde el MVP del 2026-12-02 NO hay lugares de
+ * ejemplo: el mapa (contorno, edificios y caminos) sale de OpenStreetMap (campus.js) y los destinos son los de lugares.js
+ * más los que el personal carga en "Lugares del campus" (ver recargarLugares en app.js). Antes había 10 lugares, 3 puntos
+ * de atención, 5 profesores y 6 eventos inventados, con distancias y giros provisionales: se quitaron para que solo se vea
+ * lo real.
  */
-var LUGARES=[
- {id:1,g:'lugares',n:'Sala de juntas',b:'Zona administrativa',f:2,m:60,turn:'derecha',k:'users',c:'oficina'},
- {id:2,g:'lugares',n:'Laboratorio 1',b:'Zona académica',f:1,m:70,turn:'izquierda',k:'flask',c:'lab'},
- {id:3,g:'lugares',n:'Aula 101',b:'Zona académica',f:1,m:35,turn:'derecha',k:'users',c:'salon'},
- {id:4,g:'lugares',n:'Biblioteca Central',b:'Zona central',f:2,m:45,turn:'izquierda',k:'book',c:'servicio'},
- {id:5,g:'lugares',n:'Cafetín',b:'Zona central',f:0,m:30,turn:'derecha',k:'coffee',c:'servicio'},
- {id:6,g:'lugares',n:'Auditorio',b:'Zona central',f:1,m:50,turn:'izquierda',k:'users',c:'salon'},
- {id:7,g:'lugares',n:'Anfiteatro',b:'Áreas verdes',f:0,m:25,turn:'derecha',k:'users',c:'otro'},
- {id:8,g:'lugares',n:'Secretaría',b:'Zona administrativa',f:1,m:40,turn:'derecha',k:'briefcase',c:'oficina'},
- {id:9,g:'lugares',n:'Laboratorio 2',b:'Zona académica',f:2,m:75,turn:'izquierda',k:'flask',c:'lab'},
- {id:10,g:'lugares',n:'Aula Verde',b:'Áreas verdes',f:0,m:65,turn:'izquierda',k:'pin',c:'otro'}
-];
-
-// Puntos de atención: visibles para todos (también para visitantes). `b` es el sitio dentro del campus.
-var ATENCION=[
- {id:21,g:'atencion',n:'Seguridad',b:'Entrada principal',f:0,m:20,turn:'derecha',k:'shield'},
- {id:22,g:'atencion',n:'Seguridad',b:'Estacionamiento',f:0,m:55,turn:'izquierda',k:'shield'},
- {id:23,g:'atencion',n:'Información',b:'Zona central',f:0,m:30,turn:'derecha',k:'info'}
-];
 
 /*
- * Profesores de ejemplo. Solo se ven con sesión iniciada. Cada uno decide qué comparte:
+ * Profesores. Solo se ven con sesión iniciada. Cada uno decide qué comparte:
  *   on    true si comparte su ubicación (false → "Ubicación no disponible")
- *   modo  nivel de detalle: 'edificio' (edificio y piso) | 'salon' (cubículo exacto) | 'estado' (solo "Disponible
- *         para consulta": no se puede navegar hasta él)
- *   b, f, m, turn, s   dónde está de verdad (s = cubículo); `m` y `turn` alimentan la ruta como en LUGARES
- *   u     (opcional) usuario de USUARIOS que es este profesor: su `on` y su `modo` salen de lo que el personal
+ *   modo  nivel de detalle: 'edificio' (zona y piso) | 'salon' (el lugar exacto) | 'estado' (solo "Disponible para
+ *         consulta": no se puede navegar hasta él)
+ *   l     id del lugar (de lugares.js) donde está: de ahí salen zona, piso y la ruta. Sin lugar no hay ruta.
+ *   u     (opcional) usuario de USUARIOS que es este profesor: su `on`, su `modo` y su `l` salen de lo que el personal
  *         configure en Ubicación (app.js ignora los de aquí), para que lo vea quien entre como estudiante.
  */
 var PROFESORES=[
- {id:31,g:'profesores',n:'Prof. Pérez',on:true,modo:'estado',b:'Zona académica',f:1,m:50,turn:'izquierda',s:'Cubículo 2'},
- {id:32,g:'profesores',n:'Prof. Gómez',on:true,modo:'edificio',b:'Zona académica',f:2,m:48,turn:'derecha',s:'Cubículo 4'},
- {id:33,g:'profesores',n:'Prof. Rivas',u:'personal',on:false,modo:'edificio',b:'Zona académica',f:3,m:65,turn:'derecha',s:'Cubículo 12'},
- {id:34,g:'profesores',n:'Prof. Martínez',on:true,modo:'edificio',b:'Zona académica',f:1,m:52,turn:'izquierda',s:'Cubículo 7'},
- {id:35,g:'profesores',n:'Prof. López',on:true,modo:'edificio',b:'Zona académica',f:3,m:62,turn:'izquierda',s:'Cubículo 9'}
+ {id:33,g:'profesores',n:'Prof. Rivas',u:'personal',on:false,modo:'edificio',l:0}
 ];
 
 /*
- * Eventos de ejemplo. El personal los crea y edita en "Mis eventos"; app.js guarda esa lista en
- * localStorage y solo usa esta si no hay copia guardada.
+ * Eventos. El personal los crea y edita en "Mis eventos"; app.js guarda la lista en localStorage y solo usa esta si no hay
+ * copia guardada. Empieza vacía: un evento necesita un lugar real (l = id de lugares.js).
  *   id    número único (desde 101)       t  tipo: 'evento' | 'charla' | 'taller' (clave de TIPOS)
- *   n     nombre                          l  id del lugar (de LUGARES): de ahí salen zona, piso y ruta
+ *   n     nombre                          l  id del lugar: de ahí salen zona, piso y ruta
  *   h     hora "HH:MM" (24 h)            d  descripción (opcional)
- *   dia   días desde hoy (0 = hoy): app.js lo convierte en `fecha` ("AAAA-MM-DD") en cada carga, para que los de
- *         ejemplo siempre caigan en "Hoy" y "Esta semana". Al editar uno se borra `dia` y manda la `fecha` elegida.
+ *   dia   (opcional) días desde hoy: app.js lo convierte en `fecha` ("AAAA-MM-DD") en cada carga.
  *   by    usuario que lo creó; "Mis eventos" muestra los suyos. Sin `by`, solo se ve en la agenda pública.
  */
-var EVENTOS=[
- {id:101,n:'Charla de ciberseguridad',t:'charla',l:6,dia:0,h:'10:00',d:'Buenas prácticas para proteger tus cuentas.',by:'personal'},
- {id:102,n:'Taller de Python',t:'taller',l:2,dia:0,h:'14:00',d:'Introducción a Python para principiantes.',by:'personal'},
- {id:103,n:'Feria de proyectos',t:'evento',l:7,dia:0,h:'16:00',by:'personal'},
- {id:104,n:'Conversatorio UCAB',t:'charla',l:1,dia:0,h:'17:00',by:'personal'},
- {id:105,n:'Taller de prototipado',t:'taller',l:3,dia:1,h:'09:00'},
- {id:106,n:'Feria de empleo',t:'evento',l:7,dia:3,h:'10:00'}
-];
+var EVENTOS=[];
 
 /*
  * Tarjetas del menú principal y grupos de búsqueda: clave → [título, subtítulo, icono, color, placeholder del
@@ -137,8 +96,8 @@ var GRUPOS={
 };
 
 // Filtros de la lista de Lugares: [clave de `c`, texto]. "todos" no filtra. Sin abreviaturas ("Lab." se leía cortado).
-// Se combinan con los filtros de zona y piso (app.js). Anfiteatro y Aula Verde ('otro') solo salen en "Todos".
-var CATEGORIAS=[['todos','Todos'],['salon','Salones'],['oficina','Oficinas'],['lab','Laboratorios'],['servicio','Servicios']];
+// La zona y el piso se buscan escribiéndolos. Los de categoría 'otro' solo salen en "Todos"; 'seguridad' e 'info' van a su propio grupo.
+var CATEGORIAS=[['todos','Todos'],['salon','Salones'],['oficina','Oficinas'],['lab','Laboratorios'],['servicio','Servicios'],['entrada','Entradas']];
 
 // Tipos de evento al crearlo: [clave, texto].
 var TIPOS=[['evento','Evento'],['charla','Charla'],['taller','Taller']];
@@ -170,12 +129,10 @@ var USUARIOS=[
 ];
 
 // Destinos frecuentes (se muestran en la pestaña Recientes, no en Inicio): [id del lugar, icono, color de fondo de la miniatura].
-var FRECUENTES=[[4,'book','#E4D9C6'],[5,'coffee','#F0E2CE'],[6,'users','#BFD3E6']];
+// Vacío hasta tener lugares publicados con id fijo (los ids salen de lugares.js).
+var FRECUENTES=[];
 
-// Puntos de encuentro para elegir la partida: [clave, icono, nombre, detalle].
-// La clave afecta a la distancia en buildSteps (app.js).
-// Las claves 'norte' y 'sur' son internas (la 'sur' suma 15 m): el texto es el del campus UCAB Guayana (provisional: ver LUGARES).
-var PUNTOS=[['norte','pin','Entrada principal','Prolongación Av. Atlántico · Planta baja'],['sur','pin','Estacionamiento','Punto de encuentro · Planta baja']];
+// Los puntos de partida fijos (entradas) ya no van aquí: son los lugares de categoría 'entrada' (ver ENTRADAS en app.js).
 
 /*
  * Tutorial de la guía AR (RF-26): se muestra la primera vez que se usa la guía (la AR es la vista principal; no se puede
@@ -184,20 +141,20 @@ var PUNTOS=[['norte','pin','Entrada principal','Prolongación Av. Atlántico · 
 var TUTORIAL=[
  ['camera','Guía AR con tu cámara','Las flechas aparecen sobre lo que ve la cámara trasera. Te pediremos permiso; no se graba nada y se apaga al salir de la guía.'],
  ['arrow-up','Sigue las flechas','Camina hacia donde apuntan. Si cambias de piso o debes girar, la guía te lo indica con tiempo.'],
- ['map','Si pierdes la señal, usa el mapa','Cuando la guía no sepa dónde estás te lo dirá. Puedes reintentar o pasar a la vista de mapa en cualquier momento.'],
+ ['map','Si pierdes la señal, usa el mapa','La guía usa el GPS y la brújula del teléfono: funcionan mejor al aire libre. Si no sabe dónde estás te lo dirá; puedes reintentar o pasar al mapa.'],
  ['alert','Mira por dónde caminas','La guía es una ayuda, no un reemplazo de tus ojos. Detente para mirar la pantalla y cuida las escaleras y las puertas.']
 ];
 
 // Preguntas frecuentes de la pantalla Ayuda: [pregunta, respuesta].
 var AYUDA=[
- ['¿Cómo llego a un lugar?','Busca un lugar y selecciónalo. Esta demostración simula la ubicación y el avance de la ruta; también puedes elegir una entrada o un lugar de partida.'],
- ['¿Qué es la guía AR?','Es la vista principal de la guía: muestra las indicaciones sobre la imagen de tu cámara trasera. En esta demostración las flechas siguen la ruta a ritmo de caminata; todavía no detectan el pasillo. Está disponible en teléfonos y tabletas, y siempre puedes pasar al mapa.'],
- ['¿Por qué me piden la ubicación?','El permiso y el punto de partida son simulados: no se obtiene tu ubicación real. Puedes elegir una entrada o un lugar.'],
+ ['¿Cómo llego a un lugar?','Busca un lugar o tócalo en el mapa. La ruta va por los caminos del campus y la guía te sigue con el GPS. También puedes salir desde una entrada, otro lugar o un punto del mapa (entonces el recorrido se simula).'],
+ ['¿Qué es la guía AR?','Es la vista principal de la guía: muestra las indicaciones sobre la imagen de tu cámara trasera. Con GPS y brújula la flecha apunta hacia donde sigue la ruta; todavía no detecta el pasillo. Está disponible en teléfonos y tabletas, y siempre puedes pasar al mapa.'],
+ ['¿Por qué me piden la ubicación?','Para saber desde dónde sales y seguirte por la ruta. Tu ubicación no sale de tu teléfono. Si no la das, elige una entrada, un lugar o un punto del mapa.'],
  ['¿Quién ve mi ubicación?','Nadie recibe tu ubicación real. El estado de compartir es una simulación local que termina al cumplirse el tiempo elegido.'],
- ['Cámara, ubicación y conexión','La cámara es real y la pide tu navegador; en Ajustes puedes apagarla. La ubicación y la conexión son simuladas: puedes probar el estado sin conexión y su recuperación.']
+ ['Cámara, ubicación y conexión','La cámara y la ubicación son reales y las pide tu navegador; en Ajustes puedes apagarlas. La conexión es simulada: puedes probar el estado sin conexión y su recuperación.']
 ];
 
-window.PN_DATOS={ICONOS:ICONOS,PIN:PIN,LUGARES:LUGARES,ATENCION:ATENCION,PROFESORES:PROFESORES,EVENTOS:EVENTOS,
+window.PN_DATOS={ICONOS:ICONOS,PIN:PIN,PROFESORES:PROFESORES,EVENTOS:EVENTOS,
   GRUPOS:GRUPOS,CATEGORIAS:CATEGORIAS,TIPOS:TIPOS,NIVELES:NIVELES,DURACIONES:DURACIONES,
-  FRECUENTES:FRECUENTES,PUNTOS:PUNTOS,ROLES:ROLES,USUARIOS:USUARIOS,TUTORIAL:TUTORIAL,AYUDA:AYUDA};
+  FRECUENTES:FRECUENTES,ROLES:ROLES,USUARIOS:USUARIOS,TUTORIAL:TUTORIAL,AYUDA:AYUDA};
 })();

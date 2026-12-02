@@ -20,18 +20,22 @@
  * Historial y recarga: to() empuja una entrada en el historial y el botón Atrás la deshace (popstate); el estado de la
  * navegación se guarda en sessionStorage y se repone al recargar (ver mostrar/guardarEstado/restaurar).
  *
- * Formato de ubicación único (Tabla III): "Zona › Piso › Lugar", siempre en ese orden (ver ubic()).
+ * Formato de ubicación único (Tabla III): "Zona › Piso › Lugar", siempre en ese orden (ver ubic()). La zona es el edificio
+ * de OpenStreetMap donde cae el lugar (GEO.zona).
  *
  * Los permisos de ubicación (S.geo) y de cámara (S.cam) se piden ANTES de la pantalla que los usa: la ubicación antes
- * de "Punto de partida", la cámara al abrir la guía AR. La CÁMARA ES REAL desde el MVP del 2026-12-02 (ver CAM): la guía AR
- * pone la cámara trasera de fondo, pero las flechas siguen el paso de la ruta y no están ancladas al pasillo (eso es WebXR,
- * plan-ar.md). Lo demás sigue simulado: no hay geolocalización ni servidor. Las respuestas se recuerdan mientras la
- * página esté abierta y se cambian en Ajustes.
+ * de "Punto de partida", la cámara al abrir la guía AR. Desde el MVP del 2026-12-02 son REALES: GPS (ver GPS), cámara
+ * trasera (ver CAM) y brújula (ver BRUJ). Las flechas de la guía AR siguen la ruta y, con brújula, apuntan hacia donde sigue;
+ * no están ancladas al espacio (eso es WebXR, plan-ar.md). Siguen simulados: la conexión, el inicio de sesión (sin
+ * servidor) y la ubicación compartida del personal (local).
  *
- * La guía (pantalla nav) es una simulación que avanza SOLA, como un GPS, en sus dos vistas (Guía AR, la principal, y Mapa; se
- * cambia entre ellas con el selector de arriba): la persona "camina" por la ruta (S.pos metros), las indicaciones cambian al llegar a cada
- * tramo y al final llega automáticamente (2026-11-11: se quitaron Anterior / Siguiente / "Sí, llegué" / "Todavía no"). En la
- * vista AR espera a que el seguimiento esté activo (S.track) antes de caminar.
+ * Mapa y rutas reales (RF-07): mapa.js (Leaflet + OpenStreetMap/satélite), geo.js (rutas por los caminos de campus.js) y los
+ * lugares de lugares.js más los que el personal carga en "Lugares del campus" (ver recargarLugares).
+ *
+ * La guía (pantalla nav) avanza sola en sus dos vistas (Guía AR, la principal, y Mapa; se cambia entre ellas con el selector
+ * de arriba): con "Tu ubicación" la mueve el GPS; con otra partida es una simulación del recorrido. Las indicaciones cambian
+ * al llegar a cada tramo y al final llega automáticamente (2026-11-11: se quitaron Anterior / Siguiente / "Sí, llegué" /
+ * "Todavía no"). En la vista AR simulada espera a que el seguimiento esté activo (S.track) antes de caminar.
  *
  * Cómo funciona: una sola función render() vuelve a pintar #app con el HTML de la pantalla
  * actual (PANTALLAS[S.screen]). Los botones llevan data-a (acción) y data-v (valor) y un único
@@ -40,7 +44,7 @@
  */
 (function(){
 'use strict';
-var D=window.PN_DATOS, ICONOS=D.ICONOS, PIN=D.PIN, GRUPOS=D.GRUPOS, FRECUENTES=D.FRECUENTES, PUNTOS=D.PUNTOS,
+var D=window.PN_DATOS, ICONOS=D.ICONOS, PIN=D.PIN, GRUPOS=D.GRUPOS, FRECUENTES=D.FRECUENTES, GEO=window.PN_GEO, MAPA=window.PN_MAPA,
     ROLES=D.ROLES, USUARIOS=D.USUARIOS, NIVELES=D.NIVELES, DURACIONES=D.DURACIONES, TIPOS=D.TIPOS, CATEGORIAS=D.CATEGORIAS,
     TUTORIAL=D.TUTORIAL, AYUDA=D.AYUDA;
 var $=function(s){return document.querySelector(s)};
@@ -93,6 +97,69 @@ function cargar(){
   return l;
 }
 function guardar(){escribir(CLAVE,EVENTOS)}
+// Como escribir(), pero dice si se pudo: guardar un lugar con foto puede llenar el localStorage (unos 5 MB).
+function escribirOk(c,v){try{localStorage.setItem(c,JSON.stringify(v));return true}catch(e){return false}}
+
+/*
+ * Lugares: los destinos (MVP 2026-12-02: ya no hay lugares de ejemplo). Vienen de dos fuentes:
+ *   - publicados: lugares.js (window.PN_LUGARES), los que ve todo el mundo;
+ *   - cambios de ESTE dispositivo: el personal crea, edita o borra en "Lugares del campus" y se guardan en localStorage
+ *     (CLAVE_LUG = {id: lugar | null}; null = borrado). Valen al instante en este teléfono; para publicarlos se exportan
+ *     y se pasan por `python herramientas/lugares.py importar`. Exportar devuelve la lista completa ya combinada.
+ * normLugar() les añade lo que el resto de la app espera de un destino: g (grupo), k (icono), b (zona: el edificio de
+ * OSM donde cae el punto, ver GEO.zona) y f (piso).
+ */
+var CLAVE_LUG='pn_lugares_cambios';
+// Categoría → [nombre en el formulario, icono]. 'seguridad' e 'info' forman el grupo "Seguridad e información";
+// 'entrada' se ofrece además como punto de partida.
+var CAT={salon:['Salón o aula','users'],oficina:['Oficina','briefcase'],lab:['Laboratorio','flask'],servicio:['Servicio (biblioteca, cafetín…)','building'],
+  entrada:['Entrada o punto de encuentro','door'],seguridad:['Seguridad','shield'],info:['Información','info'],otro:['Otro','pin']};
+var LUGARES=[], ATENCION=[], ENTRADAS=[];
+function cambiosLug(){var c=leer(CLAVE_LUG);return c&&typeof c==='object'&&!Array.isArray(c)?c:{}}
+function lugValido(x){return x&&x.id&&x.n&&isFinite(+x.lat)&&isFinite(+x.lng)}
+// Lista combinada (publicados con los cambios de este dispositivo aplicados), en el formato de lugares.js. `local`
+// marca lo que todavía no está publicado.
+function lugaresCrudos(){
+  var c=cambiosLug(), vistos={}, out=[];
+  (window.PN_LUGARES||[]).forEach(function(x){
+    vistos[x.id]=1;
+    if(c[x.id]===null)return;
+    out.push(c[x.id]?Object.assign({},c[x.id],{local:true}):x);
+  });
+  Object.keys(c).forEach(function(id){if(!vistos[id]&&c[id])out.push(Object.assign({},c[id],{local:true}))});
+  return out.filter(lugValido);
+}
+function normLugar(x){
+  var c=CAT[x.c]?x.c:'otro';
+  return {id:+x.id,g:c==='seguridad'||c==='info'?'atencion':'lugares',n:x.n,c:c,k:CAT[c][1],lat:+x.lat,lng:+x.lng,f:+x.f||0,
+    d:x.d||'',foto:x.foto||'',b:GEO.zona([+x.lat,+x.lng]),local:!!x.local};
+}
+/*
+ * Limpia los cambios locales que ya están publicados (el mismo lugar llegó en lugares.js): si no, quien los creó los vería
+ * marcados "Sin publicar" para siempre. Una foto local (data:…) cuenta como igual si el publicado ya tiene foto, porque
+ * herramientas/lugares.py la convierte en un archivo de fotos/.
+ */
+function limpiarPublicados(){
+  var c=cambiosLug(), pub={}, cambio=false;
+  (window.PN_LUGARES||[]).forEach(function(x){pub[x.id]=x});
+  Object.keys(c).forEach(function(id){
+    var l=c[id], p=pub[id];
+    if(l===null){if(!p){delete c[id];cambio=true}return}
+    if(!p)return;
+    var igual=['n','c','lat','lng','d'].every(function(k){return String(l[k]||'')===String(p[k]||'')})&&(+l.f||0)===(+p.f||0)&&
+      ((l.foto||'')===(p.foto||'')||(/^data:/.test(l.foto||'')&&!!p.foto));
+    if(igual){delete c[id];cambio=true}
+  });
+  if(cambio)escribir(CLAVE_LUG,c);
+}
+function recargarLugares(){
+  var t=lugaresCrudos().map(normLugar);
+  LUGARES=t.filter(function(p){return p.g==='lugares'});
+  ATENCION=t.filter(function(p){return p.g==='atencion'});
+  ENTRADAS=t.filter(function(p){return p.c==='entrada'}).sort(function(a,b){return a.n.localeCompare(b.n,'es')});
+}
+limpiarPublicados();
+recargarLugares();
 
 /*
  * Sesión recordada (Tabla I, H8 / RF-25). SESION guarda la cuenta {n,rol,u} o {visitante:true}. Al cargar se valida
@@ -114,15 +181,15 @@ var SES=sesionGuardada();
  *   from     pantalla desde la que se eligió el destino (a ella vuelve "Volver")
  *   query    texto del buscador        cat  categoría de Lugares ('todos' = sin filtro; zona y piso se buscan escribiéndolos)
  *   ev       pestaña de Eventos ('hoy' | 'semana')
- *   place    destino elegido (ver byId)   geo, cam  permisos simulados: null (sin preguntar) | 'ok' | 'no'
- *   sel      opción marcada en "Punto de partida": 'aqui' | 'norte' | 'sur' | 'lugar' (olugar = id del lugar elegido)
- *   origin   partida confirmada: {t:'aqui'} | {t:'punto',k} | {t:'lugar',id}      qp  buscador del selector de lugar
+ *   place    destino elegido (ver byId)   geo, cam  permisos (reales): null (sin preguntar) | 'ok' | 'no'
+ *   sel      opción marcada en "Punto de partida": 'aqui' | 'e<id>' (una entrada) | 'mapa' (omapa) | 'lugar' (olugar = id)
+ *   origin   partida confirmada: {t:'aqui'} (GPS) | {t:'lugar',id} | {t:'mapa',ll}      qp  buscador del selector de lugar
  *   modo     'ar' (guía AR simulada, la vista principal y la de arranque) | 'plano' (mapa 2D, la alternativa; ver modo())
- *   vista    piso que se dibuja en el mapa     f0  piso de partida
+ *   vista    (sin uso desde el mapa real; se conserva en el estado guardado)
  *   track    estado del seguimiento AR: 'ubicando' | 'activo' | 'perdida'      retorno  pantalla a la que vuelve la guía AR
  *   tutVuelta  pantalla a la que vuelve el tutorial si se abrió desde Ayuda (o null)
  *   steps    pasos de la ruta (buildSteps)   step  índice del paso actual (sale de pos)
- *   pos      metros ya recorridos en la guía simulada   hold  ticks de espera antes de empezar a caminar   esperaLleg  ticks desde que llegó
+ *   pos      metros ya recorridos (GPS proyectado sobre la ruta, o simulados)   hold  ticks de espera antes de empezar a caminar   esperaLleg  ticks desde que llegó
  *   viaPartida  true si en este viaje se pasó por "Punto de partida"
  *   offline  true si no hay conexión (real o simulada en Ajustes)   pend  acción que "Reintentar" repite   modal  hoja abierta
  *   ayVuelta, offVuelta, ajVuelta  pantallas de las que se llegó a Ayuda, a "Sin conexión" y a Ajustes   offNota  "sigue sin conexión"
@@ -131,16 +198,19 @@ var SES=sesionGuardada();
  *   loc      ubicación compartida del personal: {on, nivel, dur (min), hasta (ms)}
  *   mtab     filtro de Mis eventos   ed  borrador del evento que se crea/edita (o null)
  *   _focus   pide enfocar el buscador en el próximo render (se apaga solo)
+ *   omapa    [lat,lng] del punto de partida marcado en el mapa (sel 'mapa')     llego  la guía con GPS ya llegó (espera para "¡Llegaste!")
+ *   lf, lf0  borrador del lugar que se crea/edita y su clave para "salir sin guardar"   lfBusca  {acc} mientras el formulario busca el GPS
  */
 var S={screen:SES.recordada?'home':'entrada',group:'lugares',user:SES.user,recordada:SES.recordada,err:'',from:'home',query:'',cat:'todos',
   ev:'hoy',place:null,geo:null,cam:null,sel:'aqui',olugar:0,origin:null,qp:'',modo:'ar',vista:0,f0:0,step:0,steps:[],pos:0,hold:0,esperaLleg:0,
   track:'ubicando',retorno:'nav',tutVuelta:null,viaPartida:false,offline:navigator.onLine===false,pend:null,modal:null,ayVuelta:'perfil',
   offVuelta:'home',offNota:false,ajVuelta:'perfil',pfVuelta:'home',lu:'',recents:[],
-  loc:{on:false,nivel:'edificio',dur:60,hasta:0},mtab:'todos',ed:null,ed0:null,toast:null,undo:null};
+  loc:{on:false,nivel:'edificio',dur:60,hasta:0,l:0},mtab:'todos',ed:null,ed0:null,toast:null,undo:null,
+  omapa:null,lf:null,lf0:null,lfBusca:null,llego:false};
 
 function esPersonal(){return !!S.user&&S.user.rol==='personal'}
 // Pantallas que solo abre el personal. to() las bloquea para cualquier otro rol (Tabla I, H6): no basta con ocultar la tarjeta.
-var SOLO_PERSONAL=['ubicacion','miseventos','crear'];
+var SOLO_PERSONAL=['ubicacion','miseventos','crear','gestlugares','lugarform'];
 function permitido(){if(esPersonal())return true;to('sinpermiso');return false}
 function nombreDe(lista,k,i){return lista.filter(function(x){return x[0]===k})[0][i===undefined?1:i]}
 
@@ -167,21 +237,28 @@ function restoTxt(){
 }
 
 /*
- * Destinos. Todo lo navegable se normaliza a {id,g,n,b,f,m,turn,k,...}: lugares y puntos de atención ya vienen así;
+ * Destinos. Todo lo navegable se normaliza a {id,g,n,b,f,lat,lng,k,...}: lugares y puntos de atención salen de normLugar;
  * eventos y profesores se calculan al pedirlos (byId) porque dependen de otro dato:
- *   evento     hereda zona, piso y ruta de su lugar; añade `lug` (nombre del lugar) y `e` (el evento).
+ *   evento     hereda zona, piso y coordenadas de su lugar; añade `lug` (nombre del lugar) y `e` (el evento).
  *   profesor   añade `on`, `modo`, `s` y `nav`; `nav` es false si no comparte ubicación o solo comparte un estado.
  */
-function lugById(id){return D.LUGARES.filter(function(p){return p.id===+id})[0]}
-function destinoEvento(e){var l=lugById(e.l);return {id:e.id,g:'eventos',n:e.n,b:l.b,f:l.f,m:l.m,turn:l.turn,k:'calendar',lug:l.n,e:e}}
-function estadoProf(pr){return pr.u?{on:locActiva(),modo:S.loc.nivel}:{on:pr.on,modo:pr.modo}}
+function lugById(id){return LUGARES.concat(ATENCION).filter(function(p){return p.id===+id})[0]}
+// Un evento cuyo lugar se borró sigue en "Mis eventos" (para poder corregirlo) pero no se puede navegar (nav:false).
+function destinoEvento(e){
+  var l=lugById(e.l);
+  if(!l)return {id:e.id,g:'eventos',n:e.n,b:'Lugar no disponible',f:0,k:'calendar',lug:'',e:e,nav:false};
+  return {id:e.id,g:'eventos',n:e.n,b:l.b,f:l.f,lat:l.lat,lng:l.lng,foto:l.foto,k:'calendar',lug:l.n,e:e};
+}
+function estadoProf(pr){return pr.u?{on:locActiva(),modo:S.loc.nivel,l:S.loc.l}:{on:pr.on,modo:pr.modo,l:pr.l}}
+// El profesor está en un lugar de la lista (`l`): de ahí salen zona, piso y coordenadas. Sin lugar no hay ruta.
 function destinoProf(pr){
-  var e=estadoProf(pr);
-  return {id:pr.id,g:'profesores',n:pr.n,k:'user',b:pr.b,f:pr.f,m:pr.m,turn:pr.turn,s:pr.s,on:e.on,modo:e.modo,nav:e.on&&e.modo!=='estado'};
+  var e=estadoProf(pr), l=lugById(e.l);
+  return {id:pr.id,g:'profesores',n:pr.n,k:'user',b:l?l.b:'',f:l?l.f:0,lat:l&&l.lat,lng:l&&l.lng,s:l?l.n:'',on:e.on&&(!!l||e.modo==='estado'),modo:e.modo,
+    nav:!!l&&e.on&&e.modo!=='estado'};
 }
 function byId(id){
   id=+id;
-  var p=D.LUGARES.concat(D.ATENCION).filter(function(x){return x.id===id})[0];
+  var p=LUGARES.concat(ATENCION).filter(function(x){return x.id===id})[0];
   if(p)return p;
   var e=EVENTOS.filter(function(x){return x.id===id})[0];
   if(e)return destinoEvento(e);
@@ -208,83 +285,55 @@ var ESCRITORIO=window.matchMedia('(hover:hover) and (pointer:fine)');
 function modo(){return ESCRITORIO.matches||S.cam!=='ok'?'plano':S.modo}
 
 /*
- * Pasos de la ruta, calculados con los metros del destino (p.m).
- * Desde un lugar: |m destino − m origen| (mínimo 15 m) + 30 m si es otra zona; el resto de
- * partidas usan p.m con ajuste: entrada sur +15 m, "Tu ubicación" −20 m. Todas las partidas que no son un
- * lugar arrancan en PB; S.f0 guarda el piso de partida para dibujar el mapa y la escalera.
- * Reparto: 60 % del recorrido recto (mínimo 10 m), 12 m de escaleras si cambia el piso, 40 %
- * hasta el giro final, y un último paso de llegada con 0 m.
+ * Ruta real (RF-07, MVP 2026-12-02): de la partida al destino por los caminos del campus (GEO.ruta, sobre campus.js) y
+ * sus pasos (GEO.pasos). RUTA guarda la geometría ({pts, acum, total}) para el mapa y para seguir el avance; S.steps los
+ * pasos con el formato de siempre ({i, t, m, d}), así que el banner, la instrucción, los puntos y la guía AR no cambian.
+ * Partidas (S.origin): {t:'aqui'} (GPS real), {t:'lugar', id} (un lugar o una entrada) o {t:'mapa', ll:[lat,lng]}.
+ * Con 'aqui' y aún sin lectura del GPS, la ruta queda pendiente: un solo paso "Buscando tu ubicación…" (alMoverse la
+ * calcula con la primera lectura).
  */
+var RUTA=null;
+// Ritmo para el tiempo estimado: 70 m/min (~1,2 m/s, caminata normal). Estimación: el informe de factibilidad pide
+// cronometrar recorridos reales y ajustarlo.
+var VEL=70;
+function origenLL(){
+  var o=S.origin||{t:'aqui'};
+  if(o.t==='aqui')return GPS.pos?[GPS.pos.lat,GPS.pos.lng]:null;
+  if(o.t==='mapa')return o.ll||null;
+  var l=lugById(o.id);return l?[l.lat,l.lng]:null;
+}
 function buildSteps(){
-  var p=S.place, o=S.origin||{t:'aqui'}, tm=p.m, adj=0, f0=0, org;
-  if(o.t==='lugar'){org=lugById(o.id);tm=Math.max(15,Math.abs(p.m-org.m)+(org.b!==p.b?30:0));f0=org.f}
-  else if(o.t==='punto'&&o.k==='sur')adj=15;
-  else if(o.t==='aqui')adj=-20;
-  var walk=Math.round(tm*0.6)+adj;
-  var st=[{i:'arrow-up',t:'Sigue recto',m:Math.max(10,walk)}];
-  if(p.f!==f0) st.push({i:'stairs',t:(p.f>f0?'Sube':'Baja')+' por las escaleras',d:'Al llegar, gira a la '+p.turn,m:12,up:p.f>f0,pf:p.f});
-  st.push({i:p.turn==='derecha'?'turn-r':'turn-l',t:'Gira a la '+p.turn,m:Math.round(tm*0.4)});
-  st.push({i:'pin',t:'Tu destino está adelante',m:0});
-  S.steps=st;S.f0=f0;
+  var o=origenLL();
+  if(!o||!S.place||S.place.lat==null){RUTA=null;S.steps=[{i:'target',t:'Buscando tu ubicación…',m:0,d:'Si tarda, sal a un lugar abierto'}];return}
+  RUTA=GEO.ruta(o,[S.place.lat,S.place.lng]);
+  S.steps=GEO.pasos(RUTA,S.place);
 }
 function total(){return S.steps.reduce(function(a,s){return a+s.m},0)}
+// La guía sigue el GPS real cuando se sale de "Tu ubicación"; con cualquier otra partida es una simulación del recorrido.
+function modoGPS(){return (S.origin||{t:'aqui'}).t==='aqui'}
+function minutos(m){return Math.max(1,Math.ceil(m/VEL))}
 
 /*
- * Guía simulada. Cada tick (250 ms) la persona avanza 1 m por la ruta: unos 4 m/s, a propósito más rápido que caminar para que
- * una demostración de 20-80 m dure 5-20 s. Antes de empezar espera 4 ticks (1 s) para que se lea la primera indicación. Mientras
- * hay una hoja abierta (¿Terminar la guía?) o se está en otra pantalla, no avanza. El punto se mueve por el plano de ejemplo
- * siguiendo la misma ruta que dibuja mapSVG; el cambio de indicación repinta la pantalla y el resto solo actualiza textos y el punto.
- * Con la cámara real encendida (2026-12-02) la persona camina de verdad con el teléfono, así que el avance baja a 0,3 m por tick
- * (1,2 m/s, una caminata normal); sin cámara se conserva el ritmo rápido de demostración.
+ * Avance de la guía. Un temporizador de 250 ms (simTick) corre mientras se ve la guía:
+ *   - Con GPS (modoGPS): no inventa nada; vigila que lleguen lecturas (sin lectura en 20 s → "Posición perdida") y cuenta la
+ *     espera de la llegada. El avance real lo pone alMoverse() con cada lectura, proyectando la posición sobre la ruta.
+ *   - Simulado (otra partida): la persona "camina" sola. Sin cámara, 1 m por tick (4 m/s, para que una demostración dure
+ *     poco); con la cámara real encendida, 0,3 m por tick (1,2 m/s: se está caminando de verdad con el teléfono).
+ * Antes de empezar espera 4 ticks (1 s) para que se lea la primera indicación. Con una hoja abierta o en otra pantalla no
+ * avanza. El cambio de indicación repinta la pantalla; el resto solo actualiza textos, el punto del mapa y la flecha.
  */
 var PASO_SIM=1, PASO_CAMINATA=0.3;
 var tSim=0;
 function inicios(){var t=0;return S.steps.map(function(s){var a=t;t+=s.m;return a})}
 function pasoEn(pos){var c=inicios(),k=0;c.forEach(function(a,i){if(pos>=a)k=i});return k}
 function restante(){return Math.max(0,Math.ceil(total()-S.pos))}
-// Tramo del plano (puntos [x,y]) que recorre cada paso; coincide con la ruta de mapSVG (escalera en (150,90), destino en (249,52)).
-function tramo(i){
-  var s=S.steps[i], esc=S.steps.some(function(x){return x.i==='stairs'});
-  if(s.i==='pin')return [[249,52]];
-  if(s.i==='arrow-up')return [[40,90],esc?[150,90]:[249,90]];
-  if(s.i==='stairs')return [[150,90]];
-  return esc?[[150,90],[249,90],[249,52]]:[[249,90],[249,52]];
+// Posición que se dibuja: la del GPS o, en la simulación, el punto de la ruta a S.pos metros.
+function posActual(){
+  if(modoGPS())return GPS.pos;
+  if(!RUTA)return null;
+  var q=GEO.puntoEn(RUTA,S.pos);return {lat:q[0],lng:q[1]};
 }
-function puntoEn(pts,f){
-  if(pts.length===1)return pts[0];
-  var L=0,k;
-  for(k=1;k<pts.length;k++)L+=Math.abs(pts[k][0]-pts[k-1][0])+Math.abs(pts[k][1]-pts[k-1][1]);
-  L*=f;
-  for(k=1;k<pts.length;k++){
-    var d=Math.abs(pts[k][0]-pts[k-1][0])+Math.abs(pts[k][1]-pts[k-1][1]);
-    if(L<=d||k===pts.length-1){var t=d?Math.min(1,L/d):1;return [pts[k-1][0]+(pts[k][0]-pts[k-1][0])*t,pts[k-1][1]+(pts[k][1]-pts[k-1][1])*t]}
-    L-=d;
-  }
-}
-// Hacia dónde mira la persona en el plano, en grados SVG (0 = derecha/este, −90 = arriba/norte). Es simulado: coincide con el sentido en que
-// camina por la ruta (primero por el pasillo hacia la derecha y, al final, hacia arriba hacia el destino). Parada en la escalera mira al este;
-// en el último paso (el destino está adelante) mira al norte, hacia el aula.
-function rumboEn(pts,f){
-  var L=0,k;
-  for(k=1;k<pts.length;k++)L+=Math.abs(pts[k][0]-pts[k-1][0])+Math.abs(pts[k][1]-pts[k-1][1]);
-  L*=f;
-  for(k=1;k<pts.length;k++){
-    var dx=pts[k][0]-pts[k-1][0], dy=pts[k][1]-pts[k-1][1], d=Math.abs(dx)+Math.abs(dy);
-    if(L<=d||k===pts.length-1)return Math.round(Math.atan2(dy,dx)*180/Math.PI);
-    L-=d;
-  }
-  return 0;
-}
-function rumboXY(){
-  var i=pasoEn(S.pos), s=S.steps[i], pts=tramo(i);
-  if(pts.length===1)return s.i==='pin'?-90:0;
-  return rumboEn(pts,s.m?Math.min(1,(S.pos-inicios()[i])/s.m):1);
-}
-function posXY(){
-  var i=pasoEn(S.pos), s=S.steps[i];
-  return puntoEn(tramo(i),s.m?Math.min(1,(S.pos-inicios()[i])/s.m):1);
-}
-// Segunda línea de la indicación: la fija del paso (escaleras), "Ya casi llegas" al final o los metros que faltan para el giro.
+// Segunda línea de la indicación: la fija del paso, o los metros que faltan para la próxima indicación.
 function subPaso(i){
   var s=S.steps[i];
   if(s.d)return s.d;
@@ -292,15 +341,19 @@ function subPaso(i){
   return 'en '+Math.max(1,Math.ceil(inicios()[i]+s.m-S.pos))+' m';
 }
 function pintarSim(){
+  MAPA.moverYo(posActual());
+  girarFlecha();
   var m=$('#sim-m');if(!m)return;
   m.textContent=restante();
-  var mn=$('#sim-min');if(mn)mn.textContent=Math.max(1,Math.ceil(restante()/30));
+  var mn=$('#sim-min');if(mn)mn.textContent=minutos(restante());
   var d=$('#sim-d');if(d)d.textContent=subPaso(S.step);
-  var y=$('#you');if(y){var q=posXY();y.setAttribute('transform','translate('+q[0]+' '+q[1]+')')}
-  var dir=$('#you-dir');if(dir)dir.setAttribute('transform','rotate('+rumboXY()+')');
+  var a=$('#sim-acc');if(a&&GPS.pos)a.textContent=GPS.pos.acc;
 }
 function simTick(){
   if(S.screen!=='nav'||S.modal)return;
+  if(modoGPS()){vigilarGPS();return}
+  // La partida guardada se borró (p. ej. tras recargar): sin ruta, total() es 0 y "llegaría" al instante.
+  if(!RUTA){S.sel=selPorDefecto();to('partida',true);aviso('Ese punto de partida ya no existe: elige otro.');return}
   if(modo()==='ar'&&S.track!=='activo')return;   // en la vista AR no se camina mientras se ubica o se pierde la posición
   if(S.hold>0){S.hold--;return}
   if(S.pos>=total()){
@@ -309,21 +362,128 @@ function simTick(){
   }
   S.pos=Math.min(total(),S.pos+(modo()==='ar'&&camEnVivo()?PASO_CAMINATA:PASO_SIM));
   var i=pasoEn(S.pos);
-  if(i!==S.step){S.step=i;S.vista=pisoPaso();render()}else pintarSim();
+  if(i!==S.step){S.step=i;render()}else pintarSim();
 }
 function iniciarSim(){clearInterval(tSim);tSim=setInterval(simTick,250)}
 function detenerSim(){clearInterval(tSim);tSim=0}
 function nombreOrigen(){
   var o=S.origin||{t:'aqui'};
-  if(o.t==='lugar')return lugById(o.id).n;
-  if(o.t==='punto')return nombreDe(PUNTOS,o.k,2);
-  return 'Tu ubicación';
+  if(o.t==='lugar'){var l=lugById(o.id);return l?l.n:'un lugar'}
+  if(o.t==='mapa')return 'el punto que marcaste en el mapa';
+  return 'tu ubicación';
 }
-// Piso que se dibuja en el paso actual: el de partida hasta llegar a la escalera, el del destino después.
-function pisoPaso(){
-  var k=-1;
-  S.steps.forEach(function(s,i){if(s.i==='stairs')k=i});
-  return k>-1&&S.step>k?S.place.f:S.f0;
+
+/*
+ * GPS real (MVP 2026-12-02). Trampas:
+ *   - Solo existe en contexto seguro (https o localhost), igual que la cámara.
+ *   - La primera lectura puede tardar o venir con poca precisión (±50-100 m bajo techo); se muestra la precisión (±N m) y
+ *     la guía no da por llegada una lectura imprecisa (ver alMoverse).
+ *   - watchPosition gasta batería: solo corre mientras se ve la guía con GPS o el mapa con permiso dado (colocarGPS, tras
+ *     cada render). El formulario de un lugar tiene su propia lectura, que se apaga sola (acción lfgps).
+ *   - Fuera del campus (más de 700 m del centro, ver GEO.enCampus) "Tu ubicación" no sirve de partida: en escritorio, el
+ *     navegador da una posición por la red que suele estar lejos.
+ */
+var GPS={pos:null,watch:null,ult:0};
+function geoDisponible(){return !!navigator.geolocation}
+function guardarFix(p){GPS.pos={lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy)};GPS.ult=Date.now()}
+function gpsFresco(){return !!GPS.pos&&Date.now()-GPS.ult<20000}
+function gpsEnCampus(){return !!GPS.pos&&GEO.enCampus([GPS.pos.lat,GPS.pos.lng])}
+// ok(pos) | fallo('negada' | 'error'). Pide una lectura (el navegador pregunta el permiso la primera vez).
+function pedirUbicacion(ok,fallo){
+  if(!geoDisponible()){fallo('error');return}
+  navigator.geolocation.getCurrentPosition(function(p){guardarFix(p);ok(GPS.pos)},
+    function(e){fallo(e&&e.code===1?'negada':'error')},{enableHighAccuracy:true,timeout:15000,maximumAge:10000});
+}
+function vigilar(){
+  if(GPS.watch!==null||!geoDisponible())return;
+  GPS.watch=navigator.geolocation.watchPosition(function(p){guardarFix(p);alMoverse()},
+    function(e){if(e&&e.code===1){S.geo='no';dejarVigilar();if(S.screen==='nav')to('permisonegado')}},{enableHighAccuracy:true,maximumAge:2000,timeout:20000});
+}
+function dejarVigilar(){if(GPS.watch!==null){navigator.geolocation.clearWatch(GPS.watch);GPS.watch=null}}
+// Tras cada render: el GPS corre solo donde hace falta.
+function colocarGPS(){
+  var hace=S.geo==='ok'&&((S.screen==='nav'&&modoGPS())||S.screen==='mapa');
+  if(hace)vigilar();else dejarVigilar();
+}
+function alMoverse(){
+  MAPA.moverYo(S.screen==='nav'?posActual():GPS.pos);   // fuera de la guía, posActual seguiría la última ruta simulada
+  if(S.screen==='nav'&&modoGPS())actualizarGuia();
+}
+/*
+ * Avance real con cada lectura del GPS. La posición se proyecta sobre la ruta (GEO.proyectar) y S.pos no retrocede por el
+ * ruido del GPS (solo avanza). Si la persona se aleja de la ruta más de max(25 m, precisión), se recalcula desde donde está
+ * (como mucho cada 5 s). Llega cuando está a menos de 12 m del destino con una lectura de ±25 m o mejor, o cuando la
+ * proyección alcanza el final de la ruta.
+ */
+var ultRuta=0;
+function actualizarGuia(){
+  if(!GPS.pos)return;
+  var p=[GPS.pos.lat,GPS.pos.lng], cambio=false;
+  // Tras recargar (o volver de Ajustes) no hay lectura previa y abrirPartida deja pasar "Tu ubicación": si la primera lectura
+  // cae fuera del campus, se pide la partida en vez de trazar una ruta de cientos de km (revisión 2026-12-02).
+  if(!GEO.enCampus(p)){S.sel=selPorDefecto();to('partida',true);aviso('Estás fuera del campus: elige desde dónde sales.');return}
+  if(S.track!=='activo'){S.track='activo';cambio=true}
+  if(!RUTA){buildSteps();S.pos=0;S.step=0;ultRuta=Date.now();render();return}
+  var pr=GEO.proyectar(RUTA,p,S.pos);
+  if(pr.d>Math.max(25,GPS.pos.acc)&&Date.now()-ultRuta>5000){
+    ultRuta=Date.now();buildSteps();S.pos=0;S.step=0;S.llego=false;render();return;
+  }
+  S.pos=Math.max(S.pos,Math.min(total(),pr.m));
+  var dd=GEO.dist(p,[S.place.lat,S.place.lng]);
+  if(!S.llego&&((dd<=12&&GPS.pos.acc<=25)||S.pos>=total()-2)){S.llego=true;S.pos=total();S.esperaLleg=0}
+  var i=pasoEn(S.pos);
+  if(i!==S.step||cambio){S.step=i;render()}else pintarSim();
+}
+// Lo llama simTick en modo GPS: pérdida de señal y la espera de 2 s mostrando "Tu destino está adelante" antes de llegar.
+function vigilarGPS(){
+  if(S.llego){if(++S.esperaLleg>=8)ACCIONES.arrive();return}
+  if(S.track==='activo'&&!gpsFresco()){S.track='perdida';render()}
+}
+
+/*
+ * Brújula (MVP 2026-12-02): con el GPS, la flecha de la guía AR apunta de verdad hacia donde sigue la ruta: rumbo de la
+ * ruta (GEO.rumboRuta, 10 m por delante) menos el rumbo del teléfono. Android Chrome da 'deviceorientationabsolute'
+ * (alpha respecto al norte, en sentido antihorario: rumbo = 360 − alpha); iPhone da webkitCompassHeading y exige pedir
+ * permiso con un toque (pedirBrujula se llama desde "Permitir" de la cámara). Sin brújula se ven las flechas por paso.
+ */
+var BRUJ={rumbo:null,t:0,activa:false};
+function escucharBrujula(){
+  if(BRUJ.activa)return;BRUJ.activa=true;
+  var ev='ondeviceorientationabsolute' in window?'deviceorientationabsolute':'deviceorientation';
+  window.addEventListener(ev,function(e){
+    var h=null;
+    if(e.webkitCompassHeading!=null)h=e.webkitCompassHeading;
+    else if(e.absolute&&e.alpha!=null)h=360-e.alpha;
+    if(h==null)return;
+    var giro=(screen.orientation&&screen.orientation.angle)||0;   // en horizontal el "frente" del teléfono rota
+    var antes=flechaBrujula();
+    BRUJ.rumbo=(h+giro+360)%360;BRUJ.t=Date.now();
+    // Al aparecer (o volver) la brújula la guía AR cambia de flechas por paso a flecha de brújula: eso sí pide repintar.
+    if(antes!==flechaBrujula()&&S.screen==='nav'&&modo()==='ar')render();else girarFlecha();
+  },true);
+}
+// Escucha SIEMPRE y además pide el permiso donde exista: Chrome también trae requestPermission (visto el 2026-12-02 en
+// Chrome de escritorio, donde respondía "denied") y esperar su "granted" dejaba la brújula apagada aunque los eventos llegaran.
+// Si el permiso se niega (iPhone), simplemente no llegan eventos y se ven las flechas por paso.
+function pedirBrujula(){
+  escucharBrujula();
+  try{
+    if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function')
+      DeviceOrientationEvent.requestPermission().catch(function(){});
+  }catch(e){}
+}
+function brujulaActiva(){return BRUJ.rumbo!=null&&Date.now()-BRUJ.t<3000}
+// ¿La guía AR muestra la flecha de brújula? Con GPS, ruta y brújula viva, y mientras no se está llegando.
+function flechaBrujula(){return modoGPS()&&!!RUTA&&brujulaActiva()&&S.steps[S.step]&&S.steps[S.step].i!=='pin'}
+var rafFlecha=0;
+function girarFlecha(){
+  if(rafFlecha)return;
+  rafFlecha=requestAnimationFrame(function(){
+    rafFlecha=0;
+    var f=$('#ar-flecha');if(!f||!RUTA||BRUJ.rumbo==null)return;
+    var rel=GEO.difAng(BRUJ.rumbo,GEO.rumboRuta(RUTA,S.pos,10));
+    f.setAttribute('transform','rotate('+Math.round(rel)+' 150 190)');
+  });
 }
 
 /* ---------- Piezas de HTML que se repiten entre pantallas ---------- */
@@ -361,11 +521,12 @@ function item(p,soloHora,accion){
   var hora=p.g==='eventos'?'<span class="n">'+horaTxt(p.e.h)+'</span>':'';
   var cuerpo='<span class="tl">'+ic(p.k)+'</span><span class="tx"><b>'+esc(p.n)+punto(p)+'</b><small>'+sub(p)+'</small>'+cu+'</span>'+hora;
   // Un profesor sin ubicación navegable no abre nada: su fila ya dice por qué (antes abría una ficha que solo lo repetía).
-  if(p.g==='profesores'&&!p.nav)return '<button class="li off" disabled>'+cuerpo+'</button>';
+  // Con `accion` (Mis eventos) sí se abre: un evento cuyo lugar se borró tiene que poder corregirse o borrarse.
+  if(p.nav===false&&!accion)return '<button class="li off" disabled>'+cuerpo+'</button>';
   return '<button class="li" data-a="'+(accion||'pick')+'" data-v="'+p.id+'">'+cuerpo+ic('chev-r')+'</button>';
 }
 // Tarjeta del destino elegido (evento, partida, ruta, llegada).
-function destCard(p){return '<div class="dest"><span class="tl">'+ic(p.k)+'</span><div><b>'+esc(p.n)+'</b><small>'+sub(p)+'</small>'+(p.g==='eventos'?'<small>'+cuando(p.e)+'</small>':'')+'</div></div>'}
+function destCard(p){return '<div class="dest">'+(p.foto?'<img class="tl foto" src="'+esc(p.foto)+'" alt="">':'<span class="tl">'+ic(p.k)+'</span>')+'<div><b>'+esc(p.n)+'</b><small>'+sub(p)+'</small>'+(p.g==='eventos'?'<small>'+cuando(p.e)+'</small>':'')+'</div></div>'}
 // Tarjeta grande de menú: acción, valor, color y icono de la miniatura, título, detalle e icono final.
 function card(a,v,color,icono,titulo,det,fin){
   return '<button class="card" data-a="'+a+'" data-v="'+v+'"><span class="ct" style="background:'+color+';color:'+(['#14B8A6','#FF7A3D'].indexOf(color)>-1?'#10202C':'#fff')+'">'+ic(icono)+'</span><span class="tx"><b>'+titulo+'</b><small>'+det+'</small></span>'+ic(fin||'chev-r')+'</button>';
@@ -435,10 +596,10 @@ function filaEvento(e){return item(destinoEvento(e),false,'editarev')}
 function apellido(p){return p.n.replace(/^Prof\.\s*/,'')}
 function rango(p){return p.nav?0:p.on?1:2}
 function visibles(g){
-  if(g==='lugares')return D.LUGARES.slice().sort(function(a,b){return a.b.localeCompare(b.b,'es')||a.f-b.f||a.n.localeCompare(b.n,'es')});
-  if(g==='atencion')return D.ATENCION;
+  if(g==='lugares')return LUGARES.slice().sort(function(a,b){return a.b.localeCompare(b.b,'es')||a.f-b.f||a.n.localeCompare(b.n,'es')});
+  if(g==='atencion')return ATENCION;
   if(g==='profesores')return S.user?D.PROFESORES.map(destinoProf).sort(function(a,b){return rango(a)-rango(b)||apellido(a).localeCompare(apellido(b),'es')}):[];
-  return EVENTOS.filter(function(e){return difDias(e.fecha)>=0}).sort(porFecha).map(destinoEvento);
+  return EVENTOS.filter(function(e){return difDias(e.fecha)>=0&&lugById(e.l)}).sort(porFecha).map(destinoEvento);
 }
 // Lugares con un encabezado por zona del campus (llegan ya ordenados por zona).
 function porEdificio(r){
@@ -458,6 +619,9 @@ function results(){
     });
     return h||sinResultados(S.query.trim()?'No encontramos "'+esc(S.query.trim())+'". Prueba con otra palabra.':'',hayFiltros()?['limpiar','Borrar búsqueda']:null);
   }
+  // Sin ningún lugar cargado todavía (MVP: se cargan desde "Lugares del campus"), se dice eso y no "sin resultados".
+  if((S.group==='lugares'||S.group==='atencion')&&!visibles(S.group).length)
+    return sinResultados('Aún no hay lugares cargados.'+(esPersonal()?' Agrégalos desde Lugares del campus.':''),esPersonal()?['to','Lugares del campus','gestlugares']:null);
   var r=visibles(S.group).filter(ok);
   if(S.group==='lugares')r=r.filter(function(p){
     return S.cat==='todos'||p.c===S.cat});
@@ -472,60 +636,67 @@ function results(){
 // Selector de lugar de partida: todos los lugares menos el destino, filtrados por S.qp.
 function listaPartida(){
   var q=norm(S.qp).split(/\s+/).filter(Boolean);
-  var l=D.LUGARES.filter(function(p){var h=norm(p.n+' '+p.b);return !(S.place&&p.id===S.place.id)&&q.every(function(w){return h.indexOf(w)>-1})});
+  var l=LUGARES.concat(ATENCION).filter(function(p){var h=norm(p.n+' '+p.b);return !(S.place&&p.id===S.place.id)&&q.every(function(w){return h.indexOf(w)>-1})});
   return l.length?l.map(function(p){
     return '<button class="li" data-a="olugar" data-v="'+p.id+'"><span class="tl">'+ic(p.k)+'</span><span class="tx"><b>'+esc(p.n)+'</b><small>'+sub(p)+'</small></span>'+ic('chev-r')+'</button>';
   }).join(''):sinResultados('No encontramos ese lugar.',S.qp.trim()?['limpiarqp','Borrar búsqueda']:null);
 }
 
 /*
- * Planos de ejemplo (siempre el mismo dibujo; el piso solo cambia qué se marca).
- *   piso     piso que se dibuja               ruta     true: dibuja la ruta de S.place desde S.f0 (con la escalera
- *   destino  destino a resaltar sin ruta        si cambia el piso: sube por (150,90), a mitad del pasillo)
- *   yo       [x,y] punto de partida de ejemplo   you  [x,y] punto móvil de la guía (id=you, simTick lo mueve), youF su piso y rumbo los grados hacia donde mira (triángulo y cono)
+ * Mapa real (mapa.js): la pantalla solo deja un hueco `.lhueco` con data-mapa = qué dibujar; colocarMapa() (tras cada
+ * render) mueve ahí el mapa único y lo configura (cfgMapa). Tipos: 'campus' (todos los lugares), 'ruta' (la guía),
+ * 'partida' (tocar para marcar desde dónde sales), 'admin' (lugares para editar) y 'lugar' (formulario: marcar el punto).
  */
-function mapSVG(o){
-  var f=o.piso, p=o.ruta?S.place:o.destino, fin=!!p&&p.f===f;
-  var ini=!!o.ruta&&f===S.f0, mid=!!o.ruta&&S.f0!==S.place.f;
-  var d=ini&&fin?'M40 90H249V50':ini&&mid?'M40 90H150':fin&&mid?'M150 90H249V50':'';
-  var bloque='fill="#D6DDE2"', dest='fill="#FFE2D3" stroke="#B74312" stroke-width="1.5"';
-  return '<svg viewBox="0 0 300 180" preserveAspectRatio="xMidYMid meet" aria-label="'+(o.ruta?'Mapa de la ruta':'Plano del campus')+'" role="img">'+
-   '<rect width="300" height="180" fill="#E6EBEE"/>'+
-   '<rect x="16" y="16" width="70" height="50" rx="4" '+bloque+'/><rect x="100" y="16" width="70" height="50" rx="4" '+bloque+'/><rect x="214" y="16" width="70" height="50" rx="4" '+(fin?dest:bloque)+'/>'+
-   '<rect x="16" y="114" width="70" height="50" rx="4" '+bloque+'/><rect x="100" y="114" width="70" height="50" rx="4" '+bloque+'/><rect x="214" y="114" width="70" height="50" rx="4" '+bloque+'/>'+
-   '<rect x="8" y="76" width="284" height="28" fill="#FAFBFC"/>'+
-   (d?'<path class="route" d="'+d+'" fill="none" stroke="#006B60" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"/>':'')+
-   (mid&&(ini||fin)?'<g transform="translate(150 90)"><rect x="-12" y="-12" width="24" height="24" rx="7" fill="#fff" stroke="#006B60" stroke-width="2"/><path d="M-6 6h4v-4h4v-4h4" fill="none" stroke="#006B60" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>':'')+
-   (o.you&&o.youF===f?'<defs><linearGradient id="vista" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="44" y2="0"><stop offset="0" stop-color="#006B60" stop-opacity=".6"/><stop offset="1" stop-color="#006B60" stop-opacity="0"/></linearGradient></defs>'+
-     // Cono de visión (se desvanece hacia delante) y triángulo de rumbo: apuntan hacia donde mira la persona (ver rumboXY).
-     '<g id="you" transform="translate('+o.you[0]+' '+o.you[1]+')"><g id="you-dir" transform="rotate('+(o.rumbo||0)+')"><path d="M0 0L44 -21A48.8 48.8 0 0 1 44 21Z" fill="url(#vista)"/>'+
-     '<circle r="11" fill="#006B60" opacity=".25"/><circle r="6.5" fill="#006B60" stroke="#fff" stroke-width="2.6"/><path d="M10 -7L20 0L10 7Z" fill="#006B60" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></g></g>':'')+
-   (o.yo?'<circle cx="'+o.yo[0]+'" cy="'+o.yo[1]+'" r="11" fill="#006B60" opacity=".25"/><circle cx="'+o.yo[0]+'" cy="'+o.yo[1]+'" r="6.5" fill="#006B60" stroke="#fff" stroke-width="2.6"/>':'')+
-   (fin?'<g transform="translate(249 56)"><path d="'+PIN+'" fill="#B74312" stroke="#fff" stroke-width="1.6"/><circle cy="-19" r="4" fill="#fff"/></g>':'')+'</svg>';
+function mapBox(tipo,clase){return '<div class="mapbox"><div class="map'+(clase?' '+clase:'')+'"><div class="lhueco" data-mapa="'+tipo+'"></div></div></div>'}
+function marcadores(l){return l.map(function(p){return {id:p.id,n:p.n,lat:p.lat,lng:p.lng,html:ic(p.k)}})}
+function selLL(){
+  if(S.sel==='aqui')return GPS.pos?[GPS.pos.lat,GPS.pos.lng]:null;
+  if(S.sel==='mapa')return S.omapa;
+  var l=lugById(S.sel==='lugar'?S.olugar:String(S.sel).slice(1));
+  return l?[l.lat,l.lng]:null;
 }
-/*
- * Mapa con una etiqueta pequeña encima que dice el piso en que te encuentras (2026-11-18, pedido del usuario). Ya no hay selector de pisos:
- * en la guía el piso cambia solo al subir o bajar por la escalera (S.vista = pisoPaso()); en la pestaña Mapa es el último piso conocido.
- */
-function mapBox(o){return '<div class="mapbox"><p class="mapfloor">'+ic('pin')+'<span class="sr-only">Piso actual: </span>'+piso(o.piso)+'</p><div class="map">'+mapSVG(o)+'</div></div>'}
+function cfgMapa(tipo){
+  var todos=LUGARES.concat(ATENCION);
+  if(tipo==='ruta')return {clave:'ruta'+S.place.id+JSON.stringify(S.origin)+(RUTA?Math.round(RUTA.total):''),encuadre:'ruta',ruta:RUTA,
+    origen:RUTA&&RUTA.pts[0],destino:[S.place.lat,S.place.lng],yo:posActual()};
+  if(tipo==='partida')return {clave:'partida'+S.place.id,encuadre:'campus',destino:[S.place.lat,S.place.lng],origen:selLL(),yo:GPS.pos,
+    alTocar:function(ll){S.omapa=ll;S.sel='mapa';render()}};
+  if(tipo==='admin')return {clave:'admin'+todos.length,encuadre:todos.length>1?'lugares':'campus',lugares:marcadores(todos),yo:GPS.pos,
+    alLugar:function(id){ACCIONES.editlug({dataset:{v:id}})}};
+  if(tipo==='lugar')return {clave:'lugar'+(S.lf.id||0)+'-'+(S.lf.centrar||0),encuadre:S.lf.lat!=null?'marca':'campus',
+    marca:S.lf.lat!=null?[S.lf.lat,S.lf.lng]:null,yo:S.lf.acc!=null?{lat:S.lf.lat,lng:S.lf.lng,acc:S.lf.acc}:null,
+    alTocar:marcarLugar,alMarca:marcarLugar};
+  return {clave:'campus'+todos.length,encuadre:todos.length>1?'lugares':'campus',lugares:marcadores(todos),yo:S.geo==='ok'?GPS.pos:null,
+    alLugar:function(id){ACCIONES.pick({dataset:{v:id}})}};
+}
+function colocarMapa(){
+  var h=$('#app .lhueco');
+  if(!h){MAPA.quitar();return}
+  if(!MAPA.disponible()){h.innerHTML='<p class="sinmapa">'+ic('wifi-off')+'El mapa necesita internet para cargarse.</p>';return}
+  MAPA.colocar(h,cfgMapa(h.dataset.mapa));
+}
+// Marcar el punto de un lugar en el formulario (toque o arrastre): deja de valer la precisión del GPS.
+function marcarLugar(ll){S.lf.lat=+ll[0].toFixed(7);S.lf.lng=+ll[1].toFixed(7);S.lf.acc=null;render()}
 
 /*
  * Escena de la guía AR (simulada): un pasillo en perspectiva con la indicación del paso `s` (s.i):
  * flechas hacia delante, giro, escalera (con el piso al que se sube) o el pin de destino al fondo.
  */
-function arSVG(s,oculto,cam){
+function arSVG(s,oculto,cam,brujula){
   var T='#2FD6C3';
   function chev(y,sc,op){return '<path transform="translate(150 '+y+') scale('+sc+')" d="M-36 8L0 -14L36 8L36 20L0 -2L-36 20Z" fill="'+T+'" opacity="'+op+'"/>'}
   var g='';
   // Medido el 2026-11-17: opacidad .6 daba 2,84:1 sobre el suelo; .7 supera 3:1.
-  if(s.i==='arrow-up')g=chev(232,1.25,1)+chev(190,.9,.8)+chev(158,.6,.7);
+  // Con GPS y brújula (flechaBrujula) las flechas apuntan hacia donde sigue la ruta: girarFlecha() rota #ar-flecha sin repintar.
+  if(brujula)g='<g id="ar-flecha" transform="rotate(0 150 190)">'+chev(232,1.25,1)+chev(190,.9,.8)+chev(150,.6,.7)+'</g>';
+  else if(s.i==='arrow-up')g=chev(232,1.25,1)+chev(190,.9,.8)+chev(158,.6,.7);
   else if(s.i==='turn-r')g='<path d="M150 238V196Q150 166 182 166H214" fill="none" stroke="'+T+'" stroke-width="16" stroke-linecap="round"/><polygon points="212,146 242,166 212,186" fill="'+T+'"/>';
   else if(s.i==='turn-l')g='<path d="M150 238V196Q150 166 118 166H86" fill="none" stroke="'+T+'" stroke-width="16" stroke-linecap="round"/><polygon points="88,146 58,166 88,186" fill="'+T+'"/>';
   else if(s.i==='stairs')g=
     '<rect x="55" y="205" width="190" height="30" rx="3" fill="#56677A"/><rect x="75" y="178" width="150" height="27" rx="3" fill="#4B5C6E"/>'+
     '<rect x="95" y="153" width="110" height="25" rx="3" fill="#41515F"/><rect x="115" y="131" width="70" height="22" rx="3" fill="#374652"/>'+
-    '<text x="150" y="64" text-anchor="middle" font-size="22" font-weight="800" fill="#fff">'+piso(s.pf).toUpperCase()+'</text>'+
-    '<path d="'+(s.up?'M150 118V84M136 98l14-14 14 14':'M150 84V118M136 104l14 14 14-14')+'" fill="none" stroke="'+T+'" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>';
+    (s.pf!=null?'<text x="150" y="64" text-anchor="middle" font-size="22" font-weight="800" fill="#fff">'+piso(s.pf).toUpperCase()+'</text>':'')+
+    '<path d="'+(s.up!==false?'M150 118V84M136 98l14-14 14 14':'M150 84V118M136 104l14 14 14-14')+'" fill="none" stroke="'+T+'" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>';
   else g='<ellipse cx="150" cy="152" rx="34" ry="7" fill="#000" opacity=".25"/><g transform="translate(150 150) scale(2.3)"><path d="'+PIN+'" fill="#FF7A3D" stroke="#fff" stroke-width="1"/><circle cy="-19" r="4" fill="#fff"/></g>';
   if(oculto)g='';   // sin posición no se dibuja la indicación: mostrarla sería mentir
   // Con la cámara en vivo el pasillo dibujado sobra: solo va la indicación, encima del video (sombra en styles.css, .ar.cam).
@@ -546,11 +717,13 @@ var DEMO=/[?&]demo(&|$)/.test(location.search);
 function arBox(s,vivo){
   var txt={ubicando:'Ubicándote…',activo:'Seguimiento activo',perdida:'Posición perdida'};
   // El video de la cámara no va en este HTML: colocarCam() lo mete en .ar después de cada render (ver CAM).
-  var cam=vivo&&camEnVivo();
-  return '<div class="ar'+(cam?' cam':'')+'">'+arSVG(s,vivo&&S.track!=='activo',cam)+
-    (!(vivo&&S.track==='perdida')?'<span class="badge">'+(cam?'Cámara en vivo · indicaciones de demostración':'Simulación de guía AR')+'</span>':'')+
+  var cam=vivo&&camEnVivo(), gps=vivo&&modoGPS(), bru=vivo&&flechaBrujula();
+  // Etiqueta honesta de qué es real: cámara, GPS y brújula, o la simulación.
+  var etq=gps?(cam?'Cámara en vivo · ':'')+(bru?'GPS y brújula':'GPS'):cam?'Cámara en vivo · recorrido simulado':'Simulación de guía AR';
+  return '<div class="ar'+(cam?' cam':'')+'">'+arSVG(s,vivo&&S.track!=='activo',cam,bru)+
+    (!(vivo&&S.track==='perdida')?'<span class="badge">'+etq+'</span>':'')+
     (vivo&&S.track!=='perdida'?'<span class="trk '+S.track+'" role="status">'+txt[S.track]+'</span>':'')+
-    (vivo&&S.track==='perdida'?'<div class="lost" role="alert">'+ic('alert')+'<b>Seguimiento simulado interrumpido</b><p>Reintenta la simulación o sigue con el mapa.</p>'+
+    (vivo&&S.track==='perdida'?'<div class="lost" role="alert">'+ic('alert')+(gps?'<b>Perdimos tu ubicación</b><p>Sal a un lugar abierto y reintenta, o sigue con el mapa.</p>':'<b>Seguimiento simulado interrumpido</b><p>Reintenta la simulación o sigue con el mapa.</p>')+
       '<div class="two">'+btn('teal','reubicar','','Reintentar')+btn('soft','modo','plano','Ver en el mapa')+'</div></div>':'')+
     (vivo&&DEMO&&S.track==='activo'?'<button class="sim" data-a="perder">Simular pérdida</button>':'')+'</div>'+
     '<span class="safe">'+ic('alert')+'Mira por dónde caminas</span>';
@@ -588,13 +761,14 @@ var PANTALLAS={
     var ph=S.user?'Buscar lugar, profesor o evento…':'Buscar lugar o evento…';
     // Lista agrupada al estilo de "Buzones" de Mail (decisión del usuario, 2026-11-18): icono lineal en un solo color, una línea,
     // número a la derecha y flecha. Los números son lo que verás al abrir cada lista (eventos: los de hoy, la pestaña por defecto).
-    var cuantos={lugares:D.LUGARES.length,profesores:visibles('profesores').length,atencion:D.ATENCION.length,
+    var cuantos={lugares:LUGARES.length,profesores:visibles('profesores').length,atencion:ATENCION.length,
       eventos:EVENTOS.filter(function(e){return enRango(e,'hoy')}).length};
     function filaDe(k){var g=GRUPOS[k];return filaGrupo('open',k,g[2],g[0],k==='eventos'?(cuantos[k]?cuantos[k]+' hoy':''):cuantos[k])}
     var claves=Object.keys(GRUPOS).filter(function(k){return !GRUPOS[k][5]||S.user});
     var principal=claves.filter(function(k){return k!=='atencion'}).map(filaDe).join('');
     // Ubicación y Mis eventos son filas del menú, no pestañas: la barra inferior es el único nivel global (Tabla III).
     var personal=esPersonal()?'<h3 class="sec">Para profesores y personal</h3><div class="grp">'+
+      filaGrupo('to','gestlugares','building','Lugares del campus',LUGARES.length+ATENCION.length)+
       filaGrupo('to','ubicacion','pin','Ubicación',locActiva()?'Activa':'Pausada')+
       filaGrupo('to','miseventos','calendar','Mis eventos',EVENTOS.filter(function(e){return e.by===S.user.u}).length)+'</div>':'';
     return '<section class="screen"><div class="body">'+
@@ -612,9 +786,10 @@ var PANTALLAS={
       (u?filaMenu('sesion','','logout','Cerrar sesión'):filaMenu('login','','lock','Iniciar sesión'))+'</div></div>'+tabsBar('home')+'</section>';
   },
   mapa:function(){
-    return '<section class="screen">'+titleHeader('Mapa')+mapBox({piso:S.vista})+
-      '<p class="note">Plano de ejemplo del campus. Busca un lugar para ver tu ruta sobre el plano.</p>'+
-      '<div class="foot"><button class="btn btn-or" data-a="open" data-v="lugares" data-focus="1">Buscar un lugar</button></div>'+tabsBar('mapa')+'</section>';
+    var hay=LUGARES.length+ATENCION.length;
+    return '<section class="screen">'+titleHeader('Mapa')+mapBox('campus')+
+      '<p class="note">'+(hay?'Toca un lugar del mapa para ir, o búscalo por su nombre.':'Campus UCAB Guayana. Aún no hay lugares cargados'+(esPersonal()?': agrégalos en Inicio › Lugares del campus.':'.'))+'</p>'+
+      (hay?'<div class="foot"><button class="btn btn-or" data-a="open" data-v="lugares" data-focus="1">Buscar un lugar</button></div>':'')+tabsBar('mapa')+'</section>';
   },
   // Los destinos frecuentes viven aquí y no en Inicio (2026-11-18): en Inicio competían con la barra inferior, que es la
   // navegación principal, y desordenaban la jerarquía. Aquí son atajos de lo mismo que esta pestaña: volver a sitios conocidos.
@@ -656,22 +831,24 @@ var PANTALLAS={
   // Permiso de ubicación (simulado): se pide ANTES de "Punto de partida" (Tabla III, orden de los pasos).
   permiso:function(){
     return '<section class="screen">'+header('Tu ubicación',atrasFicha())+
-      '<div class="perm"><span class="checkc">'+ic('pin')+'</span><h2>Permitir ubicación</h2><p>Pathnode usa tu ubicación para saber desde dónde sales. Es una simulación: no se usa tu ubicación real.</p></div>'+
+      '<div class="perm"><span class="checkc">'+ic('pin')+'</span><h2>Permitir ubicación</h2><p>Pathnode usa el GPS de tu teléfono para saber desde dónde sales y seguirte por la ruta. Tu ubicación no sale de tu teléfono.</p></div>'+
       '<div class="foot"><button class="btn btn-or" data-a="permitir">Permitir mientras uso la app</button><button class="btn btn-soft" data-a="rechazar">Ahora no</button></div></section>';
   },
   permisonegado:function(){
-    return estadoPantalla(atrasFicha(),'pin','Ubicación desactivada','Sin tu ubicación no sabemos dónde empezar. Actívala en los ajustes o elige una entrada o un lugar como punto de inicio.',
-      btn('or','ajustes','permisonegado','Abrir ajustes')+btn('soft','otroinicio','','Elegir otro punto de inicio'),'warn');
+    // Si el navegador ya la bloqueó, Reintentar vuelve aquí: hay que permitirla en los permisos del sitio del navegador.
+    return estadoPantalla(atrasFicha(),'pin','Ubicación desactivada','Sin tu ubicación no sabemos dónde empezar. Permítela (si el navegador la bloqueó, en los permisos del sitio) o elige una entrada, un lugar o un punto del mapa.',
+      btn('or','permitir','','Reintentar')+btn('soft','otroinicio','','Elegir otro punto de inicio'),'warn');
   },
   // Punto de partida: muestra el destino arriba (H7). "Mi ubicación exacta" solo se marca con el permiso dado.
   partida:function(){
-    var yo={aqui:[150,90],norte:[40,90],sur:[260,90],lugar:[135,40]}[S.sel];
+    var ol=S.olugar&&lugById(S.olugar);
     return '<section class="screen">'+header('Punto de partida',atrasFicha())+'<p class="eb">Tu destino</p>'+destCard(S.place)+'<div class="body">'+
-      '<div class="map mini">'+mapSVG({piso:0,yo:yo})+'</div>'+
+      '<div class="map mini">'+'<div class="lhueco" data-mapa="partida"></div></div>'+
       '<h3 class="sec">Selecciona tu punto de inicio</h3><div class="opts" role="radiogroup" aria-label="Punto de inicio">'+
-      opcion('sel','aqui',S.sel,'target','Mi ubicación exacta',S.geo==='ok'?'':'Permiso desactivado · toca para ver cómo activarlo')+
-      opcion('sel','norte',S.sel,'pin',nombreDe(PUNTOS,'norte',2),'')+opcion('sel','sur',S.sel,'pin',nombreDe(PUNTOS,'sur',2),'')+
-      opcion('sel','lugar',S.sel,'map','Elegir un lugar',S.olugar?esc(lugById(S.olugar).n):'Busca un salón u oficina')+'</div></div>'+
+      opcion('sel','aqui',S.sel,'target','Mi ubicación exacta',S.geo==='ok'?(GPS.pos&&!gpsEnCampus()?'Estás fuera del campus':'Con el GPS de tu teléfono'):'Permiso desactivado · toca para activarlo')+
+      ENTRADAS.filter(function(p){return p.id!==S.place.id}).map(function(p){return opcion('sel','e'+p.id,S.sel,'door',esc(p.n),esc(p.b))}).join('')+
+      opcion('sel','mapa',S.sel,'pin','Marcar en el mapa',S.omapa?'Punto marcado · toca el mapa para moverlo':'Toca el mapa donde estás')+
+      opcion('sel','lugar',S.sel,'map','Elegir un lugar',ol?esc(ol.n):'Busca un salón u oficina')+'</div></div>'+
       '<div class="foot"><button class="btn btn-or" data-a="inicio">Confirmar inicio</button></div></section>';
   },
   elegirlugar:function(){
@@ -684,13 +861,18 @@ var PANTALLAS={
     var p=S.place, s=S.steps[S.step], ar=modo()==='ar';
     var cab=headerModo(atrasRuta(),'Volver','Guía paso a paso',true);
     var banner='<div class="banner"><div class="t"><b>'+esc(p.n)+'</b><span>'+esc(ubic(p.b,p.f))+'</span></div>'+
-      '<div class="d"><b><i id="sim-m">'+restante()+'</i> m</b><span>restantes · <i id="sim-min">'+Math.max(1,Math.ceil(restante()/30))+'</i> min</span></div></div>';
-    return '<section class="screen nav'+(ar?'':' np')+'">'+cab+'<p class="simulation-note">'+(ar&&camEnVivo()?'Demostración: las indicaciones avanzan a ritmo de caminata.':'Simulación: el recorrido avanza automáticamente.')+'</p>'+banner+(ar?arBox(s,true):mapBox({piso:S.vista,ruta:true,you:posXY(),youF:pisoPaso(),rumbo:rumboXY()}))+
+      '<div class="d"><b><i id="sim-m">'+restante()+'</i> m</b><span>restantes · <i id="sim-min">'+minutos(restante())+'</i> min</span></div></div>';
+    // Qué es real en esta guía: el GPS (con su precisión) o la simulación del recorrido desde una partida elegida.
+    var nota=modoGPS()?(GPS.pos?'Siguiendo tu GPS · precisión ±<i id="sim-acc">'+GPS.pos.acc+'</i> m':'Buscando tu GPS…')+(RUTA&&RUTA.recta?' · ruta en línea recta':''):
+      ar&&camEnVivo()?'Recorrido simulado desde '+esc(nombreOrigen())+' a ritmo de caminata.':'Simulación: el recorrido avanza automáticamente.';
+    return '<section class="screen nav'+(ar?'':' np')+'">'+cab+'<p class="simulation-note">'+nota+'</p>'+banner+(ar?arBox(s,true):mapBox('ruta'))+
       '<div class="inst" role="status" aria-live="polite">'+ic(s.i)+'<div><b>'+s.t+'</b><small id="sim-d">'+subPaso(S.step)+'</small></div></div>'+
       '<div class="dots" role="img" aria-label="Indicación '+(S.step+1)+' de '+S.steps.length+'">'+S.steps.map(function(_,i){return '<i class="'+(i<=S.step?'on':'')+'"></i>'}).join('')+'</div></section>';
   },
   done:function(){
     return '<section class="screen done"><div class="checkc">'+ic('check')+'</div><h1>¡Llegaste!</h1>'+destCard(S.place)+
+      (S.place.foto?'<img class="fotodest" src="'+esc(S.place.foto)+'" alt="Foto de '+esc(S.place.n)+'">':'')+
+      (S.place.d?'<p class="note">'+esc(S.place.d)+'</p>':'')+
       '<div class="foot"><button class="btn btn-teal" data-a="to" data-v="home">Volver al inicio</button></div></section>';
   },
 
@@ -736,7 +918,7 @@ var PANTALLAS={
   // Ajustes simulados: reemplazan los del teléfono para poder probar permisos denegados y la falta de conexión.
   ajustes:function(){
     var est=function(v){return v==='ok'?'Permitida':v==='no'?'Denegada':'Aún no se ha pedido'};
-    return '<section class="screen">'+header('Ajustes y permisos',S.ajVuelta)+'<div class="body"><p class="note" style="margin:8px 0 12px">La cámara es real: apagarla aquí la detiene en la guía. Ubicación y conexión son simuladas y no cambian los ajustes de tu teléfono.</p>'+
+    return '<section class="screen">'+header('Ajustes y permisos',S.ajVuelta)+'<div class="body"><p class="note" style="margin:8px 0 12px">La cámara y la ubicación son reales: apagarlas aquí deja de usarlas en Pathnode (el permiso del navegador se cambia en los ajustes del sitio). La conexión es simulada.</p>'+
       '<div class="opts">'+interruptor('aj','geo','pin','Ubicación',est(S.geo),S.geo==='ok')+interruptor('aj','cam','camera','Cámara',est(S.cam),S.cam==='ok')+
       interruptor('aj','red','wifi','Conexión a internet',S.offline?'Sin conexión (simulada)':'Con conexión',!S.offline)+'</div></div>'+
       '<div class="foot">'+btn('or','ajlisto','','Listo')+'</div></section>';
@@ -747,7 +929,10 @@ var PANTALLAS={
   ubicacion:function(){
     var on=locActiva();
     return '<section class="screen">'+header('Ubicación','home')+'<div class="body">'+estadoUbic()+
-      '<p class="note">Simulación local: no se obtiene ni se comparte tu ubicación real.</p><h3 class="sec">Qué compartes</h3><div class="opts" role="radiogroup" aria-label="Nivel de detalle">'+NIVELES.map(function(n){return opcion('nivel',n[0],S.loc.nivel,n[3],n[1],esc(n[2]))}).join('')+'</div>'+
+      '<p class="note">Simulación local: no se envía tu ubicación; los estudiantes de este dispositivo ven el lugar que elijas.</p>'+
+      '<h3 class="sec">Dónde estás</h3><label class="dur">'+ic('building')+'<select data-loc="l" aria-label="Dónde estás"><option value="0">Elige un lugar…</option>'+
+      LUGARES.concat(ATENCION).map(function(p){return '<option value="'+p.id+'"'+(+S.loc.l===p.id?' selected':'')+'>'+esc(p.n)+'</option>'}).join('')+'</select></label>'+
+      '<h3 class="sec">Qué compartes</h3><div class="opts" role="radiogroup" aria-label="Nivel de detalle">'+NIVELES.map(function(n){return opcion('nivel',n[0],S.loc.nivel,n[3],n[1],esc(n[2]))}).join('')+'</div>'+
       '<h3 class="sec">Durante</h3><label class="dur">'+ic('clock')+'<select data-loc="dur" aria-label="Duración">'+DURACIONES.map(function(d){return '<option value="'+d[0]+'"'+(S.loc.dur===d[0]?' selected':'')+'>'+d[1]+'</option>'}).join('')+'</select></label>'+
       '<p class="note" style="margin:10px 0 0">El estado es local y se apaga al terminar el tiempo; nadie recibe tu ubicación.</p></div>'+
       '<div class="foot">'+(on?btn('soft','apagar','','Detener ubicación'):btn('or','compartir','','Compartir ubicación'))+'</div>'+tabsBar('home')+'</section>';
@@ -766,7 +951,7 @@ var PANTALLAS={
     return '<section class="screen">'+header(e.id?'Editar evento':'Crear evento','miseventos')+'<form class="form" data-f="evento">'+
       seg('tipo',e.t,TIPOS)+'<p class="required-note">* Campos obligatorios</p>'+
       campo('n','Nombre del evento',e.n,'data-ed="n" required placeholder="Escribe el nombre…"')+
-      '<label class="fld"><span>Lugar <span aria-hidden="true">*</span></span><select name="l" data-ed="l" required><option value="">Selecciona un lugar…</option>'+D.LUGARES.map(function(p){return '<option value="'+p.id+'"'+(+e.l===p.id?' selected':'')+'>'+esc(p.n+' · '+piso(p.f))+'</option>'}).join('')+'</select></label>'+
+      '<label class="fld"><span>Lugar <span aria-hidden="true">*</span></span><select name="l" data-ed="l" required><option value="">'+(LUGARES.length+ATENCION.length?'Selecciona un lugar…':'Primero carga lugares en Lugares del campus')+'</option>'+LUGARES.concat(ATENCION).map(function(p){return '<option value="'+p.id+'"'+(+e.l===p.id?' selected':'')+'>'+esc(p.n+' · '+piso(p.f))+'</option>'}).join('')+'</select></label>'+
       campo('fecha','Fecha',e.fecha,'data-ed="fecha" type="date" min="'+hoy()+'" required')+
       campo('h','Hora',e.h,'data-ed="h" type="time" required')+
       '<label class="fld"><span>Descripción (opcional)</span><textarea name="d" data-ed="d" rows="2" placeholder="Añade una descripción…">'+esc(e.d)+'</textarea></label>'+
@@ -774,6 +959,44 @@ var PANTALLAS={
       // Eliminar vive aquí dentro, no en la lista (decisión 2026-11-11); type=button para que no envíe el formulario.
       '<div class="foot"><button class="btn btn-or" type="submit">'+(e.id?'Guardar cambios':'Publicar evento')+'</button>'+
       (e.id?'<button class="btn btn-soft danger" type="button" data-a="pedirborrar" data-v="'+e.id+'">Eliminar evento</button>':'')+'</div></form></section>';   // sin barra inferior: así todo cabe y no se sale del formulario por error
+  },
+
+  /* ----- Personal: cargar los lugares del campus (MVP 2026-12-02) ----- */
+
+  // Lista y mapa de todos los lugares; lo que aún no está publicado lleva la marca "Sin publicar".
+  gestlugares:function(){
+    var todos=LUGARES.concat(ATENCION).sort(function(a,b){return a.n.localeCompare(b.n,'es')});
+    var pend=todos.filter(function(p){return p.local}).length+Object.keys(cambiosLug()).filter(function(k){return cambiosLug()[k]===null}).length;
+    return '<section class="screen">'+header('Lugares del campus','home')+'<div class="body">'+
+      '<p class="note" style="margin:4px 0 8px">Crea cada lugar parado en él (con tu GPS) o tocando el mapa. Se guardan en este dispositivo y ya funcionan aquí. '+
+      'Para que los vea todo el mundo, toca <b>Exportar</b> y envía el archivo.'+(pend?' <b>'+pend+' cambio'+(pend===1?'':'s')+' sin publicar.</b>':'')+'</p>'+
+      mapBox('admin','admin')+
+      '<div class="two acciones">'+btn('soft','exportlug','','Exportar','arrow-r')+'<label class="btn btn-soft">Importar<input type="file" id="implug" accept="application/json,.json" hidden></label></div>'+
+      '<div class="list fabpad">'+(todos.length?todos.map(function(p){
+        return '<button class="li" data-a="editlug" data-v="'+p.id+'">'+(p.foto?'<img class="tl foto" src="'+esc(p.foto)+'" alt="">':'<span class="tl">'+ic(p.k)+'</span>')+
+          '<span class="tx"><b>'+esc(p.n)+(p.local?' <span class="tag">Sin publicar</span>':'')+'</b><small>'+esc(CAT[p.c][0]+' · '+ubic(p.b,p.f))+'</small></span>'+ic('chev-r')+'</button>';
+      }).join(''):sinResultados('Aún no hay lugares. Crea el primero.',['nuevolug','Nuevo lugar']))+'</div></div>'+
+      '<button class="fab" data-a="nuevolug">'+ic('plus')+'Nuevo lugar</button>'+tabsBar('home')+'</section>';
+  },
+  // Formulario de un lugar: nombre, categoría, piso, ubicación (GPS o mapa), foto y descripción.
+  lugarform:function(){
+    var l=S.lf;
+    var ubi=l.lat!=null?'<b>'+esc(GEO.zona([l.lat,l.lng]))+'</b><small>'+l.lat.toFixed(6)+', '+l.lng.toFixed(6)+(l.acc!=null?' · GPS ±'+l.acc+' m':' · marcado en el mapa')+'</small>':
+      '<b>Sin ubicación</b><small>Usa tu ubicación o toca el mapa</small>';
+    return '<section class="screen">'+header(l.id?'Editar lugar':'Nuevo lugar','gestlugares')+'<form class="form" data-f="lugar"><p class="required-note">* Campos obligatorios</p>'+
+      campo('n','Nombre',l.n,'data-lf="n" required placeholder="Ej.: Biblioteca Central"')+
+      '<label class="fld"><span>Categoría</span><select name="c" data-lf="c">'+Object.keys(CAT).map(function(k){return '<option value="'+k+'"'+(l.c===k?' selected':'')+'>'+CAT[k][0]+'</option>'}).join('')+'</select></label>'+
+      '<label class="fld"><span>Piso</span><select name="f" data-lf="f">'+[0,1,2,3,4,5].map(function(f){return '<option value="'+f+'"'+(+l.f===f?' selected':'')+'>'+piso(f)+'</option>'}).join('')+'</select></label>'+
+      '<div class="fld"><span>Ubicación <span aria-hidden="true">*</span></span><div class="ubilug" role="status">'+ic('pin')+'<span class="tx">'+ubi+'</span></div>'+
+      '<button type="button" class="btn btn-teal" data-a="lfgps"'+(S.lfBusca?' disabled':'')+'>'+(S.lfBusca?'Buscando tu ubicación… '+(S.lfBusca.acc?'±'+S.lfBusca.acc+' m':''):'Usar mi ubicación actual')+'</button>'+
+      '<div class="map lugar"><div class="lhueco" data-mapa="lugar"></div></div><small class="ayuda">Toca el mapa o arrastra el pin para ajustar. Usa la capa Satélite para ver los techos.</small></div>'+
+      '<div class="fld"><span>Foto (opcional)</span>'+(l.foto?'<img class="fotoprev" src="'+esc(l.foto)+'" alt="Foto del lugar">':'')+
+      '<div class="two"><label class="btn btn-soft">'+(l.foto?'Cambiar foto':'Tomar o elegir foto')+'<input type="file" id="lffoto" accept="image/*" hidden></label>'+
+      (l.foto?'<button type="button" class="btn btn-soft" data-a="lfsinfoto">Quitar foto</button>':'')+'</div></div>'+
+      '<label class="fld"><span>Descripción (opcional)</span><textarea name="d" data-lf="d" rows="2" placeholder="Ej.: entrada por el pasillo central">'+esc(l.d)+'</textarea></label>'+
+      (l.err?'<p class="err" role="alert">'+l.err+'</p>':'')+
+      '<div class="foot"><button class="btn btn-or" type="submit">'+(l.id?'Guardar cambios':'Guardar lugar')+'</button>'+
+      (l.id?'<button class="btn btn-soft danger" type="button" data-a="pedirborrarlug" data-v="'+l.id+'">Eliminar lugar</button>':'')+'</div></form></section>';
   }
 };
 
@@ -806,6 +1029,11 @@ function modalHTML(){
   else if(m.t==='descartar')
     c='<h2 id="mt">¿Salir sin guardar?</h2><p>Los cambios que hiciste no se guardarán.</p>'+
       btn('teal','cerrarmodal','','Seguir editando')+btn('soft danger','descartarok','','Salir sin guardar');
+  else if(m.t==='borrarlug'){
+    var lg=lugById(m.id);if(!lg)return '';
+    c='<h2 id="mt">¿Eliminar este lugar?</h2><p><b>'+esc(lg.n)+'</b> dejará de verse en las listas y en el mapa de este dispositivo.</p>'+
+      btn('soft danger','borrarlugok','','Eliminar lugar')+btn('soft','cerrarmodal','','Cancelar');
+  }
   else{
     var e=EVENTOS.filter(function(x){return x.id===m.id})[0];
     if(!e)return '';
@@ -818,7 +1046,7 @@ function modalHTML(){
 // Profundidad en el flujo: más profunda entra por la derecha (.fwd), menos profunda por la izquierda (.rev).
 var PROFUNDIDAD={entrada:1,login:2,home:3,mapa:3,recientes:3,perfil:4,lista:4,ubicacion:4,miseventos:4,ayuda:5,ajustes:6,
   ficha:5,sinpermiso:5,crear:5,permiso:6,permisonegado:6,partida:7,elegirlugar:8,nav:10,done:11,
-  tutorial:11,permisocam:11,camaranegada:11,offline:11};
+  tutorial:11,permisocam:11,camaranegada:11,offline:11,gestlugares:4,lugarform:5};
 
 var ultima='', focoModal=null, observadorAviso=null;
 function render(){
@@ -848,6 +1076,8 @@ function render(){
   if(el&&ultima===S.screen)el.classList.add('same');
   ultima=S.screen;
   colocarCam();
+  colocarMapa();
+  colocarGPS();
   if(S.screen==='lista'&&S._focus){var q=$('#q');if(q)q.focus();S._focus=false}
   if(S.modal){
     // aria-modal no desactiva el fondo por sí solo; inert también lo retira del recorrido del lector.
@@ -894,6 +1124,7 @@ function mostrar(scr){
 function edKey(e){return [e.n,e.t,e.l,e.fecha,e.h,e.d].join('|')}
 function sinGuardar(){
   if(S.screen==='crear'&&S.ed&&S.ed0!=null)return edKey(S.ed)!==S.ed0;
+  if(S.screen==='lugarform'&&S.lf&&S.lf0!=null)return lfKey(S.lf)!==S.lf0;
   return false;
 }
 function to(scr,reemplazar,forzar){
@@ -914,14 +1145,17 @@ function guardarEstado(){
   try{sessionStorage.setItem(EST,JSON.stringify({screen:S.screen,group:S.group,from:S.from,query:S.query,cat:S.cat,
     ev:S.ev,place:S.place?S.place.id:0,geo:S.geo,cam:S.cam,sel:S.sel,olugar:S.olugar,origin:S.origin,qp:S.qp,modo:S.modo,
     vista:S.vista,pos:S.pos,recents:S.recents,tutVuelta:S.tutVuelta,viaPartida:S.viaPartida,retorno:S.retorno,ayVuelta:S.ayVuelta,pfVuelta:S.pfVuelta,
-    offVuelta:S.offVuelta,ajVuelta:S.ajVuelta,loc:S.loc,mtab:S.mtab,ed:S.ed,ed0:S.ed0}))}catch(e){}
+    offVuelta:S.offVuelta,ajVuelta:S.ajVuelta,loc:S.loc,mtab:S.mtab,ed:S.ed,ed0:S.ed0,omapa:S.omapa,
+    // La foto del borrador puede pesar cientos de kB: no se repite en cada guardado (al recargar se pierde solo la foto sin guardar).
+    lf:S.lf?Object.assign({},S.lf,{foto:S.lf.foto&&S.lf.foto.length>2000?'':S.lf.foto}):null,lf0:S.lf0}))}catch(e){}
 }
 // Pantalla a la que se puede ir de verdad con el estado actual: si falta lo que necesita (destino, borrador…), la más cercana.
 function valida(scr){
   if(!PANTALLAS[scr])return 'home';
   if(SOLO_PERSONAL.indexOf(scr)>-1&&!esPersonal())return 'sinpermiso';
-  if(['ficha','permiso','permisonegado','partida','elegirlugar','nav','done'].indexOf(scr)>-1&&!S.place)return 'home';
+  if(['ficha','permiso','permisonegado','partida','elegirlugar','nav','done'].indexOf(scr)>-1&&(!S.place||S.place.lat==null))return 'home';   // sin coordenadas Leaflet falla
   if(scr==='crear'&&!S.ed)return 'miseventos';
+  if(scr==='lugarform'&&!S.lf)return 'gestlugares';
   if(scr==='offline')return S.offVuelta||'home';   // la acción pendiente no sobrevive: no se queda una pantalla sin salida
   return scr;
 }
@@ -930,11 +1164,14 @@ function restaurar(){
   try{g=JSON.parse(sessionStorage.getItem(EST))}catch(e){g=null}
   if(!g)return;
   ['group','from','query','cat','ev','geo','cam','sel','olugar','origin','qp','modo','vista','recents','tutVuelta','viaPartida',
-   'retorno','ayVuelta','pfVuelta','offVuelta','ajVuelta','loc','mtab','ed','ed0'].forEach(function(k){if(g[k]!==undefined)S[k]=g[k]});
+   'retorno','ayVuelta','pfVuelta','offVuelta','ajVuelta','loc','mtab','ed','ed0','omapa','lf','lf0'].forEach(function(k){if(g[k]!==undefined)S[k]=g[k]});
   S.place=g.place?byId(g.place)||null:null;
   if(S.loc.on&&Date.now()<S.loc.hasta)programar();else S.loc.on=false;
   if(S.place){buildSteps();S.pos=Math.min(Math.max(+g.pos||0,0),total());S.step=pasoEn(S.pos)}
+  // El permiso de ubicación dado se recuerda en la pestaña, pero la lectura no: la primera de watchPosition rehace la ruta.
+  if(S.place&&modoGPS())S.pos=0;
   S.screen=valida(g.screen);
+  if(S.cam==='ok')escucharBrujula();   // los oyentes no sobreviven a la recarga (antes solo los ponía permitircam)
   if(S.screen==='nav'){if(modo()==='ar')seguimiento();iniciarSim()}
 }
 // Atrás / Adelante del navegador: se muestra la pantalla guardada en esa entrada del historial.
@@ -967,7 +1204,7 @@ function reintentar(){
 // La AR es la vista de arranque (2026-11-18): la primera vez pasa por el tutorial y el permiso de cámara antes de la guía
 // (S.retorno='nav'). Con la cámara ya rechazada no se insiste: la guía abre en el mapa y "Guía AR" sigue disponible.
 function ruta(reemplazar){conRed(function(){
-  buildSteps();S.pos=0;S.step=0;S.hold=4;S.esperaLleg=0;S.vista=pisoPaso();
+  buildSteps();S.pos=0;S.step=0;S.hold=4;S.esperaLleg=0;S.llego=false;ultRuta=Date.now();
   if(!ESCRITORIO.matches&&S.modo==='ar'&&(!leer(TUTO)||S.cam===null)){S.retorno='nav';S.tutVuelta=null;entrarAR(reemplazar);return}
   if(modo()==='ar')seguimiento();
   to('nav',reemplazar);
@@ -981,10 +1218,13 @@ function abrirPartida(){
   S.olugar=0;S.qp='';
   if(S.geo===null){to('permiso');return}
   // Con el permiso dado se sale de "Tu ubicación" sin pasar por "Punto de partida" (−1 toque); "Cambiar inicio" sigue en la ruta.
-  if(S.geo==='ok'){S.sel='aqui';S.origin={t:'aqui'};ruta();return}
-  S.sel='norte';
+  // Si la última lectura dice que se está fuera del campus, se pide la partida (desde casa no hay ruta que valga).
+  if(S.geo==='ok'&&!(GPS.pos&&!gpsEnCampus())){S.sel='aqui';S.origin={t:'aqui'};ruta();return}
+  S.sel=selPorDefecto();
   to('partida');
 }
+// Partida marcada al entrar sin GPS: la primera entrada cargada, o marcar en el mapa.
+function selPorDefecto(){return ENTRADAS.filter(function(p){return !S.place||p.id!==S.place.id}).length?'e'+ENTRADAS.filter(function(p){return !S.place||p.id!==S.place.id})[0].id:'mapa'}
 
 /* ---------- Guía AR: tutorial → cámara → seguimiento ---------- */
 
@@ -996,13 +1236,15 @@ function abrirPartida(){
 function entrarAR(reemplazar){if(!leer(TUTO))to('tutorial',reemplazar);else continuarAR(reemplazar)}
 function continuarAR(reemplazar){
   if(S.cam!=='ok'){to(S.cam==='no'?'camaranegada':'permisocam',reemplazar);return}
-  S.modo='ar';
+  S.modo='ar';pedirBrujula();   // en iPhone el permiso de brújula exige un toque: este es uno
   if(S.retorno==='nav')seguimiento();
   to(S.retorno,reemplazar);
 }
 // El seguimiento simulado tarda 1,6 s en "ubicarte"; después queda activo hasta que se pierde (Simular pérdida).
 var tTrack=0;
+// Con GPS no hay temporizador: lo activa la primera lectura (actualizarGuia); si no, vigilarGPS lo daba por perdido a los 2 s.
 function seguimiento(){
+  if(modoGPS()){clearTimeout(tTrack);S.track=gpsFresco()?'activo':'ubicando';return}
   S.track='ubicando';clearTimeout(tTrack);
   tTrack=setTimeout(function(){if(S.track==='ubicando'){S.track='activo';if(S.screen==='nav')render()}},1600);
 }
@@ -1082,6 +1324,8 @@ var ACCIONES={
   aj:function(t){
     var v=t.dataset.v;
     if(v==='cam')CAM.fallo=false;
+    // Encender la ubicación la pide de verdad al navegador (solo queda encendida si la concede).
+    if(v==='geo'&&S.geo!=='ok'){pedirUbicacion(function(){S.geo='ok';render()},function(r){S.geo='no';render();aviso(r==='negada'?'El navegador bloqueó la ubicación: permítela en los ajustes del sitio.':'No pudimos obtener tu ubicación.')});return}
     if(v==='red')S.offline=!S.offline;
     else S[v]=S[v]==='ok'?'no':'ok';
     render();
@@ -1104,7 +1348,7 @@ var ACCIONES={
   limpiarqp:function(){S.qp='';render()},
   pick:function(t){
     var p=byId(t.dataset.v); if(!p) return;
-    if(p.g==='profesores'&&!p.nav)return;
+    if(p.nav===false||p.lat==null)return;
     S.from=S.screen;S.place=p;S.origin=null;S.viaPartida=false;
     // Lugares y puntos de atención: la fila ya trae zona y piso, así que se salta la ficha (−1 toque).
     if(p.g==='lugares'||p.g==='atencion')abrirPartida();else to('ficha');
@@ -1120,16 +1364,36 @@ var ACCIONES={
   inicio:function(){
     if(S.sel==='aqui'){
       if(S.geo!=='ok'){to(S.geo===null?'permiso':'permisonegado');return}
+      if(GPS.pos&&!gpsEnCampus()){aviso('Estás fuera del campus: elige una entrada, un lugar o marca un punto en el mapa.');return}
       S.origin={t:'aqui'};
-    }else if(S.sel==='lugar')S.origin={t:'lugar',id:S.olugar};
-    else S.origin={t:'punto',k:S.sel};
+    }else if(S.sel==='lugar'){
+      if(!lugById(S.olugar)){aviso('Elige el lugar desde donde sales.');return}
+      S.origin={t:'lugar',id:S.olugar};
+    }else if(S.sel==='mapa'){
+      if(!S.omapa){aviso('Toca el mapa para marcar desde dónde sales.');return}
+      S.origin={t:'mapa',ll:S.omapa};
+    }else{
+      if(!lugById(+String(S.sel).slice(1))){S.sel=selPorDefecto();aviso('Esa entrada ya no existe: elige otra partida.');render();return}
+      S.origin={t:'lugar',id:+String(S.sel).slice(1)};
+    }
     ruta();
   },
-  // Estas dos reemplazan la pantalla de permiso en el historial: Atrás no vuelve a preguntar.
-  permitir:function(){S.geo='ok';S.sel='aqui';S.olugar=0;S.qp='';S.origin={t:'aqui'};ruta(true)},
+  // Permiso de ubicación REAL (2026-12-02): pide una lectura al navegador. Dentro del campus se sale desde ahí; fuera, o si
+  // no hay lectura, se elige la partida. Reemplazan la pantalla de permiso en el historial: Atrás no vuelve a preguntar.
+  permitir:function(){
+    S.olugar=0;S.qp='';
+    pedirUbicacion(function(){
+      S.geo='ok';
+      if(gpsEnCampus()){S.sel='aqui';S.origin={t:'aqui'};ruta(true);return}
+      S.sel=selPorDefecto();to('partida',true);aviso('Estás fuera del campus: elige desde dónde sales.');
+    },function(r){
+      if(r==='negada'){S.geo='no';S.sel=selPorDefecto();to(S.screen==='permisonegado'?'permisonegado':'partida',true);return}
+      S.sel=selPorDefecto();to('partida',true);aviso('No pudimos obtener tu ubicación. Elige desde dónde sales.');
+    });
+  },
   // "Ahora no" va directo a elegir una entrada (la pantalla de error solo sale al tocar "Mi ubicación exacta").
-  rechazar:function(){S.geo='no';S.sel='norte';S.olugar=0;S.qp='';to('partida',true)},
-  otroinicio:function(){S.sel='norte';S.olugar=0;S.qp='';to('partida')},
+  rechazar:function(){S.geo='no';S.sel=selPorDefecto();S.olugar=0;S.qp='';to('partida',true)},
+  otroinicio:function(){S.sel=selPorDefecto();S.olugar=0;S.qp='';to('partida')},
 
   // Cambiar a la guía AR pasa por el tutorial y el permiso de cámara (ver continuarAR); volver al mapa es directo.
   modo:function(t){
@@ -1148,6 +1412,7 @@ var ACCIONES={
   // pasillo dibujado (S.cam='ok' sin stream) en vez de bloquear la guía.
   permitircam:function(){
     CAM.fallo=false;
+    pedirBrujula();   // en iPhone la brújula también pide permiso, y solo se puede pedir con un toque como este
     encenderCam(function(){S.cam='ok';continuarAR()},function(r){
       if(r==='negada'){S.cam='no';to('camaranegada',S.screen==='camaranegada')}
       else{S.cam='ok';CAM.fallo=true;continuarAR()}
@@ -1157,7 +1422,7 @@ var ACCIONES={
   usarmapa:function(){S.modo='plano';to(S.retorno)},
   // Seguimiento AR (RF-19): "Simular pérdida" solo existe para poder probar el estado; Reintentar vuelve a ubicar.
   perder:function(){S.track='perdida';render()},
-  reubicar:function(){seguimiento();render()},
+  reubicar:function(){if(modoGPS()){dejarVigilar();colocarGPS()}seguimiento();render()},
 
   // Terminar la guía (H3 / RF-20): la hoja (la simulación queda en pausa mientras está abierta) ofrece seguir, cambiar el inicio, cambiar de destino o terminar.
   terminar:function(){S.modal={t:'terminar'};render()},
@@ -1165,19 +1430,21 @@ var ACCIONES={
   // Vuelve a "Punto de partida" con la opción actual marcada; al confirmar, la guía empieza de nuevo desde el nuevo inicio.
   cambiarinicio:function(){
     var o=S.origin||{t:'aqui'};
-    S.sel=o.t==='punto'?o.k:o.t==='lugar'?'lugar':'aqui';
-    if(o.t==='lugar')S.olugar=o.id;
+    var esEntrada=o.t==='lugar'&&ENTRADAS.some(function(p){return p.id===o.id});
+    S.sel=o.t==='mapa'?'mapa':esEntrada?'e'+o.id:o.t==='lugar'?'lugar':'aqui';
+    if(o.t==='lugar'&&!esEntrada)S.olugar=o.id;
+    if(o.t==='mapa')S.omapa=o.ll;
     to('partida');
   },
   cambiardestino:function(){ACCIONES.open({dataset:{v:'todo',focus:'1'}})},
   cerrarmodal:function(){S.modal=null;render();restaurarFocoModal()},   // la simulación sigue donde se quedó (simTick no avanza con una hoja abierta)
   // Al llegar (la guía lo llama sola al terminar el recorrido), el destino pasa al inicio de "Recientes" sin duplicarse.
-  arrive:function(){S.recents=[S.place.id].concat(S.recents.filter(function(x){return x!==S.place.id})).slice(0,6);to('done')},
+  arrive:function(){S.recents=[S.place.id].concat(S.recents.filter(function(x){return x!==S.place.id})).slice(0,6);to('done',true)},   // reemplaza a nav: con Atrás, nav volvería a "llegar" en el primer tick (revisión 2026-12-02)
 
   // Ubicación del personal (cada acción revisa el rol además de que la pantalla ya esté bloqueada)
   // El nivel y la duración se aplican al instante (no hay "Guardar"): si se está compartiendo, el aviso de arriba lo refleja.
   nivel:function(t){if(!permitido())return;S.loc.nivel=t.dataset.v;render()},
-  compartir:function(){if(!permitido())return;S.loc.on=true;S.loc.hasta=Date.now()+S.loc.dur*60000;programar();to('ubicacion')},
+  compartir:function(){if(!permitido())return;if(!lugById(S.loc.l)&&S.loc.nivel!=='estado'){aviso('Elige dónde estás para compartir tu ubicación.');return}S.loc.on=true;S.loc.hasta=Date.now()+S.loc.dur*60000;programar();to('ubicacion')},
   apagar:function(){if(!permitido())return;S.loc.on=false;clearTimeout(tLoc);clearInterval(iLoc);render()},
 
   // Eventos del personal
@@ -1218,8 +1485,85 @@ var ACCIONES={
     var recuperado=Array.from(document.querySelectorAll('[data-a="editarev"]')).find(function(b){return +b.dataset.v===u.ev.id});
     if(recuperado)recuperado.focus();
   },
-  descartarok:function(){var d=S.modal.dest;S.ed0=null;to(d,false,true)}
+  descartarok:function(){var d=S.modal.dest;S.ed0=null;S.lf0=null;to(d,false,true)},
+
+  // Lugares del campus (personal). El borrador vive en S.lf; se guarda en este dispositivo (CLAVE_LUG) al enviar.
+  nuevolug:function(){
+    if(!permitido())return;
+    S.lf={id:0,n:'',c:'servicio',f:0,d:'',foto:'',lat:null,lng:null,acc:null,err:''};S.lf0=lfKey(S.lf);S.lfBusca=null;to('lugarform');
+  },
+  editlug:function(t){
+    if(!permitido())return;
+    var x=lugaresCrudos().filter(function(p){return p.id===+t.dataset.v})[0];if(!x)return;
+    S.lf={id:+x.id,n:x.n,c:x.c,f:+x.f||0,d:x.d||'',foto:x.foto||'',lat:+x.lat,lng:+x.lng,acc:null,err:''};S.lf0=lfKey(S.lf);S.lfBusca=null;to('lugarform');
+  },
+  // "Usar mi ubicación actual": escucha el GPS hasta 12 s y se queda con la lectura más precisa (para en cuanto baja de ±8 m).
+  lfgps:function(){
+    if(!geoDisponible()){aviso('Este navegador no da la ubicación (hace falta https).');return}
+    var mejor=null, fin=Date.now()+12000, id;
+    S.lfBusca={acc:null};render();
+    function acabar(){
+      navigator.geolocation.clearWatch(id);S.lfBusca=null;
+      if(!S.lf||S.screen!=='lugarform')return;
+      if(!mejor){render();aviso('No pudimos obtener tu ubicación. Toca el mapa para marcar el lugar.');return}
+      if(!GEO.enCampus([mejor.lat,mejor.lng])){render();aviso('Tu ubicación está fuera del campus (±'+mejor.acc+' m). Marca el lugar tocando el mapa.');return}
+      S.geo='ok';S.lf.lat=+mejor.lat.toFixed(7);S.lf.lng=+mejor.lng.toFixed(7);S.lf.acc=mejor.acc;S.lf.centrar=(S.lf.centrar||0)+1;render();
+    }
+    id=navigator.geolocation.watchPosition(function(p){
+      var q={lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy)};
+      if(!mejor||q.acc<mejor.acc)mejor=q;
+      if(S.lfBusca){S.lfBusca.acc=mejor.acc;var b=$('[data-a="lfgps"]');if(b)b.textContent='Buscando tu ubicación… ±'+mejor.acc+' m'}
+      if(mejor.acc<=8||Date.now()>fin)acabar();
+    },function(e){mejor=null;if(e&&e.code===1)S.geo='no';acabar()},{enableHighAccuracy:true,maximumAge:0,timeout:12000});
+    setTimeout(function(){if(S.lfBusca)acabar()},12500);
+  },
+  lfsinfoto:function(){S.lf.foto='';render()},
+  pedirborrarlug:function(t){if(!permitido())return;S.modal={t:'borrarlug',id:+t.dataset.v};render()},
+  borrarlugok:function(){
+    if(!permitido())return;
+    var id=S.modal.id, c=cambiosLug(), pub=(window.PN_LUGARES||[]).some(function(p){return +p.id===id});
+    if(pub)c[id]=null;else delete c[id];
+    escribir(CLAVE_LUG,c);recargarLugares();
+    S.recents=S.recents.filter(function(x){return x!==id});S.lf=null;S.lf0=null;
+    to('gestlugares',true);aviso('Lugar eliminado');
+  },
+  // Exporta la lista completa (publicados + cambios de este dispositivo) para publicarla con herramientas/lugares.py.
+  exportlug:function(){
+    var l=lugaresCrudos().map(function(x){var y=Object.assign({},x);delete y.local;return y});
+    var nombre='lugares-pathnode-'+hoy()+'.json', blob=new Blob([JSON.stringify(l,null,1)],{type:'application/json'});
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nombre;document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);
+    aviso('Descargado '+nombre+' ('+l.length+' lugares). Envíalo para publicarlo.');
+  }
 };
+function lfKey(l){return [l.n,l.c,l.f,l.d,l.lat,l.lng,(l.foto||'').length].join('|')}
+// Reduce la foto en el teléfono (lado mayor 800 px, JPEG 0,7: ~60-120 kB) para que quepan decenas en localStorage.
+function leerFoto(archivo,listo){
+  var url=URL.createObjectURL(archivo), img=new Image();
+  img.onload=function(){
+    var k=Math.min(1,800/Math.max(img.naturalWidth,img.naturalHeight)), cv=document.createElement('canvas');
+    cv.width=Math.round(img.naturalWidth*k);cv.height=Math.round(img.naturalHeight*k);
+    cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+    URL.revokeObjectURL(url);listo(cv.toDataURL('image/jpeg',0.7));
+  };
+  img.onerror=function(){URL.revokeObjectURL(url);listo(null)};
+  img.src=url;
+}
+// Importa un archivo exportado (de otro teléfono o de la PC): pasa a ser la lista de este dispositivo.
+function importarLugares(archivo){
+  var fr=new FileReader();
+  fr.onload=function(){
+    var l;try{l=JSON.parse(fr.result);if(l&&!Array.isArray(l))l=l.lugares}catch(e){l=null}
+    if(!Array.isArray(l)){aviso('Ese archivo no es una lista de lugares de Pathnode.');return}
+    l=l.filter(lugValido);
+    var c={}, ids={};
+    l.forEach(function(x){ids[x.id]=1;c[x.id]={id:+x.id,n:x.n,c:x.c,lat:+x.lat,lng:+x.lng,f:+x.f||0,d:x.d||'',foto:x.foto||''}});
+    (window.PN_LUGARES||[]).forEach(function(x){if(!ids[x.id])c[x.id]=null});
+    if(!escribirOk(CLAVE_LUG,c)){aviso('No hay espacio en este dispositivo para tantas fotos.');return}
+    limpiarPublicados();recargarLugares();render();aviso(l.length+' lugares importados.');
+  };
+  fr.readAsText(archivo);
+}
 var FORMULARIOS={
   // Inicio de sesión simulado: busca la cuenta en USUARIOS (datos.js); su rol es el que vale (H6, RF-23).
   login:function(f){
@@ -1229,6 +1573,18 @@ var FORMULARIOS={
     S.user={n:cuenta.n,rol:cuenta.rol,u:cuenta.u};S.recordada=true;escribir(SESION,S.user);S.err='';S.lu='';to('home',true);
   },
   // Crear o editar un evento: valida y pasa al resumen (todavía no se guarda).
+  // Guardar un lugar: en este dispositivo, al instante. Sin nombre o sin ubicación no se guarda.
+  lugar:function(f){
+    if(!permitido())return;
+    var l=S.lf;
+    l.n=f.n.value.trim();l.c=f.c.value;l.f=+f.f.value;l.d=f.d.value.trim();
+    if(!l.n||l.lat==null){l.err=!l.n?'Escribe el nombre del lugar.':'Marca dónde está: usa tu ubicación o toca el mapa.';render();var er=$('.err');if(er){er.tabIndex=-1;er.focus()}return}
+    var id=l.id||Date.now(), c=cambiosLug();
+    c[id]={id:id,n:l.n,c:l.c,lat:l.lat,lng:l.lng,f:l.f,d:l.d,foto:l.foto};
+    if(!escribirOk(CLAVE_LUG,c)){l.err='No hay espacio en este dispositivo para la foto. Quita la foto o exporta y publica los lugares.';render();return}
+    recargarLugares();var nuevo=!l.id;S.lf=null;S.lf0=null;
+    to('gestlugares',true);aviso(nuevo?'Lugar guardado: ya aparece en el mapa.':'Cambios guardados.');
+  },
   evento:function(f){
     var e=S.ed;
     e.n=f.n.value.trim();e.l=f.l.value;e.fecha=f.fecha.value;e.h=f.h.value;e.d=f.d.value.trim();
@@ -1259,7 +1615,13 @@ $('#app').addEventListener('submit',function(e){
 function copiar(e){
   var t=e.target;
   if(t.dataset.ed&&S.ed)S.ed[t.dataset.ed]=t.value;
-  if(t.dataset.loc&&esPersonal()){
+  if(t.dataset.lf&&S.lf)S.lf[t.dataset.lf]=t.dataset.lf==='f'?+t.value:t.value;
+  if(e.type==='change'&&t.id==='lffoto'&&t.files&&t.files[0]&&S.lf){
+    leerFoto(t.files[0],function(u){if(!u){aviso('No pudimos leer esa foto.');return}if(S.lf){S.lf.foto=u;render()}});
+  }
+  if(e.type==='change'&&t.id==='implug'&&t.files&&t.files[0])importarLugares(t.files[0]);
+  if(t.dataset.loc==='l'&&esPersonal()){S.loc.l=+t.value;render();var sl=$('[data-loc="l"]');if(sl)sl.focus()}
+  else if(t.dataset.loc&&esPersonal()){
     S.loc.dur=+t.value;
     if(locActiva()){S.loc.hasta=Date.now()+S.loc.dur*60000;programar()}   // cambiar la duración reinicia el tiempo, como antes al guardar
     render();var sd=$('[data-loc]');if(sd)sd.focus();

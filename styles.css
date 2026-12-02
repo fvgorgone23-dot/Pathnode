@@ -126,7 +126,8 @@ button,input,select,textarea{font-family:inherit}
 /* mapa con selector de piso a un lado; .map solo (mini, share) es un plano suelto de alto fijo */
 .mapbox{display:flex;gap:8px;margin:6px 16px 0;flex:1;min-height:150px}
 .map{border-radius:16px;overflow:hidden;background:#E6EBEE;flex:1;min-height:0;position:relative}
-.map svg{position:absolute;inset:0;width:100%;height:100%}
+/* Solo el SVG hijo directo (el plano dibujado): con `.map svg` también encogía a 0×0 el SVG de rutas de Leaflet (2026-12-02). */
+.map>svg{position:absolute;inset:0;width:100%;height:100%}
 .map.mini{flex:none;height:120px;margin-top:10px}
 .map.share{flex:none;height:230px;margin-top:8px}
 .halo{animation:pulse 1.8s ease-in-out infinite}
@@ -545,3 +546,34 @@ button.search{margin:0;width:100%;border:0;text-align:left;font-size:1rem;cursor
 .mapfloor{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;margin:0;padding:4px 12px 4px 8px;border-radius:999px;background:var(--selected);color:var(--selected-ink);font-size:.8125rem;font-weight:700;line-height:1.2}
 .mapfloor .ic{width:16px;height:16px;color:#006B60}
 .mapbox>.map{min-height:200px}
+
+/* ---------- Mapa real, GPS y carga de lugares (MVP 2026-12-02) ---------- */
+/* Leaflet vive en .lmap (un solo mapa que mapa.js mueve entre pantallas); .lhueco es el sitio que deja cada pantalla. */
+/* Leaflet pone position:relative en línea al crear el mapa (el div aún no está en la página): por eso .lmap toma su
+   alto con width/height 100 % y no con inset (con inset quedaba de 0 px de alto; medido el 2026-12-02). */
+.lhueco{position:absolute;inset:0}
+.lmap{width:100%;height:100%;z-index:0;font:inherit}
+.map.mini{height:200px}
+.map.admin{min-height:220px;flex:none;height:220px}
+.map.lugar{position:relative;height:280px;margin-top:8px;flex:none}
+.sinmapa{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;margin:0;padding:16px;text-align:center;color:var(--ink2);font-size:.875rem}
+/* Marcadores: divIcon de Leaflet. El pin (destino, marca) tiene la punta abajo, donde está el ancla. */
+.lpin{display:grid;place-items:center}
+.lpin.lugar{width:30px;height:30px;border-radius:50%;background:#0F766E;color:#fff;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.lpin.lugar .ic{width:16px;height:16px}
+.lpin.origen{border-radius:50%;background:#0F766E;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.lpin.yo{border-radius:50%;background:#2563EB;border:3px solid #fff;box-shadow:0 0 0 6px rgba(37,99,235,.25)}
+.lpin.destino span,.lpin.marca span{display:block;width:30px;height:30px;margin-top:-2px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#B74312;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.lpin.marca span{background:#7C3AED}
+.leaflet-container a{color:#0F5F57}
+/* Fotos de los lugares */
+.tl.foto{object-fit:cover;padding:0}
+.fotodest{display:block;width:calc(100% - 32px);max-height:220px;margin:12px 16px 0;border-radius:16px;object-fit:cover}
+.fotoprev{display:block;width:100%;max-height:200px;margin:6px 0 8px;border-radius:12px;object-fit:cover}
+.tag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#FFE7C2;color:#7A3E00;font-size:.6875rem;font-weight:700;vertical-align:middle}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:8px}
+.acciones{margin:10px 16px 0}
+.ubilug{display:flex;align-items:center;gap:10px;margin:6px 0 8px;padding:10px 12px;border-radius:12px;background:var(--field,#E5F0EC)}
+.ubilug b{display:block}.ubilug small{display:block;color:var(--ink2)}
+.fld .ayuda{display:block;margin-top:6px;color:var(--ink2);font-size:.8125rem}
+label.btn{display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
