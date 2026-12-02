@@ -22,4 +22,6 @@
  * La línea "window.PN_LUGARES=" y el JSON que sigue los lee y reescribe herramientas/lugares.py: mantén el JSON válido
  * (comillas dobles, sin comas finales).
  */
-window.PN_LUGARES=[];
+window.PN_LUGARES=[
+{"id":1796226367203,"n":"Biblioteca","c":"servicio","lat":8.2967848,"lng":-62.711615,"f":0,"d":"Entrada por la puerta de vidrio, junto a la escalera. Sala de lectura, préstamo de libros y computadoras. Lunes a viernes, 7:00 a 18:00.","foto":"fotos/biblioteca-1796226367203.jpg"}
+];
