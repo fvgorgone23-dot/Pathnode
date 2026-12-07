@@ -1,6 +1,8 @@
 /*
- * Geometría y rutas reales del campus (RF-07). Funciones puras sobre window.PN_CAMPUS (campus.js): sin DOM, para poder
- * probarlas en Node (al final se exportan con module.exports). Se carga después de campus.js y antes de app.js.
+ * Geometría y rutas reales del campus (RF-07). Funciones puras sobre window.PN_CAMPUS (campus.js) y los caminos interiores
+ * (window.PN_CAMINOS de caminos.js, más los locales que pasa app.js con ponerCaminos): sin DOM, para poder probarlas en
+ * Node (al final se exportan con module.exports). Pruebas: `node herramientas/prueba_geo.js`.
+ * Se carga después de campus.js y caminos.js, y antes de app.js.
  *
  * Por qué así:
  *   - Coordenadas locales en metros (x = este, y = norte) alrededor del centro del campus: el campus mide ~400 m, así que la
@@ -53,53 +55,127 @@ function zona(p){
   return mejor?'Junto a '+mejor.n:'Campus UCAB Guayana';
 }
 
-/* ---------- Grafo: se arma una sola vez ---------- */
+/*
+ * ---------- Caminos interiores (puntos intermedios) ----------
+ * OSM no tiene pasillos ni escaleras por dentro de los edificios: sin esto, el último tramo era una recta que cruzaba
+ * paredes. El personal marca CAMINOS: cadenas de puntos {lat, lng, f (piso), t?:'puerta'} donde cada punto queda unido al
+ * anterior (caminos.js publicados + cambios del teléfono, que app.js pasa con ponerCaminos). Sus puntos se suman al MISMO
+ * grafo que OSM y Dijkstra elige: la ruta pasa por ellos solo si es el camino más corto. (Se descartó "ir al punto
+ * intermedio más cercano y luego al siguiente": un punto 5 m detrás del origen hacía retroceder; decisión 2026-12-03.)
+ *   - Escalera implícita: dos puntos seguidos con distinto piso son un tramo de escalera (no hay tipo "escalera").
+ *   - Dos puntos del mismo piso a menos de FUNDIR m son el mismo nodo: así un camino nuevo puede salir de otro (ramas).
+ *   - Unión con el exterior: solo las PUERTAS de planta baja se unen al nodo OSM más cercano (≤ UNION m). Si un grupo de
+ *     caminos unidos no tiene ninguna puerta, se une su primer punto marcado. No se unen todos los extremos porque un
+ *     camino que termina en un salón junto a la pared se uniría a la acera de afuera atravesando el muro.
+ *   - Un camino sin unión (ni puerta ni primer punto en planta baja cerca de OSM) queda fuera de la componente principal
+ *     y se ignora, como los trozos sueltos de OSM.
+ */
+var CAM=raiz.PN_CAMINOS||[];
+var ALTO_PISO=3.5;   // metros por piso: la misma suposición que el barómetro de app.js (sin medir en el campus)
+var UNION=40, FUNDIR=1.5;
+function ptValido(q){return q&&isFinite(+q.lat)&&isFinite(+q.lng)}
+// Cambia los caminos (publicados + locales) y obliga a rehacer el grafo en la próxima ruta.
+function ponerCaminos(l){CAM=Array.isArray(l)?l:[];G=null}
+
+/* ---------- Grafo: se arma una sola vez (o al cambiar los caminos) ---------- */
+// pos[i] = [lat,lng]; piso[i] (OSM = 0); cam[i] = nodo de un camino interior; puerta[i] = punto marcado como puerta.
 var G=null;
 function grafo(){
   if(G)return G;
-  G={ady:[],tipo:{},principal:[]};
+  G={ady:[],tipo:{},principal:[],pos:[],piso:[],cam:[],puerta:{}};
   if(!C)return G;
-  var N=C.nodos;
-  for(var i=0;i<N.length;i++)G.ady.push([]);
-  function unir(a,b,t){
-    var d=dist(N[a],N[b]);
+  var N=C.nodos,i,j;
+  for(i=0;i<N.length;i++){G.ady.push([]);G.pos.push(N[i]);G.piso.push(0);G.cam.push(false)}
+  function unir(a,b,t,costo){
+    var d=costo!=null?costo:dist(G.pos[a],G.pos[b]);
     if(t==='steps')d*=1.5;   // subir escalones cuesta más que caminar: se prefiere la rampa o el camino si es parecido
     G.ady[a].push([b,d]);G.ady[b].push([a,d]);
     if(t==='steps')G.tipo[a+'-'+b]=G.tipo[b+'-'+a]='steps';
   }
   C.vias.forEach(function(v){for(var k=1;k<v[1].length;k++)unir(v[1][k-1],v[1][k],v[0])});
   C.puentes.forEach(function(p){unir(p[0],p[1],'puente')});
+  // Caminos interiores: nodos después de los de OSM.
+  var primero=N.length;
+  function nodoCam(q){
+    var p=[+q.lat,+q.lng],f=+q.f||0;
+    for(var k=primero;k<G.pos.length;k++)if(G.piso[k]===f&&dist(G.pos[k],p)<FUNDIR)return k;
+    G.ady.push([]);G.pos.push(p);G.piso.push(f);G.cam.push(true);
+    return G.pos.length-1;
+  }
+  CAM.forEach(function(c){
+    var ids=(c&&c.pts||[]).filter(ptValido).map(function(q){var k=nodoCam(q);if(q.t==='puerta')G.puerta[k]=true;return k});
+    for(var k=1;k<ids.length;k++){
+      var a=ids[k-1],b=ids[k],df=Math.abs(G.piso[a]-G.piso[b]);
+      if(a===b)continue;
+      if(df)unir(a,b,'steps',dist(G.pos[a],G.pos[b])+df*ALTO_PISO);
+      else unir(a,b,'interior');
+    }
+  });
+  // Grupos de caminos unidos entre sí (todavía sin OSM) y su unión con el exterior.
+  var grupo={};
+  for(i=primero;i<G.pos.length;i++){
+    if(grupo[i])continue;
+    var miembros=[i],pila=[i];grupo[i]=true;
+    while(pila.length){var u=pila.pop();G.ady[u].forEach(function(e){if(!grupo[e[0]]){grupo[e[0]]=true;miembros.push(e[0]);pila.push(e[0])}})}
+    var pb=miembros.filter(function(k){return G.piso[k]===0}).sort(function(x,y){return x-y});
+    var unidos=pb.filter(function(k){return G.puerta[k]});
+    if(!unidos.length&&pb.length)unidos=[pb[0]];   // el menor índice es el primer punto marcado del grupo
+    unidos.forEach(function(k){
+      var mejor=-1,dm=UNION;
+      for(j=0;j<primero;j++){var d=dist(G.pos[k],G.pos[j]);if(d<dm){dm=d;mejor=j}}
+      if(mejor>=0)unir(k,mejor,'union',dm*FUERA);
+    });
+  }
   // Componente conexa más grande: solo se engancha a ella (los trozos sueltos dejarían rutas imposibles).
-  var comp=new Array(N.length),mayor=-1,tam=0,id=0;
-  for(i=0;i<N.length;i++){
+  var n=G.pos.length,comp=new Array(n),mayor=-1,tam=0,id=0;
+  for(i=0;i<n;i++){
     if(comp[i]!==undefined)continue;
-    var pila=[i],n=0;comp[i]=id;
-    while(pila.length){var u=pila.pop();n++;G.ady[u].forEach(function(e){if(comp[e[0]]===undefined){comp[e[0]]=id;pila.push(e[0])}})}
-    if(n>tam){tam=n;mayor=id}
+    var pila2=[i],m=0;comp[i]=id;
+    while(pila2.length){var v=pila2.pop();m++;G.ady[v].forEach(function(e){if(comp[e[0]]===undefined){comp[e[0]]=id;pila2.push(e[0])}})}
+    if(m>tam){tam=m;mayor=id}
     id++;
   }
-  for(i=0;i<N.length;i++)if(comp[i]===mayor)G.principal.push(i);
+  for(i=0;i<n;i++)if(comp[i]===mayor)G.principal.push(i);
   return G;
 }
-function nodoCercano(p){
+/*
+ * Piso en el que se engancha un punto: el pedido si hay nodos de la red en ese piso a menos de 60 m; si no, planta baja.
+ * Sin caminos interiores todo es planta baja y la ruta es la de antes (la guía termina con "Entra y sube al piso N").
+ */
+function pisoEf(p,f){
+  f=+f||0;
+  if(!f)return 0;
+  var g=grafo();
+  return g.principal.some(function(i){return g.piso[i]===f&&dist(p,g.pos[i])<=60})?f:0;
+}
+function nodoCercano(p,f){
   var g=grafo(),mejor=-1,dm=Infinity;
-  g.principal.forEach(function(i){var d=dist(p,C.nodos[i]);if(d<dm){dm=d;mejor=i}});
+  g.principal.forEach(function(i){if(g.piso[i]!==(f||0))return;var d=dist(p,g.pos[i]);if(d<dm){dm=d;mejor=i}});
   return {i:mejor,d:dm};
 }
 /*
  * Dijkstra desde el DESTINO con varias fuentes: cada nodo a menos de ENGANCHE m del destino empieza con la distancia
  * recta hasta él. Así no importa a qué nodo concreto se enganche el destino. O(n²) con ~650 nodos: < 10 ms.
+ * Dentro de un edificio con camino interior cerca, se engancha al punto interior más cercano: la acera o un punto más
+ * lejano del pasillo podrían ganar al cálculo y hacer que la ruta atraviese una pared.
  */
 var ENGANCHE=30, FUERA=1.5;   // FUERA: caminar fuera de un camino de OSM (césped, entre edificios) cuesta más
-function cercanos(p){
-  var g=grafo(),l=g.principal.filter(function(i){return dist(p,C.nodos[i])<=ENGANCHE});
-  if(!l.length){var n=nodoCercano(p);if(n.i>=0)l=[n.i]}
+function cercanos(p,f){
+  f=f||0;
+  var g=grafo(),l=g.principal.filter(function(i){return g.piso[i]===f&&dist(p,g.pos[i])<=ENGANCHE});
+  if(!f&&C.edificios.some(function(e){return dentro(p,e.p)})){
+    var int=l.filter(function(i){return g.cam[i]});
+    if(int.length)l=int;
+  }
+  if(!l.length){var n=nodoCercano(p,f);if(n.i>=0)l=[n.i]}
+  // Dentro del edificio, enganchar a todos los puntos cercanos permite saltarse pasillos y atravesar paredes.
+  if(l.length&&g.cam[l[0]])l=[l.reduce(function(a,b){return dist(p,g.pos[a])<=dist(p,g.pos[b])?a:b})];
   return l;
 }
 function dijkstraDesde(fuentes,p){
   var g=grafo(),n=g.ady.length,dd=new Array(n),sig=new Array(n),hecho=new Array(n),i;
   for(i=0;i<n;i++){dd[i]=Infinity;sig[i]=-1}
-  fuentes.forEach(function(f){dd[f]=dist(p,C.nodos[f])*FUERA});
+  fuentes.forEach(function(f){dd[f]=dist(p,g.pos[f])*FUERA});
   for(;;){
     var u=-1,m=Infinity;
     for(i=0;i<n;i++)if(!hecho[i]&&dd[i]<m){m=dd[i];u=i}
@@ -117,38 +193,60 @@ function dijkstraDesde(fuentes,p){
  * hasta la Biblioteca (el nodo más cercano era de la avenida y la ruta la rodeaba). Ahora, entre los nodos a menos de
  * ENGANCHE m del origen, se elige el que minimiza (tramo recto hasta él × FUERA + red hasta el destino). Y si aun así la ruta
  * sale más de 2,5 veces la línea recta + 60 m, se usa la línea recta: un desvío así es casi seguro un hueco en OSM.
+ *
+ * Pisos (caminos interiores): `o` = {fa, fb}, piso del origen y del destino (0 si no se pasan). Cada uno se engancha en su
+ * piso si hay caminos ahí (ver pisoEf). Además devuelve pisos[] (piso de cada punto), puerta[] e interior[] (por punto) y
+ * pisoFin: el piso al que llega la ruta (si es menor que el del destino, la guía dice "Entra y sube al piso N").
+ * En acum, un tramo de escalera suma ALTO_PISO m por piso: arriba y abajo tienen casi las mismas coordenadas y, sin eso,
+ * el paso de la escalera mediría 0 m y desaparecería de la guía.
  */
-function ruta(a,b){
-  var pts=null,esc={};
+function ruta(a,b,o){
+  o=o||{};
+  var pts=null,esc={},nod=null,g=grafo(),fa=pisoEf(a,o.fa),fb=pisoEf(b,o.fb);
   if(C&&C.nodos.length){
-    var directa=dist(a,b), fb=cercanos(b), fa=cercanos(a);
-    if(fb.length&&fa.length){
-      var D=dijkstraDesde(fb,b), mejor=-1, costo=Infinity;
-      fa.forEach(function(i){var c=dist(a,C.nodos[i])*FUERA+D.dd[i];if(c<costo){costo=c;mejor=i}});
-      // Destinos a menos de 30 m o desvíos absurdos: línea recta.
-      if(directa>=30&&mejor>=0&&costo<Infinity&&costo<=directa*2.5+60){
+    var directa=dist(a,b), fB=cercanos(b,fb), fA=cercanos(a,fa);
+    if(fB.length&&fA.length){
+      var D=dijkstraDesde(fB,b), mejor=-1, costo=Infinity;
+      fA.forEach(function(i){var c=dist(a,g.pos[i])*FUERA+D.dd[i];if(c<costo){costo=c;mejor=i}});
+      // Sin caminos interiores se conserva el atajo de la versión anterior para trayectos cortos o desvíos absurdos.
+      var interior=fA.some(function(i){return g.cam[i]})||fB.some(function(i){return g.cam[i]});
+      if((interior||directa>=30||fa!==fb)&&mejor>=0&&costo<Infinity&&(interior||costo<=directa*2.5+60+Math.abs(fa-fb)*ALTO_PISO*3)){
         var cam=[mejor];
         while(D.sig[cam[cam.length-1]]>=0)cam.push(D.sig[cam[cam.length-1]]);
-        pts=[a];
-        cam.forEach(function(i){pts.push(C.nodos[i])});
-        pts.push(b);
-        for(var k=0;k+1<cam.length;k++)if(grafo().tipo[cam[k]+'-'+cam[k+1]]==='steps')esc[k+1]=true;   // tramo k+1 de pts
+        pts=[a];nod=[-1];
+        cam.forEach(function(i){pts.push(g.pos[i]);nod.push(i)});
+        pts.push(b);nod.push(-1);
+        for(var k=0;k+1<cam.length;k++)if(g.tipo[cam[k]+'-'+cam[k+1]]==='steps')esc[k+1]=true;   // tramo k+1 de pts
       }
     }
   }
   var recta=!pts;
-  if(recta)pts=[a,b];
-  // Quita puntos repetidos o a menos de 1 m (el enganche suele caer encima del nodo).
-  var limpio=[pts[0]],escL=[];
-  for(var i=1;i<pts.length;i++){
-    if(dist(limpio[limpio.length-1],pts[i])<1&&i<pts.length-1)continue;
-    if(esc[i-1]||esc[i])escL[limpio.length-1]=true;
-    limpio.push(pts[i]);
+  if(recta){pts=[a,b];nod=[-1,-1]}
+  // Piso, puerta e interior de cada punto. El origen y el destino toman los de su nodo de enganche.
+  var ult=nod.length-1, pisoFin=recta?fa:g.piso[nod[ult-1]];
+  function info(k){
+    var n=nod[k];
+    if(n>=0)return {f:g.piso[n],p:!!g.puerta[n],i:g.cam[n]};
+    var vec=k===0?nod[1]:nod[ult-1];
+    return {f:k===0?(recta?fa:g.piso[vec]):pisoFin,p:false,i:vec>=0&&g.cam[vec]};
   }
-  if(limpio.length<2)limpio.push(b);
+  // Quita puntos repetidos o a menos de 1 m (el enganche suele caer encima del nodo), salvo el cambio de piso de una
+  // escalera (arriba y abajo comparten coordenadas) y las puertas (dan la indicación "Entra al edificio").
+  // El tramo nuevo (último guardado → pts[i]) cubre los tramos originales desde el último punto guardado hasta i−1: es
+  // escalera si alguno lo era. (Antes se miraba esc[i−1]||esc[i] y cada escalera empezaba un tramo antes: la puerta
+  // anterior a una escalera desaparecía y "Toma las escaleras" sonaba temprano; corregido el 2026-12-03.)
+  var limpio=[pts[0]],escL=[],I0=info(0),pisos=[I0.f],puerta=[I0.p],interior=[I0.i],desde=0;
+  for(var i=1;i<pts.length;i++){
+    var I=info(i);
+    if(dist(limpio[limpio.length-1],pts[i])<1&&i<pts.length-1&&I.f===pisos[pisos.length-1]&&!I.p)continue;
+    for(var j=desde;j<i;j++)if(esc[j])escL[limpio.length-1]=true;
+    desde=i;
+    limpio.push(pts[i]);pisos.push(I.f);puerta.push(I.p);interior.push(I.i);
+  }
+  if(limpio.length<2){limpio.push(b);pisos.push(pisoFin);puerta.push(false);interior.push(false)}
   var acum=[0];
-  for(i=1;i<limpio.length;i++)acum.push(acum[i-1]+dist(limpio[i-1],limpio[i]));
-  return {pts:limpio,acum:acum,total:acum[acum.length-1],esc:escL,recta:recta};
+  for(i=1;i<limpio.length;i++)acum.push(acum[i-1]+dist(limpio[i-1],limpio[i])+Math.abs(pisos[i]-pisos[i-1])*ALTO_PISO);
+  return {pts:limpio,acum:acum,total:acum[acum.length-1],esc:escL,recta:recta,pisos:pisos,puerta:puerta,interior:interior,pisoFin:pisoFin};
 }
 
 /*
@@ -167,10 +265,12 @@ function pasos(r,destino){
   var SUAVE=10, JUNTAR=12, pts=r.pts, a=r.acum, cand=[];
   for(var i=1;i<pts.length-1;i++){
     var escA=!!r.esc[i-1], escB=!!r.esc[i];
-    if(escA!==escB){cand.push({v:i,giro:0,borde:true});continue}
+    if(escA!==escB){cand.push({v:i,giro:0,borde:true,puerta:!!(r.puerta&&r.puerta[i])});continue}
     if(escA)continue;
     var g=difAng(rumbo(puntoEn(r,a[i]-SUAVE),pts[i]),rumbo(pts[i],puntoEn(r,a[i]+SUAVE)));
-    if(Math.abs(g)>=GIRO_MIN)cand.push({v:i,giro:g});
+    // Una puerta siempre es maniobra ("Entra al edificio") y, como borde, no se funde con un giro cercano.
+    if(r.puerta&&r.puerta[i])cand.push({v:i,giro:g,borde:true,puerta:true});
+    else if(Math.abs(g)>=GIRO_MIN)cand.push({v:i,giro:g});
   }
   var man=[];
   cand.forEach(function(c){
@@ -179,19 +279,37 @@ function pasos(r,destino){
     else man.push(c);
   });
   var segs=[],ini=0;
-  man.forEach(function(c){segs.push({a:ini,b:c.v,giro:c.giro,esc:!!r.esc[ini]});ini=c.v});
+  man.forEach(function(c){segs.push({a:ini,b:c.v,giro:c.giro,esc:!!r.esc[ini],puerta:!!c.puerta});ini=c.v});
   segs.push({a:ini,b:pts.length-1,giro:0,esc:!!r.esc[ini]});
+  // Pisos al empezar y terminar un segmento (rutas viejas sin pisos: todo planta baja).
+  function pz(k){return r.pisos?r.pisos[k]:0}
+  function giroTxt(gi){return (Math.abs(gi)<60?'Gira ligeramente a la ':'Gira a la ')+(gi>0?'derecha':'izquierda')}
   // El giro que importa al terminar un segmento es el de su vértice final; la maniobra la decide el segmento siguiente si es escalera.
+  // pf y up: piso de llegada y sentido de una escalera, que la guía AR dibuja (arSVG en app.js).
   var st=[];
   segs.forEach(function(s,k){
     var L=r.acum[s.b]-r.acum[s.a], sig=segs[k+1];
-    if(s.esc){st.push({i:'stairs',t:'Sigue por la escalera',m:L,k:s.b});return}
+    if(s.esc){
+      var f0=pz(s.a),f1=pz(s.b);
+      st.push(f0===f1?{i:'stairs',t:'Sigue por la escalera',m:L,k:s.b}:
+        {i:'stairs',t:(f1>f0?'Sube hasta ':'Baja hasta ')+(f1?'el piso '+f1:'la planta baja'),m:L,k:s.b,pf:f1,up:f1>f0});
+      return;
+    }
     if(!sig){st.push({i:'arrow-up',t:k?'Sigue recto':'Sigue por el camino',m:L,k:s.b});return}
-    var man=sig.esc?{i:'stairs',t:'Toma las escaleras'}:
-      Math.abs(s.giro)>=135?{i:'arrow-up',t:'Da la vuelta'}:
-      {i:s.giro>0?'turn-r':'turn-l',t:(Math.abs(s.giro)<60?'Gira ligeramente a la ':'Gira a la ')+(s.giro>0?'derecha':'izquierda')};
-    if(L>AVISO_GIRO+5){st.push({i:'arrow-up',t:k?'Sigue recto':'Sigue por el camino',m:L-AVISO_GIRO,k:s.b});st.push({i:man.i,t:man.t,m:AVISO_GIRO,k:s.b})}
-    else st.push({i:man.i,t:man.t,m:L,k:s.b});
+    var man;
+    if(sig.esc){
+      var g0=pz(sig.a),g1=pz(sig.b);
+      man=g0===g1?{i:'stairs',t:'Toma las escaleras'}:
+        {i:'stairs',t:'Toma las escaleras y '+(g1>g0?'sube ':'baja ')+(g1?'al piso '+g1:'a la planta baja'),pf:g1,up:g1>g0};
+    }else if(s.puerta){
+      // Entra si después de la puerta sigue un camino interior; si no, sale.
+      var verbo=r.interior&&r.interior[s.b+1]?'entra al':'sal del';
+      man=Math.abs(s.giro)>=GIRO_MIN?{i:s.giro>0?'turn-r':'turn-l',t:giroTxt(s.giro)+' y '+verbo+' edificio'}:
+        {i:'arrow-up',t:verbo.charAt(0).toUpperCase()+verbo.slice(1)+' edificio'};
+    }else man=Math.abs(s.giro)>=135?{i:'arrow-up',t:'Da la vuelta'}:{i:s.giro>0?'turn-r':'turn-l',t:giroTxt(s.giro)};
+    function paso(m){var p={i:man.i,t:man.t,m:m,k:s.b};if(man.pf!=null){p.pf=man.pf;p.up=man.up}return p}
+    if(L>AVISO_GIRO+5){st.push({i:'arrow-up',t:k?'Sigue recto':'Sigue por el camino',m:L-AVISO_GIRO,k:s.b});st.push(paso(AVISO_GIRO))}
+    else st.push(paso(L));
   });
   // Limpieza: un paso de menos de 3 m (descansos entre escaleras, el enganche al camino) no se llega a leer: se suma al
   // anterior; y dos pasos seguidos con el mismo texto son uno ("Sigue por la escalera" partida en varios tramos de OSM).
@@ -202,8 +320,10 @@ function pasos(r,destino){
     else if(u&&u.m<3&&u.i!=='pin'){s.m+=u.m;out[out.length-1]=s}
     else out.push(s);
   });
-  var f=destino&&destino.f||0;
-  out.push({i:'pin',t:'Tu destino está adelante',m:0,k:pts.length-1,d:f?'Entra y sube al '+(f===1?'piso 1':'piso '+f):'Ya casi llegas'});
+  // Si la ruta ya llegó al piso del destino (por un camino interior), no hace falta decir que suba.
+  var f=destino&&destino.f||0, fin=r.pisoFin||0;
+  out.push({i:'pin',t:'Tu destino está adelante',m:0,k:pts.length-1,
+    d:f===fin?'Ya casi llegas':(fin?'':'Entra y ')+(f>fin?'sube ':'baja ')+(f?'al piso '+f:'a la planta baja')});
   out.forEach(function(s){s.m=Math.max(0,Math.round(s.m))});
   return out;
 }
@@ -220,15 +340,19 @@ function puntoEn(r,m){
 /*
  * Proyecta una posición (GPS) sobre la ruta: {m: metros recorridos a lo largo de la ruta, d: distancia a la ruta}.
  * `desde` evita saltar hacia atrás a un tramo anterior que pase cerca (rutas en U): solo busca desde ahí − 15 m.
+ * `piso` (opcional, del barómetro): descarta los tramos que no tocan ese piso. En el plano 2D los pasillos de pisos
+ * distintos se superponen y, sin esto, la posición podría saltar al piso equivocado.
+ * Los metros se reparten con acum (que incluye la altura de las escaleras), no con la longitud 2D del tramo.
  */
-function proyectar(r,p,desde){
+function proyectar(r,p,desde,piso){
   var q=aXY(p),mejor={m:0,d:Infinity},min=Math.max(0,(desde||0)-15);
   for(var i=1;i<r.pts.length;i++){
     if(r.acum[i]<min)continue;
+    if(piso!=null&&r.pisos&&r.pisos[i-1]!==piso&&r.pisos[i]!==piso)continue;
     var a=aXY(r.pts[i-1]),b=aXY(r.pts[i]),dx=b[0]-a[0],dy=b[1]-a[1],L2=dx*dx+dy*dy||1;
     var t=Math.max(0,Math.min(1,((q[0]-a[0])*dx+(q[1]-a[1])*dy)/L2));
     var x=a[0]+dx*t,y=a[1]+dy*t,d=Math.hypot(q[0]-x,q[1]-y);
-    if(d<mejor.d)mejor={m:r.acum[i-1]+Math.sqrt(L2)*t,d:d};
+    if(d<mejor.d)mejor={m:r.acum[i-1]+(r.acum[i]-r.acum[i-1])*t,d:d};
   }
   return mejor;
 }
@@ -236,7 +360,7 @@ function proyectar(r,p,desde){
 function rumboRuta(r,m,adelante){return rumbo(puntoEn(r,m),puntoEn(r,Math.min(r.total,m+(adelante||8))))}
 
 var API={dist:dist,rumbo:rumbo,difAng:difAng,enCampus:enCampus,zona:zona,dentro:dentro,ruta:ruta,pasos:pasos,
-  puntoEn:puntoEn,proyectar:proyectar,rumboRuta:rumboRuta,CENTRO:[LAT0,LNG0]};
+  puntoEn:puntoEn,proyectar:proyectar,rumboRuta:rumboRuta,ponerCaminos:ponerCaminos,ALTO_PISO:ALTO_PISO,CENTRO:[LAT0,LNG0]};
 raiz.PN_GEO=API;
 if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })(typeof window!=='undefined'?window:globalThis);

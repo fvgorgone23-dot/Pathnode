@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Administra los lugares publicados del campus (lugares.js y la carpeta fotos/).
+"""Administra los lugares publicados del campus (lugares.js y la carpeta fotos/) y los caminos interiores (caminos.js).
 
 La página muestra los lugares de `lugares.js` a todo el mundo. Esta herramienta es la
 forma de llenarlo sin editar JSON a mano: procesa las fotos (orientación, tamaño,
@@ -18,6 +18,9 @@ Ejemplos:
 
     # Publicar lo que exportó la página (reemplaza la lista completa)
     python herramientas/lugares.py importar lugares-exportados.json
+
+    # Publicar los caminos interiores que exportó la página (reemplaza caminos.js)
+    python herramientas/lugares.py caminos caminos-exportados.json
 
     python herramientas/lugares.py listar
     python herramientas/lugares.py borrar 1764000000000
@@ -45,6 +48,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 
 RAIZ = Path(__file__).resolve().parent.parent
 LUGARES_JS = RAIZ / "lugares.js"
+CAMINOS_JS = RAIZ / "caminos.js"   # caminos interiores (subcomando `caminos`)
 FOTOS = RAIZ / "fotos"
 
 CATEGORIAS = ("salon", "oficina", "lab", "servicio", "entrada", "seguridad", "info", "otro")
@@ -56,10 +60,6 @@ RADIO_MAX_M = 1500
 LADO_MAX = 1024
 CALIDAD_JPEG = 80
 
-# El comentario de cabecera menciona "window.PN_LUGARES=" entre comillas, así que la
-# asignación real se busca solo al comienzo de una línea (lección al escribir esta
-# herramienta: buscar la primera aparición del texto corta la cabecera por la mitad).
-ASIGNACION = re.compile(r"^window\.PN_LUGARES=", re.MULTILINE)
 
 # El orden importa: "oficina de seguridad" cae en oficina, como en la lista del pedido.
 PALABRAS_CATEGORIA = (
@@ -193,42 +193,55 @@ def borrar_foto_si_huerfana(ruta, lugares) -> bool:
 
 # ------------------------------------------------------------------------ lugares.js
 
-def leer_lugares_js():
-    """Devuelve (cabecera, lista). La cabecera es todo lo anterior a la asignación."""
-    texto = LUGARES_JS.read_text(encoding="utf-8")
-    m = ASIGNACION.search(texto)
+def _leer_js(archivo: Path, variable: str):
+    """Devuelve (cabecera, lista) de un archivo `window.<variable>=[...];`. La cabecera es todo
+    lo anterior a la asignación.
+
+    El comentario de cabecera menciona "window.PN_LUGARES=" entre comillas, así que la
+    asignación real se busca solo al comienzo de una línea (lección al escribir esta
+    herramienta: buscar la primera aparición del texto corta la cabecera por la mitad)."""
+    texto = archivo.read_text(encoding="utf-8")
+    m = re.compile(rf"^window\.{variable}=", re.MULTILINE).search(texto)
     if not m:
-        raise ErrorLugares("lugares.js no tiene la línea 'window.PN_LUGARES=' al inicio de una línea.")
+        raise ErrorLugares(f"{archivo.name} no tiene la línea 'window.{variable}=' al inicio de una línea.")
     cuerpo = texto[m.end():].strip()
     if not cuerpo.endswith(";"):
-        raise ErrorLugares("lugares.js no termina en ';' después del JSON.")
+        raise ErrorLugares(f"{archivo.name} no termina en ';' después del JSON.")
     try:
         lista = json.loads(cuerpo[:-1])
     except json.JSONDecodeError as e:
-        raise ErrorLugares(f"El JSON de lugares.js no es válido: {e}")
+        raise ErrorLugares(f"El JSON de {archivo.name} no es válido: {e}")
     if not isinstance(lista, list):
-        raise ErrorLugares("El JSON de lugares.js debe ser una lista.")
+        raise ErrorLugares(f"El JSON de {archivo.name} debe ser una lista.")
     return texto[:m.start()], lista
 
 
-def escribir_lugares_js(cabecera: str, lista) -> None:
-    """Un lugar por línea para que los diffs de git se lean bien. Escritura atómica:
-    un corte a mitad de escritura no deja la página sin lugares."""
+def _escribir_js(archivo: Path, variable: str, cabecera: str, lista) -> None:
+    """Un elemento por línea para que los diffs de git se lean bien. Escritura atómica:
+    un corte a mitad de escritura no deja la página sin datos."""
     if lista:
         filas = ",\n".join(json.dumps(l, ensure_ascii=False, separators=(",", ":")) for l in lista)
         cuerpo = f"[\n{filas}\n]"
     else:
         cuerpo = "[]"
-    contenido = f"{cabecera}window.PN_LUGARES={cuerpo};\n"
-    fd, tmp = tempfile.mkstemp(dir=LUGARES_JS.parent, prefix=".lugares-", suffix=".tmp")
+    contenido = f"{cabecera}window.{variable}={cuerpo};\n"
+    fd, tmp = tempfile.mkstemp(dir=archivo.parent, prefix=f".{archivo.stem}-", suffix=".tmp")
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
             f.write(contenido)
-        os.replace(tmp, LUGARES_JS)
+        os.replace(tmp, archivo)
     except BaseException:
         if os.path.exists(tmp):
             os.unlink(tmp)
         raise
+
+
+def leer_lugares_js():
+    return _leer_js(LUGARES_JS, "PN_LUGARES")
+
+
+def escribir_lugares_js(cabecera: str, lista) -> None:
+    _escribir_js(LUGARES_JS, "PN_LUGARES", cabecera, lista)
 
 
 def reemplazar_o_agregar(lista, lugar):
@@ -369,6 +382,64 @@ def cmd_importar(args) -> None:
           f"{quitadas} fotos viejas borradas). La lista anterior ({len(anteriores)}) fue reemplazada.")
 
 
+def validar_camino(c, pos: int):
+    """Devuelve (camino limpio, None) o (None, motivo). Formato en el encabezado de caminos.js."""
+    if not isinstance(c, dict):
+        return None, "no es un objeto"
+    try:
+        id_ = int(c.get("id"))
+    except (TypeError, ValueError):
+        return None, "falta el id o no es un número"
+    pts = c.get("pts")
+    if not isinstance(pts, list) or len(pts) < 2:
+        return None, "necesita al menos 2 puntos"
+    limpios = []
+    for k, q in enumerate(pts, start=1):
+        try:
+            lat, lng, f = float(q["lat"]), float(q["lng"]), int(q.get("f", 0))
+        except (TypeError, ValueError, KeyError):
+            return None, f"el punto {k} no tiene lat/lng/piso válidos"
+        if not math.isfinite(lat) or not math.isfinite(lng) or distancia_m(lat, lng, *CENTRO) > RADIO_MAX_M:
+            return None, f"el punto {k} está fuera del campus"
+        if not 0 <= f <= 5:
+            return None, f"el punto {k} tiene piso {f} (debe ir de 0 a 5)"
+        punto = {"lat": round(lat, 7), "lng": round(lng, 7), "f": f}
+        if q.get("t") == "puerta":
+            punto["t"] = "puerta"
+        limpios.append(punto)
+    return {"id": id_, "n": str(c.get("n") or f"Camino {pos}").strip(), "pts": limpios}, None
+
+
+def cmd_caminos(args) -> None:
+    """Publica los caminos interiores que exportó la página (reemplaza la lista de caminos.js)."""
+    ruta = Path(args.archivo)
+    if not ruta.is_file():
+        raise ErrorLugares(f"No existe el archivo: {ruta}")
+    try:
+        datos = json.loads(ruta.read_text(encoding="utf-8-sig"))
+    except json.JSONDecodeError as e:
+        raise ErrorLugares(f"{ruta} no es un JSON válido: {e}")
+    if isinstance(datos, dict):
+        datos = datos.get("caminos")
+    if not isinstance(datos, list):
+        raise ErrorLugares("El archivo debe ser una lista de caminos o un objeto {\"caminos\":[...]}.")
+    nuevos, saltados = {}, 0
+    for pos, crudo in enumerate(datos, start=1):
+        camino, motivo = validar_camino(crudo, pos)
+        if camino is None:
+            saltados += 1
+            print(f"  Salto el camino #{pos}: {motivo}", file=sys.stderr)
+            continue
+        nuevos.pop(camino["id"], None)  # id repetido: gana el último
+        nuevos[camino["id"]] = camino
+    if datos and not nuevos:
+        raise ErrorLugares("Ningún camino del archivo es válido: no cambio nada.")
+    cabecera, anteriores = _leer_js(CAMINOS_JS, "PN_CAMINOS")
+    _escribir_js(CAMINOS_JS, "PN_CAMINOS", cabecera, list(nuevos.values()))
+    print(f"Importados {len(nuevos)} caminos ({saltados} saltados). "
+          f"La lista anterior ({len(anteriores)}) fue reemplazada.")
+
+
 def cmd_listar(args) -> None:
     _, lista = leer_lugares_js()
     if not lista:
@@ -418,6 +489,10 @@ def construir_parser() -> argparse.ArgumentParser:
     b = sub.add_parser("borrar", help="quita un lugar (y su foto si nadie más la usa)")
     b.add_argument("id", type=int)
     b.set_defaults(func=cmd_borrar)
+
+    c = sub.add_parser("caminos", help="reemplaza los caminos interiores (caminos.js) por los que exportó la página")
+    c.add_argument("archivo")
+    c.set_defaults(func=cmd_caminos)
     return p
 
 

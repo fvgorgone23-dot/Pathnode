@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pathnode · UCAB Guayana</title>
-<!-- Estilos en styles.css; datos en datos.js, campus.js (mapa base de OSM, generado) y lugares.js (destinos publicados);
+<!-- Estilos en styles.css; datos en datos.js, campus.js (mapa base de OSM, generado), lugares.js (destinos publicados) y
+     caminos.js (caminos interiores publicados);
      rutas en geo.js; mapa en mapa.js (Leaflet); lógica en app.js. El orden de los <script> importa: app.js va al final.
      Leaflet viene de cdnjs: sin internet el mapa muestra un aviso y el resto funciona. -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -22,8 +23,11 @@
 <script src="datos.js"></script>
 <script src="campus.js"></script>
 <script src="lugares.js"></script>
+<script src="caminos.js"></script>
 <script src="geo.js"></script>
 <script src="mapa.js"></script>
-<script src="app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+<script src="servicio.js?v=20261206-1"></script>
+<script src="app.js?v=20261206-1"></script>
 </body>
 </html>

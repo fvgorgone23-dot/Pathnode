@@ -15,7 +15,7 @@
  *
  * Qué ve cada rol (S.user): visitante (null) → Lugares, Eventos y Seguridad e información. Estudiante → además Profesores
  * (ubicación que ellos comparten). Profesor o personal → todo lo anterior + Ubicación y Mis eventos. El rol sale de la
- * cuenta (USUARIOS), no se elige. Se recuerda la sesión en localStorage (SESION) hasta que se cierra.
+ * perfil del servidor, no se elige. La sesión real la administra Supabase; el modo visitante se recuerda localmente.
  *
  * Historial y recarga: to() empuja una entrada en el historial y el botón Atrás la deshace (popstate); el estado de la
  * navegación se guarda en sessionStorage y se repone al recargar (ver mostrar/guardarEstado/restaurar).
@@ -26,8 +26,8 @@
  * Los permisos de ubicación (S.geo) y de cámara (S.cam) se piden ANTES de la pantalla que los usa: la ubicación antes
  * de "Punto de partida", la cámara al abrir la guía AR. Desde el MVP del 2026-12-02 son REALES: GPS (ver GPS), cámara
  * trasera (ver CAM) y brújula (ver BRUJ). Las flechas de la guía AR siguen la ruta y, con brújula, apuntan hacia donde sigue;
- * no están ancladas al espacio (eso es WebXR, plan-ar.md). Siguen simulados: la conexión, el inicio de sesión (sin
- * servidor) y la ubicación compartida del personal (local).
+ * no están ancladas al espacio (eso es WebXR, plan-ar.md). Siguen simulados: la conexión de Ajustes y la ubicación
+ * compartida del personal (local). La web usa Supabase para lugares, caminos, eventos y acceso con Google.
  *
  * Mapa y rutas reales (RF-07): mapa.js (Leaflet + OpenStreetMap/satélite), geo.js (rutas por los caminos de campus.js) y los
  * lugares de lugares.js más los que el personal carga en "Lugares del campus" (ver recargarLugares).
@@ -44,7 +44,7 @@
  */
 (function(){
 'use strict';
-var D=window.PN_DATOS, ICONOS=D.ICONOS, PIN=D.PIN, GRUPOS=D.GRUPOS, FRECUENTES=D.FRECUENTES, GEO=window.PN_GEO, MAPA=window.PN_MAPA,
+var D=window.PN_DATOS, ICONOS=D.ICONOS, PIN=D.PIN, GRUPOS=D.GRUPOS, FRECUENTES=D.FRECUENTES, GEO=window.PN_GEO, MAPA=window.PN_MAPA, SERVICIO=window.PN_SERVICIO,
     ROLES=D.ROLES, USUARIOS=D.USUARIOS, NIVELES=D.NIVELES, DURACIONES=D.DURACIONES, TIPOS=D.TIPOS, CATEGORIAS=D.CATEGORIAS,
     TUTORIAL=D.TUTORIAL, AYUDA=D.AYUDA;
 var $=function(s){return document.querySelector(s)};
@@ -82,9 +82,8 @@ function porFecha(a,b){return (a.fecha+a.h)<(b.fecha+b.h)?-1:1}
 function enRango(e,tab){var n=difDias(e.fecha);return tab==='hoy'?n===0:tab==='semana'?n>=0&&n<=6:true}
 
 /*
- * Eventos: copia editable de D.EVENTOS. El personal los cambia en "Mis eventos" y se guardan en localStorage
- * (si el navegador lo bloquea, los cambios duran hasta cerrar la página). Los de ejemplo traen `dia` (días desde
- * hoy) y se les recalcula `fecha` en cada carga; ver datos.js.
+ * Eventos: se consultan en Supabase y se conserva una copia de lectura en pn_publicos_cache. CLAVE mantiene los eventos
+ * antiguos de este dispositivo para no perderlos durante la migración; no se publican automáticamente.
  */
 var CLAVE='pn_eventos', SESION='pn_sesion', TUTO='pn_tutorial';
 // localStorage puede estar bloqueado (modo privado): si falla, todo dura hasta cerrar la página.
@@ -102,10 +101,10 @@ function escribirOk(c,v){try{localStorage.setItem(c,JSON.stringify(v));return tr
 
 /*
  * Lugares: los destinos (MVP 2026-12-02: ya no hay lugares de ejemplo). Vienen de dos fuentes:
- *   - publicados: lugares.js (window.PN_LUGARES), los que ve todo el mundo;
+ *   - publicados: Supabase, con lugares.js como respaldo inicial mientras se cargan los datos compartidos;
  *   - cambios de ESTE dispositivo: el personal crea, edita o borra en "Lugares del campus" y se guardan en localStorage
- *     (CLAVE_LUG = {id: lugar | null}; null = borrado). Valen al instante en este teléfono; para publicarlos se exportan
- *     y se pasan por `python herramientas/lugares.py importar`. Exportar devuelve la lista completa ya combinada.
+ *     (CLAVE_LUG = {id: lugar | null}; null = borrado). Al publicar se sincronizan con Supabase; los cambios antiguos
+ *     se conservan para revisarlos y pueden exportarse sin reemplazar los datos de otros dispositivos.
  * normLugar() les añade lo que el resto de la app espera de un destino: g (grupo), k (icono), b (zona: el edificio de
  * OSM donde cae el punto, ver GEO.zona) y f (piso).
  */
@@ -136,8 +135,8 @@ function normLugar(x){
 }
 /*
  * Limpia los cambios locales que ya están publicados (el mismo lugar llegó en lugares.js): si no, quien los creó los vería
- * marcados "Sin publicar" para siempre. Una foto local (data:…) cuenta como igual si el publicado ya tiene foto, porque
- * herramientas/lugares.py la convierte en un archivo de fotos/.
+ * marcados "Sin publicar" para siempre. La foto debe coincidir exactamente: una foto local distinta puede ser un cambio
+ * pendiente y no debe desaparecer al descargar una versión antigua del lugar.
  */
 function limpiarPublicados(){
   var c=cambiosLug(), pub={}, cambio=false;
@@ -147,7 +146,7 @@ function limpiarPublicados(){
     if(l===null){if(!p){delete c[id];cambio=true}return}
     if(!p)return;
     var igual=['n','c','lat','lng','d'].every(function(k){return String(l[k]||'')===String(p[k]||'')})&&(+l.f||0)===(+p.f||0)&&
-      ((l.foto||'')===(p.foto||'')||(/^data:/.test(l.foto||'')&&!!p.foto));
+      (l.foto||'')===(p.foto||'');
     if(igual){delete c[id];cambio=true}
   });
   if(cambio)escribir(CLAVE_LUG,c);
@@ -158,20 +157,54 @@ function recargarLugares(){
   ATENCION=t.filter(function(p){return p.g==='atencion'});
   ENTRADAS=t.filter(function(p){return p.c==='entrada'}).sort(function(a,b){return a.n.localeCompare(b.n,'es')});
 }
+/*
+ * Caminos interiores (puntos intermedios, 2026-12-03): pasillos, puertas y escaleras que OSM no tiene. Mismo esquema que
+ * los lugares: publicados en Supabase (caminos.js es el respaldo inicial) + cambios de este dispositivo en localStorage
+ * (CLAVE_CAM = {id: camino | null}; null = borrado). Al guardar se publican con servicio.js.
+ * recargarCaminos() le pasa la lista combinada a geo.js, que suma sus puntos a la red de rutas (ver "Caminos interiores"
+ * en geo.js; formato en caminos.js).
+ */
+var CLAVE_CAM='pn_caminos_cambios';
+function cambiosCam(){var c=leer(CLAVE_CAM);return c&&typeof c==='object'&&!Array.isArray(c)?c:{}}
+function camValido(x){return x&&Number.isSafeInteger(+x.id)&&+x.id>0&&typeof x.n==='string'&&x.n.trim()&&Array.isArray(x.pts)&&x.pts.length>1&&x.pts.every(function(q){return q&&Number.isFinite(q.lat)&&Number.isFinite(q.lng)&&Number.isInteger(q.f)&&q.f>=0&&q.f<=5&&GEO.enCampus([q.lat,q.lng])&&(!q.t||q.t==='puerta')})}
+function caminosCrudos(){
+  var c=cambiosCam(), vistos={}, out=[];
+  (window.PN_CAMINOS||[]).forEach(function(x){
+    vistos[x.id]=1;
+    if(c[x.id]===null)return;
+    out.push(c[x.id]?Object.assign({},c[x.id],{local:true}):x);
+  });
+  Object.keys(c).forEach(function(id){if(!vistos[id]&&c[id])out.push(Object.assign({},c[id],{local:true}))});
+  return out.filter(camValido);
+}
+// Como limpiarPublicados() con los lugares: lo que ya llegó igual en caminos.js deja de contar como "Sin publicar".
+function limpiarCaminosPublicados(){
+  var c=cambiosCam(), pub={}, cambio=false;
+  (window.PN_CAMINOS||[]).forEach(function(x){pub[x.id]=x});
+  Object.keys(c).forEach(function(id){
+    var l=c[id], p=pub[id];
+    if(l===null){if(!p){delete c[id];cambio=true}return}
+    if(p&&l.n===p.n&&JSON.stringify(l.pts)===JSON.stringify(p.pts)){delete c[id];cambio=true}
+  });
+  if(cambio)escribir(CLAVE_CAM,c);
+}
+function recargarCaminos(){GEO.ponerCaminos(caminosCrudos())}
+
 limpiarPublicados();
+limpiarCaminosPublicados();
 iniciarPiso();   // solo hace algo dentro de la app Android
 recargarLugares();
+recargarCaminos();
 
 /*
- * Sesión recordada (Tabla I, H8 / RF-25). SESION guarda la cuenta {n,rol,u} o {visitante:true}. Al cargar se valida
- * contra USUARIOS: si la cuenta o su rol ya no existen se descarta (el rol nunca se toma de lo guardado a ciegas).
+ * Sesión recordada (Tabla I, H8 / RF-25). SESION solo recuerda al visitante; Supabase recupera las cuentas reales y
+ * el rol se consulta al servidor. Se descartan los datos de las antiguas cuentas de demostración.
  */
 function sesionGuardada(){
   var g=leer(SESION);
   if(!g)return {user:null,recordada:false};
   if(g.visitante)return {user:null,recordada:true};
-  var ok=USUARIOS.filter(function(x){return x.u===g.u&&x.rol===g.rol})[0];
-  return ok?{user:{n:ok.n,rol:ok.rol,u:ok.u},recordada:true}:{user:null,recordada:false};
+  return {user:null,recordada:false}; // La identidad se recupera de Supabase, nunca del rol guardado en el teléfono.
 }
 var SES=sesionGuardada();
 
@@ -206,12 +239,56 @@ var S={screen:SES.recordada?'home':'entrada',group:'lugares',user:SES.user,recor
   ev:'hoy',place:null,geo:null,cam:null,sel:'aqui',olugar:0,origin:null,qp:'',modo:'ar',vista:0,f0:0,step:0,steps:[],pos:0,hold:0,esperaLleg:0,
   track:'ubicando',retorno:'nav',tutVuelta:null,viaPartida:false,offline:navigator.onLine===false,pend:null,modal:null,ayVuelta:'perfil',
   offVuelta:'home',offNota:false,ajVuelta:'perfil',pfVuelta:'home',lu:'',recents:[],
-  loc:{on:false,nivel:'edificio',dur:60,hasta:0,l:0},mtab:'todos',ed:null,ed0:null,toast:null,undo:null,
-  omapa:null,lf:null,lf0:null,lfBusca:null,llego:false};
+  loc:{on:false,nivel:'edificio',dur:60,hasta:0,l:0},mtab:'todos',ed:null,ed0:null,edClave:null,edAutor:null,toast:null,undo:null,
+  omapa:null,lf:null,lf0:null,lfBusca:null,llego:false,
+  cm:null,cmBusca:null,usuarios:null};   // cm: camino que se está marcando {pts:[{lat,lng,f,t?}], f: piso del próximo punto, puerta, n, err}
 
-function esPersonal(){return !!S.user&&S.user.rol==='personal'}
+function esPersonal(){return !!S.user&&(S.user.rol==='personal'||S.user.rol==='administrador')}
+ROLES.administrador=['Administrador','Con sesión','briefcase','#14B8A6'];
+ROLES.pendiente=['Cuenta sin verificar','Permisos pendientes','user','#64748B'];
+function rolVerificado(){return !!S.user&&S.user.rol!=='pendiente'}
+// Los permisos son una ayuda visual; la base vuelve a comprobarlos en cada operación.
+function puede(capacidad){return !!S.user&&(S.user.rol==='administrador'||(capacidad==='eventos'&&S.user.rol==='personal')||!!S.user[capacidad])}
+function errorServicio(e){return navigator.onLine===false?'Sin conexión. Conservamos el borrador para que lo intentes de nuevo.':(e&&e.message||'No se pudo guardar. Inténtalo de nuevo.')}
+var CLAVE_PUBLICOS='pn_publicos_cache';
+function aplicarPublicos(d){
+  window.PN_LUGARES=d.lugares;window.PN_CAMINOS=d.caminos;EVENTOS=d.eventos;
+  limpiarPublicados();limpiarCaminosPublicados();recargarLugares();recargarCaminos();
+}
+var consultaPublicos=0,ultimaConsultaAplicada=0,publicosPendientesDeMostrar=false;
+async function actualizarPublicos(){
+  var consulta=++consultaPublicos,d=await SERVICIO.publicados();
+  // Una respuesta antigua no debe sobrescribir otra consulta iniciada después y ya completada.
+  if(consulta<ultimaConsultaAplicada)return;
+  ultimaConsultaAplicada=consulta;
+  var cambio=JSON.stringify([window.PN_LUGARES,window.PN_CAMINOS,EVENTOS])!==JSON.stringify([d.lugares,d.caminos,d.eventos]);
+  escribir(CLAVE_PUBLICOS,d);aplicarPublicos(d);
+  publicosPendientesDeMostrar=publicosPendientesDeMostrar||cambio;
+  // render() reemplaza todo el HTML: evita borrar lo que se escribe o interrumpir un formulario, modal o navegación.
+  var activo=document.activeElement;
+  if(publicosPendientesDeMostrar&&!S.modal&&['home','lista','mapa','recientes','miseventos','gestlugares','gestcaminos'].indexOf(S.screen)>-1&&
+    !(activo&&activo.matches('input,textarea,select'))){publicosPendientesDeMostrar=false;render()}
+}
+// La sesión de Supabase llega después de restaurar la navegación; no se muestra una pantalla privada hasta verificarla.
+var pantallaAlAutenticar=null;
+async function cambioSesion(tipo,sesion){
+  if(!sesion){if(S.user){S.user=null;S.recordada=false;escribir(SESION,null);to('entrada',true)}return}
+  var u=sesion.user, email=(u.email||'').toLowerCase(), dominio=email.split('@')[1];
+  if(!u.email_confirmed_at||['est.ucab.edu.ve','ucab.edu.ve'].indexOf(dominio)<0){
+    await SERVICIO.salir();S.err='Usa tu cuenta institucional de la UCAB.';to('login',true);return;
+  }
+  try{
+    var p=await SERVICIO.perfil(u);
+    S.user={u:u.id,n:(u.user_metadata||{}).full_name||email,rol:p?p.rol:'pendiente',lugares:!!(p&&p.editar_lugares),caminos:!!(p&&p.editar_caminos)};
+    if(S.edAutor&&S.edAutor!==u.id){S.ed=null;S.ed0=null;S.edClave=null;S.edAutor=null;if(pantallaAlAutenticar==='crear')pantallaAlAutenticar='miseventos'}
+    S.recordada=true;escribir(SESION,null);
+    var destino=pantallaAlAutenticar;pantallaAlAutenticar=null;
+    if(destino&&(S.screen==='entrada'||S.screen==='login'||S.screen==='sinpermiso'))to(valida(destino),true);
+    else if(S.screen==='entrada'||S.screen==='login'||S.screen==='sinpermiso')to('home',true);else render();
+  }catch(e){S.user=null;S.err='No pudimos comprobar tus permisos. Revisa tu conexión.';to('login',true)}
+}
 // Pantallas que solo abre el personal. to() las bloquea para cualquier otro rol (Tabla I, H6): no basta con ocultar la tarjeta.
-var SOLO_PERSONAL=['ubicacion','miseventos','crear','gestlugares','lugarform'];
+var SOLO_PERSONAL=['ubicacion','miseventos','crear','gestlugares','lugarform','gestcaminos','marcarcamino','usuarios'];
 function permitido(){if(esPersonal())return true;to('sinpermiso');return false}
 function nombreDe(lista,k,i){return lista.filter(function(x){return x[0]===k})[0][i===undefined?1:i]}
 
@@ -306,8 +383,16 @@ function origenLL(){
 function buildSteps(){
   var o=origenLL();
   if(!o||!S.place||S.place.lat==null){RUTA=null;S.steps=[{i:'target',t:'Buscando tu ubicación…',m:0,d:'Si tarda, sal a un lugar abierto'}];return}
-  RUTA=GEO.ruta(o,[S.place.lat,S.place.lng]);
+  RUTA=GEO.ruta(o,[S.place.lat,S.place.lng],{fa:pisoOrigen(),fb:+S.place.f||0});
   S.steps=GEO.pasos(RUTA,S.place);
+}
+// Piso de la partida, para que la ruta salga por los caminos interiores de ese piso: el del lugar elegido o, con
+// "Tu ubicación", el del barómetro (solo en la app Android). Sin dato, planta baja.
+function pisoOrigen(){
+  var o=S.origin||{t:'aqui'};
+  if(o.t==='lugar'){var l=lugById(o.id);return l?+l.f||0:0}
+  if(o.t==='aqui'&&PISO.on&&PISO.n!=null)return PISO.n;
+  return 0;
 }
 function total(){return S.steps.reduce(function(a,s){return a+s.m},0)}
 // La guía sigue el GPS real cuando se sale de "Tu ubicación"; con cualquier otra partida es una simulación del recorrido.
@@ -425,7 +510,10 @@ function actualizarGuia(){
   if(!GEO.enCampus(p)){S.sel=selPorDefecto();to('partida',true);aviso('Estás fuera del campus: elige desde dónde sales.');return}
   if(S.track!=='activo'){S.track='activo';cambio=true}
   if(!RUTA){buildSteps();S.pos=0;S.step=0;ultRuta=Date.now();render();return}
-  var pr=GEO.proyectar(RUTA,p,S.pos);
+  // Con barómetro, solo los tramos del piso en que está (en 2D los pasillos de pisos distintos se superponen). Si la ruta
+  // no toca ese piso (barómetro mal calibrado), se proyecta sin filtro: si no, recalcularía la ruta cada 5 s.
+  var pr=PISO.on&&PISO.n!=null?GEO.proyectar(RUTA,p,S.pos,PISO.n):null;
+  if(!pr||!isFinite(pr.d))pr=GEO.proyectar(RUTA,p,S.pos);
   if(pr.d>Math.max(25,GPS.pos.acc)&&Date.now()-ultRuta>5000){
     ultRuta=Date.now();buildSteps();S.pos=0;S.step=0;S.llego=false;render();return;
   }
@@ -668,7 +756,7 @@ function rango(p){return p.nav?0:p.on?1:2}
 function visibles(g){
   if(g==='lugares')return LUGARES.slice().sort(function(a,b){return a.b.localeCompare(b.b,'es')||a.f-b.f||a.n.localeCompare(b.n,'es')});
   if(g==='atencion')return ATENCION;
-  if(g==='profesores')return S.user?D.PROFESORES.map(destinoProf).sort(function(a,b){return rango(a)-rango(b)||apellido(a).localeCompare(apellido(b),'es')}):[];
+  if(g==='profesores')return rolVerificado()?D.PROFESORES.map(destinoProf).sort(function(a,b){return rango(a)-rango(b)||apellido(a).localeCompare(apellido(b),'es')}):[];
   return EVENTOS.filter(function(e){return difDias(e.fecha)>=0&&lugById(e.l)}).sort(porFecha).map(destinoEvento);
 }
 // Lugares con un encabezado por zona del campus (llegan ya ordenados por zona).
@@ -735,6 +823,13 @@ function cfgMapa(tipo){
     alTocar:function(ll){if(!GEO.enCampus(ll)){aviso('Ese punto está fuera del campus: marca dónde estás dentro de la UCAB.');return}S.omapa=ll;S.sel='mapa';render()}};
   if(tipo==='admin')return {clave:'admin'+todos.length,encuadre:todos.length>1?'lugares':'campus',lugares:marcadores(todos),yo:GPS.pos,
     alLugar:function(id){ACCIONES.editlug({dataset:{v:id}})}};
+  // Caminos interiores: la lista (tocar un camino lo abre) y la pantalla de marcar (tocar el mapa agrega un punto; tocar
+  // un punto existente une el camino nuevo a ese punto, con su piso).
+  if(tipo==='caminos'){var cs=caminosCrudos();return {clave:'caminos'+cs.length,encuadre:'caminos',caminos:cs,yo:GPS.pos,
+    alCamino:function(id){ACCIONES.vercamino({dataset:{v:id}})}}}
+  if(tipo==='cadena')return {clave:'cadena',encuadre:S.cm.pts.length?'cadena':'caminos',caminos:caminosCrudos(),cadena:S.cm.pts,
+    yo:S.cmBusca&&S.cmBusca.ult||null,
+    alTocar:function(ll){agregarPunto(ll,null)},alPunto:function(q){agregarPunto([q.lat,q.lng],q.f)}};
   if(tipo==='lugar')return {clave:'lugar'+(S.lf.id||0)+'-'+(S.lf.centrar||0),encuadre:S.lf.lat!=null?'marca':'campus',
     marca:S.lf.lat!=null?[S.lf.lat,S.lf.lng]:null,yo:S.lf.acc!=null?{lat:S.lf.lat,lng:S.lf.lng,acc:S.lf.acc}:null,
     alTocar:marcarLugar,alMarca:marcarLugar};
@@ -828,27 +923,26 @@ var PANTALLAS={
       '</div></section>';
   },
   login:function(){
-    return '<section class="screen">'+header('Iniciar sesión','entrada')+'<form class="form" data-f="login"><p class="required-note">* Campos obligatorios</p>'+
-      campo('u','Usuario',S.lu,' autocapitalize="none" required'+(S.err?' aria-invalid="true" aria-describedby="login-error"':''))+
-      '<label class="fld"><span>Contraseña <span aria-hidden="true">*</span></span><input name="p" type="password" autocomplete="current-password" required'+(S.err?' aria-invalid="true" aria-describedby="login-error"':'')+'></label>'+
+    return '<section class="screen">'+header('Iniciar sesión','entrada')+'<div class="form">'+
       (S.err?'<p id="login-error" class="err" role="alert">'+S.err+'</p>':'')+
-      '<p class="note" style="margin:0">Tu rol se toma de la cuenta y tu sesión se recuerda en este dispositivo. Cuentas de prueba: <b>estudiante</b> o <b>personal</b>, con la clave <b>1234</b>.</p>'+
-      '<div class="foot"><button class="btn btn-or" type="submit">Entrar</button></div></form></section>';
+      '<p class="note" style="margin:0">Entra con tu cuenta institucional de la UCAB. Los permisos de edición los asigna un administrador.</p>'+
+      '<div class="foot"><button class="btn btn-or" data-a="entrargoogle">Continuar con Google</button></div></div></section>';
   },
   home:function(){
-    var ph=S.user?'Buscar lugar, profesor o evento…':'Buscar lugar o evento…';
+    var ph=rolVerificado()?'Buscar lugar, profesor o evento…':'Buscar lugar o evento…';
     // Lista agrupada al estilo de "Buzones" de Mail (decisión del usuario, 2026-11-18): icono lineal en un solo color, una línea,
     // número a la derecha y flecha. Los números son lo que verás al abrir cada lista (eventos: los de hoy, la pestaña por defecto).
     var cuantos={lugares:LUGARES.length,profesores:visibles('profesores').length,atencion:ATENCION.length,
       eventos:EVENTOS.filter(function(e){return enRango(e,'hoy')}).length};
     function filaDe(k){var g=GRUPOS[k];return filaGrupo('open',k,g[2],g[0],k==='eventos'?(cuantos[k]?cuantos[k]+' hoy':''):cuantos[k])}
-    var claves=Object.keys(GRUPOS).filter(function(k){return !GRUPOS[k][5]||S.user});
+    var claves=Object.keys(GRUPOS).filter(function(k){return !GRUPOS[k][5]||rolVerificado()});
     var principal=claves.filter(function(k){return k!=='atencion'}).map(filaDe).join('');
     // Ubicación y Mis eventos son filas del menú, no pestañas: la barra inferior es el único nivel global (Tabla III).
     var personal=esPersonal()?'<h3 class="sec">Para profesores y personal</h3><div class="grp">'+
       filaGrupo('to','gestlugares','building','Lugares del campus',LUGARES.length+ATENCION.length)+
       filaGrupo('to','ubicacion','pin','Ubicación',locActiva()?'Activa':'Pausada')+
-      filaGrupo('to','miseventos','calendar','Mis eventos',EVENTOS.filter(function(e){return e.by===S.user.u}).length)+'</div>':'';
+      filaGrupo('to','miseventos','calendar','Mis eventos',EVENTOS.filter(function(e){return e.by===S.user.u}).length)+
+      (S.user.rol==='administrador'?filaMenu('usuarios','','users','Administrar usuarios'):'')+'</div>':'';
     return '<section class="screen"><div class="body">'+
       '<h2 class="ask">¿Qué deseas encontrar?</h2>'+
       '<button class="search" data-a="open" data-v="todo" data-focus="1">'+ic('search')+ph+'</button>'+
@@ -862,6 +956,21 @@ var PANTALLAS={
       (esPersonal()?estadoUbic():'')+
       '<div class="menu">'+filaMenu('ayuda','','help','Ayuda')+filaMenu('ajustes','perfil','settings','Ajustes y permisos')+
       (u?filaMenu('sesion','','logout','Cerrar sesión'):filaMenu('login','','lock','Iniciar sesión'))+'</div></div>'+tabsBar('home')+'</section>';
+  },
+  usuarios:function(){
+    var lista=S.usuarios;
+    return '<section class="screen">'+header('Administrar usuarios','home')+'<div class="body">'+
+      '<p class="note">Aparecen las cuentas institucionales que iniciaron sesión. Verifica el rol de cada persona antes de asignarlo.</p>'+
+      (!lista?'<p>Cargando usuarios…</p>':lista.map(function(u){
+        var propio=u.usuario_id===S.user.u, rol=u.rol||'pendiente';
+        return '<div class="grp" style="padding:12px;margin-bottom:12px"><b>'+esc(u.nombre||u.email)+'</b><p class="note">'+esc(u.email)+' · '+esc(rol==='pendiente'?'Sin verificar':ROLES[rol][0])+'</p>'+
+          (propio?'<small>Tu cuenta de administrador</small>':
+            '<div class="two"><button class="btn btn-soft" data-a="rolusuario" data-v="'+esc(u.usuario_id)+'" data-rol="estudiante">Estudiante</button>'+
+            '<button class="btn btn-soft" data-a="rolusuario" data-v="'+esc(u.usuario_id)+'" data-rol="personal">Profesor o personal</button></div>'+
+            '<button class="btn btn-soft" data-a="rolusuario" data-v="'+esc(u.usuario_id)+'" data-rol="administrador">Administrador</button>'+
+            (rol==='personal'?'<div class="two"><button class="btn btn-soft" data-a="permusuario" data-v="'+esc(u.usuario_id)+'" data-perm="editar_lugares">'+(u.editar_lugares?'Quitar':'Permitir')+' lugares</button>'+
+            '<button class="btn btn-soft" data-a="permusuario" data-v="'+esc(u.usuario_id)+'" data-perm="editar_caminos">'+(u.editar_caminos?'Quitar':'Permitir')+' caminos</button></div>':''))+'</div>';
+      }).join(''))+'</div>'+tabsBar('home')+'</section>';
   },
   mapa:function(){
     var hay=LUGARES.length+ATENCION.length;
@@ -1036,13 +1145,15 @@ var PANTALLAS={
 
   miseventos:function(){
     var l=EVENTOS.filter(function(e){return S.user&&e.by===S.user.u&&enRango(e,S.mtab)}).sort(porFecha);
+    var borradores=borradoresEvento();
     return '<section class="screen">'+header('Mis eventos','home')+seg('mtab',S.mtab,[['todos','Todos'],['hoy','Hoy'],['semana','Esta semana']])+
-      '<div class="list fabpad">'+(l.length?l.map(filaEvento).join(''):sinResultados('No hay eventos aquí. Crea el primero.',['nuevo','Crear evento']))+'</div>'+
+      '<div class="list fabpad">'+(Object.keys(borradores).length?'<h3 class="sec">Borradores en este dispositivo</h3>'+Object.keys(borradores).map(function(k){return '<button class="li" data-a="recuperarev" data-v="'+esc(k)+'"><span class="tx"><b>'+esc(borradores[k].ed.n||'Evento sin nombre')+'</b><small>Sin publicar · Continuar editando</small></span>'+ic('chev-r')+'</button>'}).join(''):'')+
+      (l.length?l.map(filaEvento).join(''):sinResultados('No hay eventos aquí. Crea el primero.',['nuevo','Crear evento']))+'</div>'+
       '<button class="fab" data-a="nuevo">'+ic('plus')+'Crear evento</button>'+tabsBar('home')+'</section>';
   },
   crear:function(){
-    var e=S.ed;
-    return '<section class="screen">'+header(e.id?'Editar evento':'Crear evento','miseventos')+'<form class="form" data-f="evento">'+
+    var e=S.ed, existente=!!e.id&&!(S.edClave||'').startsWith('nuevo-');
+    return '<section class="screen">'+header(existente?'Editar evento':'Crear evento','miseventos')+'<form class="form" data-f="evento">'+
       seg('tipo',e.t,TIPOS)+'<p class="required-note">* Campos obligatorios</p>'+
       campo('n','Nombre del evento',e.n,'data-ed="n" required placeholder="Escribe el nombre…"')+
       '<label class="fld"><span>Lugar <span aria-hidden="true">*</span></span><select name="l" data-ed="l" required><option value="">'+(LUGARES.length+ATENCION.length?'Selecciona un lugar…':'Primero carga lugares en Lugares del campus')+'</option>'+LUGARES.concat(ATENCION).map(function(p){return '<option value="'+p.id+'"'+(+e.l===p.id?' selected':'')+'>'+esc(p.n+' · '+piso(p.f))+'</option>'}).join('')+'</select></label>'+
@@ -1051,8 +1162,8 @@ var PANTALLAS={
       '<label class="fld"><span>Descripción (opcional)</span><textarea name="d" data-ed="d" rows="2" placeholder="Añade una descripción…">'+esc(e.d)+'</textarea></label>'+
       (e.err?'<p class="err" role="alert">'+e.err+'</p>':'')+
       // Eliminar vive aquí dentro, no en la lista (decisión 2026-11-11); type=button para que no envíe el formulario.
-      '<div class="foot"><button class="btn btn-or" type="submit">'+(e.id?'Guardar cambios':'Publicar evento')+'</button>'+
-      (e.id?'<button class="btn btn-soft danger" type="button" data-a="pedirborrar" data-v="'+e.id+'">Eliminar evento</button>':'')+'</div></form></section>';   // sin barra inferior: así todo cabe y no se sale del formulario por error
+      '<div class="foot"><button class="btn btn-or" type="submit">'+(existente?'Guardar cambios':'Publicar evento')+'</button>'+
+      (existente?'<button class="btn btn-soft danger" type="button" data-a="pedirborrar" data-v="'+e.id+'">Eliminar evento</button>':'')+'</div></form></section>';   // sin barra inferior: así todo cabe y no se sale del formulario por error
   },
 
   /* ----- Personal: cargar los lugares del campus (MVP 2026-12-02) ----- */
@@ -1062,9 +1173,9 @@ var PANTALLAS={
     var todos=LUGARES.concat(ATENCION).sort(function(a,b){return a.n.localeCompare(b.n,'es')});
     var pend=todos.filter(function(p){return p.local}).length+Object.keys(cambiosLug()).filter(function(k){return cambiosLug()[k]===null}).length;
     return '<section class="screen">'+header('Lugares del campus','home')+'<div class="body">'+
-      '<p class="note" style="margin:4px 0 8px">Crea cada lugar parado en él (con tu GPS) o tocando el mapa. Se guardan en este dispositivo y ya funcionan aquí. '+
-      'Para que los vea todo el mundo, toca <b>Exportar</b> y envía el archivo.'+(pend?' <b>'+pend+' cambio'+(pend===1?'':'s')+' sin publicar.</b>':'')+'</p>'+
+      '<p class="note" style="margin:4px 0 8px">Crea cada lugar con tu GPS o tocando el mapa. Al guardar se publica para todos; si falla, el borrador queda en este dispositivo.'+(pend?' <b>'+pend+' cambio'+(pend===1?'':'s')+' sin publicar.</b>':'')+'</p>'+
       mapBox('admin','admin')+
+      '<div class="acciones">'+btn('soft','to','gestcaminos','Caminos interiores','arrow-r')+'</div>'+
       '<div class="two acciones">'+btn('soft','exportlug','','Exportar','arrow-r')+'<label class="btn btn-soft">Importar<input type="file" id="implug" accept="application/json,.json" hidden></label></div>'+
       '<div class="list fabpad">'+(todos.length?todos.map(function(p){
         return '<button class="li" data-a="editlug" data-v="'+p.id+'">'+(p.foto?'<img class="tl foto" src="'+esc(p.foto)+'" alt="">':'<span class="tl">'+ic(p.k)+'</span>')+
@@ -1091,8 +1202,65 @@ var PANTALLAS={
       (l.err?'<p class="err" role="alert">'+l.err+'</p>':'')+
       '<div class="foot"><button class="btn btn-or" type="submit">'+(l.id?'Guardar cambios':'Guardar lugar')+'</button>'+
       (l.id?'<button class="btn btn-soft danger" type="button" data-a="pedirborrarlug" data-v="'+l.id+'">Eliminar lugar</button>':'')+'</div></form></section>';
+  },
+
+  /* ----- Personal: caminos interiores (puntos intermedios, 2026-12-03) ----- */
+
+  // Mapa y lista de los caminos; tocar uno (en el mapa o la lista) ofrece eliminarlo.
+  gestcaminos:function(){
+    var cs=caminosCrudos(), borr=Object.keys(cambiosCam()).filter(function(k){return cambiosCam()[k]===null}).length;
+    var pend=cs.filter(function(c){return c.local}).length+borr;
+    return '<section class="screen">'+header('Caminos interiores','gestlugares')+'<div class="body">'+
+      '<p class="note" style="margin:4px 0 8px">Marca por dónde se camina dentro de los edificios: puertas, pasillos y escaleras. '+
+      'Las rutas los usan cuando son el camino más corto. Al guardar se publican para todos; si falla, el borrador queda en este dispositivo.'+
+      (pend?' <b>'+pend+' cambio'+(pend===1?'':'s')+' sin publicar.</b>':'')+'</p>'+
+      mapBox('caminos','admin')+
+      '<div class="two acciones">'+btn('soft','exportcam','','Exportar','arrow-r')+'<label class="btn btn-soft">Importar<input type="file" id="impcam" accept="application/json,.json" hidden></label></div>'+
+      '<div class="list fabpad">'+(cs.length?cs.map(function(c){
+        return '<button class="li" data-a="vercamino" data-v="'+c.id+'"><span class="tl">'+ic('route')+'</span>'+
+          '<span class="tx"><b>'+esc(c.n||'Camino')+(c.local?' <span class="tag">Sin publicar</span>':'')+'</b><small>'+esc(resumenCamino(c))+'</small></span>'+ic('chev-r')+'</button>';
+      }).join(''):sinResultados('Aún no hay caminos interiores. Marca el primero desde la puerta de un edificio.',['nuevocamino','Marcar camino']))+'</div></div>'+
+      '<button class="fab" data-a="nuevocamino">'+ic('plus')+'Marcar camino</button>'+tabsBar('home')+'</section>';
+  },
+  // Marcar un camino: cada punto se une al anterior. GPS ("Agregar punto aquí") o toque en el mapa.
+  marcarcamino:function(){
+    var c=S.cm, n=c.pts.length, u=c.pts[n-1];
+    var estado=n?'<b>'+n+' punto'+(n===1?'':'s')+'</b><small>Último: '+esc(GEO.zona([u.lat,u.lng]))+' · '+piso(u.f)+(u.t==='puerta'?' · puerta':'')+'</small>':
+      '<b>Sin puntos</b><small>Empieza afuera, en la puerta del edificio</small>';
+    var buscando=S.cmBusca&&S.cmBusca.activo;
+    return '<section class="screen">'+header('Marcar camino','gestcaminos')+'<form class="form" data-f="camino">'+
+      '<div class="ubilug" role="status">'+ic('route')+'<span class="tx">'+estado+'</span></div>'+
+      '<label class="fld"><span>Piso del próximo punto</span><select data-cm="f">'+[0,1,2,3,4,5].map(function(f){return '<option value="'+f+'"'+(c.f===f?' selected':'')+'>'+piso(f)+'</option>'}).join('')+'</select>'+
+      '<small class="ayuda">Escalera: marca el pie, cambia el piso y marca donde termina arriba.'+(PISO.on&&PISO.n!=null?' El barómetro dice: '+piso(PISO.n)+'.':'')+'</small></label>'+
+      interruptor('cmpuerta','','door','El próximo punto es una puerta','Por las puertas de planta baja el camino se une a los de afuera',c.puerta)+
+      '<button type="button" class="btn btn-teal" data-a="cmgps"'+(buscando?' disabled':'')+'>'+(buscando?'Buscando tu ubicación… '+(S.cmBusca.acc?'±'+S.cmBusca.acc+' m':''):'Agregar punto aquí')+'</button>'+
+      '<div class="map lugar"><div class="lhueco" data-mapa="cadena"></div></div>'+
+      '<small class="ayuda">Toca el mapa para agregar un punto (dentro de los edificios suele ser más exacto que el GPS). Toca un punto de otro camino para unirlo a él.</small>'+
+      (n?'<button type="button" class="btn btn-soft" data-a="cmdeshacer">Deshacer último punto</button>':'')+
+      campo('n','Nombre del camino',c.n,'data-cm="n" placeholder="Ej.: Biblioteca: puerta a sala del piso 2"')+
+      (c.err?'<p class="err" role="alert">'+c.err+'</p>':'')+
+      '<div class="foot"><button class="btn btn-or" type="submit">Guardar camino</button></div></form></section>';
   }
 };
+// "3 puntos · Planta baja a Piso 2 · 1 puerta" para la lista de caminos.
+function resumenCamino(c){
+  var fs=c.pts.map(function(q){return +q.f||0}), mn=Math.min.apply(null,fs), mx=Math.max.apply(null,fs);
+  var pu=c.pts.filter(function(q){return q.t==='puerta'}).length;
+  return c.pts.length+' puntos · '+(mn===mx?piso(mn):piso(mn)+' a '+piso(mx))+(pu?' · '+pu+' puerta'+(pu===1?'':'s'):'');
+}
+/*
+ * Agrega un punto al camino que se marca. `f` viene de un punto existente que se tocó (unir caminos): entonces el punto
+ * toma su piso y sus coordenadas exactas, y geo.js los funde en un solo nodo (FUNDIR). Si no, va en el piso elegido.
+ */
+function agregarPunto(ll,f){
+  var c=S.cm;if(!c)return;
+  if(!GEO.enCampus(ll)){aviso('Ese punto está fuera del campus.');return}
+  var q={lat:+ll[0].toFixed(7),lng:+ll[1].toFixed(7),f:f!=null?f:c.f}, u=c.pts[c.pts.length-1];
+  if(u&&u.f===q.f&&GEO.dist([u.lat,u.lng],ll)<1.5){aviso('Ese punto ya está marcado: muévete un poco o toca más lejos.');return}
+  if(c.puerta){q.t='puerta';c.puerta=false}
+  if(f!=null)c.f=f;
+  c.pts.push(q);c.err='';render();
+}
 
 /*
  * Hoja de confirmación (reemplaza a confirm(), que bloquea la página y no se puede probar ni estilizar). Cubre las
@@ -1128,6 +1296,11 @@ function modalHTML(){
     c='<h2 id="mt">¿Eliminar este lugar?</h2><p><b>'+esc(lg.n)+'</b> dejará de verse en las listas y en el mapa de este dispositivo.</p>'+
       btn('soft danger','borrarlugok','','Eliminar lugar')+btn('soft','cerrarmodal','','Cancelar');
   }
+  else if(m.t==='borrarcam'){
+    var cam=caminosCrudos().find(function(x){return +x.id===m.id});if(!cam)return '';
+    c='<h2 id="mt">¿Eliminar este camino?</h2><p><b>'+esc(cam.n)+'</b> dejará de usarse en este dispositivo.</p>'+
+      btn('soft danger','borrarcamok','','Eliminar camino')+btn('soft','cerrarmodal','','Cancelar');
+  }
   else{
     var e=EVENTOS.filter(function(x){return x.id===m.id})[0];
     if(!e)return '';
@@ -1138,9 +1311,9 @@ function modalHTML(){
 }
 
 // Profundidad en el flujo: más profunda entra por la derecha (.fwd), menos profunda por la izquierda (.rev).
-var PROFUNDIDAD={entrada:1,login:2,home:3,mapa:3,recientes:3,perfil:4,lista:4,ubicacion:4,miseventos:4,ayuda:5,ajustes:6,
+var PROFUNDIDAD={entrada:1,login:2,home:3,mapa:3,recientes:3,perfil:4,lista:4,ubicacion:4,miseventos:4,usuarios:4,ayuda:5,ajustes:6,
   ficha:5,sinpermiso:5,crear:5,permiso:6,permisonegado:6,partida:7,elegirlugar:8,nav:10,done:11,
-  tutorial:11,permisocam:11,camaranegada:11,offline:11,gestlugares:4,lugarform:5};
+  tutorial:11,permisocam:11,camaranegada:11,offline:11,gestlugares:4,lugarform:5,gestcaminos:5,marcarcamino:6};
 
 var ultima='', focoModal=null, observadorAviso=null;
 function render(){
@@ -1194,6 +1367,7 @@ function render(){
 function mostrar(scr){
   // Rol insuficiente (H6): las pantallas del personal no se abren para nadie más, aunque se llegue por otro camino.
   if(SOLO_PERSONAL.indexOf(scr)>-1&&!esPersonal())scr='sinpermiso';
+  if(scr==='usuarios'&&(!S.user||S.user.rol!=='administrador'))scr='sinpermiso';
   var d=PROFUNDIDAD[scr]-PROFUNDIDAD[S.screen];
   if(scr!==S.screen){S.toast=null;S.undo=null;clearTimeout(tToast)}   // un aviso pertenece a la pantalla donde salió: no tapa la siguiente
   if(scr==='partida')S.viaPartida=true;
@@ -1217,9 +1391,20 @@ function mostrar(scr){
 // o sin cuenta, para que Atrás no vuelva al login.
 // ¿Hay cambios sin guardar en el formulario del evento? (Shneiderman 5: no perderlos en silencio)
 function edKey(e){return [e.n,e.t,e.l,e.fecha,e.h,e.d].join('|')}
+// Cada cuenta conserva sus borradores por separado y cada formulario tiene su propia clave, incluso antes de publicarse.
+function claveBorradoresEvento(){return S.user?'pn_borradores_eventos:'+S.user.u:null}
+function borradoresEvento(){var k=claveBorradoresEvento(),d=k&&leer(k);return d&&typeof d==='object'&&!Array.isArray(d)?d:{}}
+function guardarBorradorEvento(){
+  var k=claveBorradoresEvento();if(!k||S.screen!=='crear'||!S.ed||!S.edClave||S.edAutor!==S.user.u)return;
+  if(edKey(S.ed)===S.ed0){quitarBorradorEvento();return}
+  var d=borradoresEvento();d[S.edClave]={ed:S.ed,ed0:S.ed0};
+  if(!escribirOk(k,d))S.ed.err='No se pudo guardar el borrador en este dispositivo. Revisa el espacio disponible.';
+}
+function quitarBorradorEvento(){var k=claveBorradoresEvento();if(!k||!S.edClave||S.edAutor!==S.user.u)return;var d=borradoresEvento();delete d[S.edClave];escribir(k,d)}
 function sinGuardar(){
   if(S.screen==='crear'&&S.ed&&S.ed0!=null)return edKey(S.ed)!==S.ed0;
   if(S.screen==='lugarform'&&S.lf&&S.lf0!=null)return lfKey(S.lf)!==S.lf0;
+  if(S.screen==='marcarcamino'&&S.cm)return S.cm.pts.length>0||!!S.cm.n.trim();
   return false;
 }
 function to(scr,reemplazar,forzar){
@@ -1237,20 +1422,23 @@ function to(scr,reemplazar,forzar){
  */
 var EST='pn_estado';
 function guardarEstado(){
+  guardarBorradorEvento();
   try{sessionStorage.setItem(EST,JSON.stringify({screen:S.screen,group:S.group,from:S.from,query:S.query,cat:S.cat,
     ev:S.ev,place:S.place?S.place.id:0,geo:S.geo,cam:S.cam,sel:S.sel,olugar:S.olugar,origin:S.origin,qp:S.qp,modo:S.modo,
     vista:S.vista,pos:S.pos,recents:S.recents,tutVuelta:S.tutVuelta,viaPartida:S.viaPartida,retorno:S.retorno,ayVuelta:S.ayVuelta,pfVuelta:S.pfVuelta,
-    offVuelta:S.offVuelta,ajVuelta:S.ajVuelta,loc:S.loc,mtab:S.mtab,ed:S.ed,ed0:S.ed0,omapa:S.omapa,
+    offVuelta:S.offVuelta,ajVuelta:S.ajVuelta,loc:S.loc,mtab:S.mtab,ed:S.ed,ed0:S.ed0,edClave:S.edClave,edAutor:S.edAutor,omapa:S.omapa,
     // La foto del borrador puede pesar cientos de kB: no se repite en cada guardado (al recargar se pierde solo la foto sin guardar).
-    lf:S.lf?Object.assign({},S.lf,{foto:S.lf.foto&&S.lf.foto.length>2000?'':S.lf.foto}):null,lf0:S.lf0}))}catch(e){}
+    lf:S.lf?Object.assign({},S.lf,{foto:S.lf.foto&&S.lf.foto.length>2000?'':S.lf.foto}):null,lf0:S.lf0,cm:S.cm}))}catch(e){}
 }
 // Pantalla a la que se puede ir de verdad con el estado actual: si falta lo que necesita (destino, borrador…), la más cercana.
 function valida(scr){
   if(!PANTALLAS[scr])return 'home';
   if(SOLO_PERSONAL.indexOf(scr)>-1&&!esPersonal())return 'sinpermiso';
+  if(scr==='usuarios'&&(!S.user||S.user.rol!=='administrador'))return 'sinpermiso';
   if(['ficha','permiso','permisonegado','partida','elegirlugar','nav','done'].indexOf(scr)>-1&&(!S.place||S.place.lat==null))return 'home';   // sin coordenadas Leaflet falla
   if(scr==='crear'&&!S.ed)return 'miseventos';
   if(scr==='lugarform'&&!S.lf)return 'gestlugares';
+  if(scr==='marcarcamino'&&!S.cm)return 'gestcaminos';
   if(scr==='offline')return S.offVuelta||'home';   // la acción pendiente no sobrevive: no se queda una pantalla sin salida
   return scr;
 }
@@ -1259,12 +1447,13 @@ function restaurar(){
   try{g=JSON.parse(sessionStorage.getItem(EST))}catch(e){g=null}
   if(!g)return;
   ['group','from','query','cat','ev','geo','cam','sel','olugar','origin','qp','modo','vista','recents','tutVuelta','viaPartida',
-   'retorno','ayVuelta','pfVuelta','offVuelta','ajVuelta','loc','mtab','ed','ed0','omapa','lf','lf0'].forEach(function(k){if(g[k]!==undefined)S[k]=g[k]});
+   'retorno','ayVuelta','pfVuelta','offVuelta','ajVuelta','loc','mtab','ed','ed0','edClave','edAutor','omapa','lf','lf0','cm'].forEach(function(k){if(g[k]!==undefined)S[k]=g[k]});
   S.place=g.place?byId(g.place)||null:null;
   if(S.loc.on&&Date.now()<S.loc.hasta)programar();else S.loc.on=false;
   if(S.place){buildSteps();S.pos=Math.min(Math.max(+g.pos||0,0),total());S.step=pasoEn(S.pos)}
   // El permiso de ubicación dado se recuerda en la pestaña, pero la lectura no: la primera de watchPosition rehace la ruta.
   if(S.place&&modoGPS())S.pos=0;
+  if(SOLO_PERSONAL.indexOf(g.screen)>-1&&!S.user)pantallaAlAutenticar=g.screen;
   S.screen=valida(g.screen);
   if(S.cam==='ok')escucharBrujula();   // los oyentes no sobreviven a la recarga (antes solo los ponía permitircam)
   if(S.screen==='nav'){tEsperaGPS=Date.now();if(modo()==='ar')seguimiento();iniciarSim()}
@@ -1402,7 +1591,30 @@ var ACCIONES={
   // Sesión: el rol sale de la cuenta (ver FORMULARIOS.login). Se recuerda hasta cerrar sesión (H8).
   visitante:function(){S.user=null;S.recordada=true;escribir(SESION,{visitante:true});to('home',true)},
   login:function(){S.err='';S.lu='';to('login')},
-  sesion:function(){S.user=null;S.recordada=false;escribir(SESION,null);to('entrada')},
+  entrargoogle:function(){if(!SERVICIO||!SERVICIO.disponible()){aviso('No se pudo cargar el inicio de sesión. Revisa tu conexión.');return}SERVICIO.entrar().catch(function(e){aviso(errorServicio(e))})},
+  sesion:function(){if(SERVICIO&&SERVICIO.disponible())SERVICIO.salir().catch(function(e){aviso(errorServicio(e))});S.user=null;S.recordada=false;escribir(SESION,null);to('entrada')},
+  usuarios:async function(){
+    if(!S.user||S.user.rol!=='administrador'){to('sinpermiso');return}
+    S.usuarios=null;to('usuarios');
+    try{S.usuarios=await SERVICIO.usuarios();if(S.screen==='usuarios')render()}
+    catch(e){if(S.screen==='usuarios'){S.usuarios=[];aviso('No se pudieron cargar los usuarios. Revisa la conexión.')}}
+  },
+  rolusuario:async function(t){
+    if(!S.user||S.user.rol!=='administrador'||t.dataset.v===S.user.u)return;
+    var u=(S.usuarios||[]).find(function(x){return x.usuario_id===t.dataset.v}),rol=t.dataset.rol;
+    if(!u||['estudiante','personal','administrador'].indexOf(rol)<0)return;
+    var p={usuario_id:u.usuario_id,rol:rol,editar_lugares:rol==='personal'&&!!u.editar_lugares,editar_caminos:rol==='personal'&&!!u.editar_caminos};
+    try{await SERVICIO.guardarPerfil(p);S.usuarios=await SERVICIO.usuarios();render();aviso('Rol actualizado.')}
+    catch(e){aviso('No se pudo actualizar el rol. Revisa la conexión.')}
+  },
+  permusuario:async function(t){
+    if(!S.user||S.user.rol!=='administrador')return;
+    var u=(S.usuarios||[]).find(function(x){return x.usuario_id===t.dataset.v}),k=t.dataset.perm;
+    if(!u||u.rol!=='personal'||['editar_lugares','editar_caminos'].indexOf(k)<0)return;
+    var p={usuario_id:u.usuario_id,rol:u.rol,editar_lugares:!!u.editar_lugares,editar_caminos:!!u.editar_caminos};p[k]=!p[k];
+    try{await SERVICIO.guardarPerfil(p);S.usuarios=await SERVICIO.usuarios();render();aviso('Permiso actualizado.')}
+    catch(e){aviso('No se pudo actualizar el permiso. Revisa la conexión.')}
+  },
 
   // Logo: al inicio (o a la entrada si aún no se ha elegido cómo entrar); en la guía abre la hoja de terminar.
   logo:function(){
@@ -1548,33 +1760,25 @@ var ACCIONES={
   // Eventos del personal
   mtab:function(t){S.mtab=t.dataset.v;render()},
   // Fecha y hora vienen rellenas (hoy, próxima hora): lo habitual es cambiar una sola cosa.
-  nuevo:function(){S.ed={id:0,n:'',t:'evento',l:'',fecha:hoy(),h:horaSig(),d:'',err:''};S.ed0=edKey(S.ed);to('crear')},
+  nuevo:function(){if(!permitido())return;S.ed={id:0,n:'',t:'evento',l:'',fecha:hoy(),h:horaSig(),d:'',err:''};S.ed0=edKey(S.ed);S.edClave='nuevo-'+Date.now()+'-'+Math.random().toString(36).slice(2);S.edAutor=S.user.u;to('crear')},
+  recuperarev:function(t){if(!permitido())return;var k=t.dataset.v,d=borradoresEvento()[k];if(!d||!d.ed)return;S.ed=d.ed;S.ed0=d.ed0;S.edClave=k;S.edAutor=S.user.u;to('crear')},
   editarev:function(t){
     if(!permitido())return;
-    S.ed=JSON.parse(JSON.stringify(EVENTOS.filter(function(e){return e.id===+t.dataset.v})[0]));S.ed.err='';S.ed0=edKey(S.ed);to('crear');
+    S.ed=JSON.parse(JSON.stringify(EVENTOS.filter(function(e){return e.id===+t.dataset.v})[0]));S.ed.err='';S.ed0=edKey(S.ed);S.edClave='evento-'+S.ed.id+'-'+Date.now()+'-'+Math.random().toString(36).slice(2);S.edAutor=S.user.u;to('crear');
   },
   tipo:function(t){S.ed.t=t.dataset.v;render()},
-  publicar:function(){
-    if(!permitido())return;
-    conRed(function(){
-      var e=S.ed, r={id:e.id,n:e.n,t:e.t,l:+e.l,fecha:e.fecha,h:e.h,d:e.d,by:e.by||S.user.u};
-      // Al editar uno de ejemplo no se copia `dia`: desde ahora manda la fecha elegida.
-      if(e.id)EVENTOS=EVENTOS.map(function(x){return x.id===e.id?r:x});
-      else{r.id=EVENTOS.reduce(function(a,x){return Math.max(a,x.id)},100)+1;EVENTOS.push(r)}
-      guardar();S.mtab='todos';S.ed=null;
-      // Vuelve a la lista (reemplaza el formulario en el historial) y lo confirma con un aviso: ya no hay pantalla "¡Evento publicado!".
-      to('miseventos',true);aviso(e.id?'Evento actualizado':'Evento publicado');
-    });
+  publicar:async function(){
+    if(!permitido())return;if(!puede('eventos')){aviso('No tienes permiso para publicar eventos.');return}
+    var e=S.ed,nuevo=(S.edClave||'').startsWith('nuevo-'),r={id:e.id||Date.now(),n:e.n,t:e.t,l:+e.l,fecha:e.fecha,h:e.h,d:e.d},publicado=false;e.id=r.id;guardarEstado();
+    try{await SERVICIO.guardarEvento(r,e.by||S.user.u);publicado=true;await actualizarPublicos();quitarBorradorEvento();S.mtab='todos';S.ed=null;S.ed0=null;S.edClave=null;S.edAutor=null;to('miseventos',true);aviso(nuevo?'Evento publicado':'Evento actualizado')}
+    catch(err){if(S.ed===e){e.err=publicado?'El evento se publicó, pero no pudimos actualizar la lista. Reintenta.':'No se pudo confirmar la publicación. El borrador sigue aquí; revisa la conexión y los permisos.';render()}}
   },
   pedirborrar:function(t){if(!permitido())return;S.modal={t:'borrar',id:+t.dataset.v};render()},
-  borrarok:function(){
+  borrarok:async function(){
     if(!permitido())return;
-    var id=S.modal.id, i=EVENTOS.map(function(x){return x.id}).indexOf(id);
-    var u={ev:EVENTOS[i],i:i,rec:S.recents.slice()};
-    EVENTOS=EVENTOS.filter(function(x){return x.id!==id});
-    S.recents=S.recents.filter(function(x){return x!==id});
-    guardar();S.ed=null;to('miseventos',true);
-    S.undo=u;aviso('Evento eliminado',true);   // después de to(): cambiar de pantalla limpia el aviso y su S.undo
+    var id=S.modal.id,borrado=false;
+    try{await SERVICIO.borrar('eventos_pathnode',id);borrado=true;await actualizarPublicos();quitarBorradorEvento();S.recents=S.recents.filter(function(x){return x!==id});S.ed=null;S.ed0=null;S.edClave=null;S.edAutor=null;S.modal=null;to('miseventos',true);aviso('Evento eliminado')}
+    catch(e){S.modal=null;aviso(borrado?'El evento se eliminó, pero no pudimos actualizar la lista.':'No se pudo confirmar la eliminación. Revisa la conexión y tus permisos.')}
   },
   deshacer:function(){
     var u=S.undo;if(!u)return;
@@ -1583,15 +1787,59 @@ var ACCIONES={
     var recuperado=Array.from(document.querySelectorAll('[data-a="editarev"]')).find(function(b){return +b.dataset.v===u.ev.id});
     if(recuperado)recuperado.focus();
   },
-  descartarok:function(){var d=S.modal.dest;S.ed0=null;S.lf0=null;to(d,false,true)},
+  descartarok:function(){var d=S.modal.dest;if(S.screen==='crear'){quitarBorradorEvento();S.ed=null;S.edClave=null;S.edAutor=null}S.ed0=null;S.lf0=null;to(d,false,true)},
+
+  nuevocamino:function(){
+    if(!permitido())return;
+    if(!puede('caminos')){aviso('No tienes permiso para publicar caminos.');return}
+    S.cm={pts:[],f:PISO.on&&PISO.n>=0&&PISO.n<=5?PISO.n:0,puerta:false,n:'',err:''};S.cmBusca=null;to('marcarcamino');
+  },
+  cmpuerta:function(){if(!permitido()||!S.cm)return;S.cm.puerta=!S.cm.puerta;render()},
+  cmdeshacer:function(){if(!permitido()||!S.cm)return;S.cm.pts.pop();render()},
+  cmgps:function(){
+    if(!permitido()||!S.cm)return;
+    if(!geoDisponible()){aviso('Este navegador no da la ubicación. Toca el mapa para marcar el punto.');return}
+    var mejor=null,id,terminado=false,borrador=S.cm;
+    S.cmBusca={activo:true,acc:null};render();
+    function acabar(){
+      if(terminado)return;terminado=true;navigator.geolocation.clearWatch(id);S.cmBusca=null;
+      if(S.screen!=='marcarcamino'||S.cm!==borrador)return;
+      if(!mejor){aviso('No pudimos obtener tu ubicación. Toca el mapa para marcar el punto.');return}
+      agregarPunto([mejor.lat,mejor.lng],null);
+      if(mejor.acc>10)aviso('Precisión GPS ±'+mejor.acc+' m. Para más precisión, marca el punto en el mapa.');
+    }
+    id=navigator.geolocation.watchPosition(function(p){
+      var q={lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy)};
+      if(!mejor||q.acc<mejor.acc)mejor=q;
+      if(S.cmBusca){S.cmBusca.acc=mejor.acc;var b=$('[data-a="cmgps"]');if(b)b.textContent='Buscando tu ubicación… ±'+mejor.acc+' m'}
+      if(mejor.acc<=8)acabar();
+    },function(){acabar()},{enableHighAccuracy:true,maximumAge:0,timeout:12000});
+    setTimeout(acabar,12500);
+  },
+  vercamino:function(t){if(!permitido())return;if(!puede('caminos')){aviso('No tienes permiso para modificar caminos.');return}S.modal={t:'borrarcam',id:+t.dataset.v};render()},
+  borrarcamok:async function(){
+    if(!permitido()||!puede('caminos'))return;
+    var id=S.modal.id,c=cambiosCam(),publicado=(window.PN_CAMINOS||[]).some(function(x){return +x.id===id}),borrado=false;
+    try{if(publicado)await SERVICIO.borrar('caminos_pathnode',id);borrado=true;delete c[id];escribir(CLAVE_CAM,c);await actualizarPublicos();S.modal=null;aviso('Camino eliminado.')}
+    catch(e){S.modal=null;aviso(borrado?'El camino se eliminó, pero no pudimos actualizar la lista.':'No se pudo confirmar la eliminación. Revisa la conexión y tus permisos.')}
+  },
+  exportcam:function(){
+    if(!permitido())return;
+    var l=caminosCrudos().map(function(x){var y=Object.assign({},x);delete y.local;return y});
+    var nombre='caminos-pathnode-'+hoy()+'.json',a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(l,null,1)],{type:'application/json'}));a.download=nombre;document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);aviso('Descargada la copia '+nombre+'.');
+  },
 
   // Lugares del campus (personal). El borrador vive en S.lf; se guarda en este dispositivo (CLAVE_LUG) al enviar.
   nuevolug:function(){
     if(!permitido())return;
+    if(!puede('lugares')){aviso('No tienes permiso para publicar lugares.');return}
     S.lf={id:0,n:'',c:'servicio',f:0,d:'',foto:'',lat:null,lng:null,acc:null,err:''};S.lf0=lfKey(S.lf);S.lfBusca=null;to('lugarform');
   },
   editlug:function(t){
     if(!permitido())return;
+    if(!puede('lugares')){aviso('No tienes permiso para modificar lugares.');return}
     var x=lugaresCrudos().filter(function(p){return p.id===+t.dataset.v})[0];if(!x)return;
     S.lf={id:+x.id,n:x.n,c:x.c,f:+x.f||0,d:x.d||'',foto:x.foto||'',lat:+x.lat,lng:+x.lng,acc:null,err:''};S.lf0=lfKey(S.lf);S.lfBusca=null;to('lugarform');
   },
@@ -1617,13 +1865,11 @@ var ACCIONES={
   },
   lfsinfoto:function(){S.lf.foto='';render()},
   pedirborrarlug:function(t){if(!permitido())return;S.modal={t:'borrarlug',id:+t.dataset.v};render()},
-  borrarlugok:function(){
-    if(!permitido())return;
-    var id=S.modal.id, c=cambiosLug(), pub=(window.PN_LUGARES||[]).some(function(p){return +p.id===id});
-    if(pub)c[id]=null;else delete c[id];
-    escribir(CLAVE_LUG,c);recargarLugares();
-    S.recents=S.recents.filter(function(x){return x!==id});S.lf=null;S.lf0=null;
-    to('gestlugares',true);aviso('Lugar eliminado');
+  borrarlugok:async function(){
+    if(!permitido()||!puede('lugares'))return;
+    var id=S.modal.id,c=cambiosLug(),pub=(window.PN_LUGARES||[]).some(function(p){return +p.id===id}),borrado=false;
+    try{if(pub)await SERVICIO.borrar('lugares_pathnode',id);borrado=true;delete c[id];escribir(CLAVE_LUG,c);await actualizarPublicos();S.recents=S.recents.filter(function(x){return x!==id});S.lf=null;S.lf0=null;S.modal=null;to('gestlugares',true);aviso('Lugar eliminado')}
+    catch(e){S.modal=null;aviso(borrado?'El lugar se eliminó, pero no pudimos actualizar la lista.':'No se pudo confirmar la eliminación. Puede estar asociado a un evento, o faltar conexión o permisos.')}
   },
   // Exporta la lista completa (publicados + cambios de este dispositivo) para publicarla con herramientas/lugares.py.
   exportlug:function(){
@@ -1631,7 +1877,7 @@ var ACCIONES={
     var nombre='lugares-pathnode-'+hoy()+'.json', blob=new Blob([JSON.stringify(l,null,1)],{type:'application/json'});
     var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nombre;document.body.appendChild(a);a.click();
     setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);
-    aviso('Descargado '+nombre+' ('+l.length+' lugares). Envíalo para publicarlo.');
+    aviso('Descargada la copia '+nombre+' ('+l.length+' lugares).');
   }
 };
 function lfKey(l){return [l.n,l.c,l.f,l.d,l.lat,l.lng,(l.foto||'').length].join('|')}
@@ -1658,30 +1904,50 @@ function importarLugares(archivo){
     l.forEach(function(x){ids[x.id]=1;c[x.id]={id:+x.id,n:x.n,c:x.c,lat:+x.lat,lng:+x.lng,f:+x.f||0,d:x.d||'',foto:x.foto||''}});
     (window.PN_LUGARES||[]).forEach(function(x){if(!ids[x.id])c[x.id]=null});
     if(!escribirOk(CLAVE_LUG,c)){aviso('No hay espacio en este dispositivo para tantas fotos.');return}
-    limpiarPublicados();recargarLugares();render();aviso(l.length+' lugares importados.');
+    limpiarPublicados();recargarLugares();render();aviso(l.length+' lugares importados como cambios locales sin publicar.');
   };
   fr.readAsText(archivo);
 }
+// La importación reemplaza la lista local completa; se valida antes de modificarla para no perder datos por un archivo inválido.
+function importarCaminos(archivo){
+  if(!permitido())return;
+  var fr=new FileReader();fr.onload=function(){
+    var l;try{l=JSON.parse(fr.result);if(l&&!Array.isArray(l))l=l.caminos}catch(e){l=null}
+    var ids={};
+    if(!Array.isArray(l)||!l.every(function(x){if(!camValido(x)||ids[x.id])return false;ids[x.id]=true;return true})){
+      aviso('El archivo contiene caminos inválidos o identificadores repetidos. No se importó.');return;
+    }
+    var c={};l.forEach(function(x){c[x.id]={id:+x.id,n:x.n.trim(),pts:x.pts.map(function(q){var p={lat:q.lat,lng:q.lng,f:q.f};if(q.t)p.t=q.t;return p})}});
+    (window.PN_CAMINOS||[]).forEach(function(x){if(!ids[x.id])c[x.id]=null});
+    if(!escribirOk(CLAVE_CAM,c)){aviso('No hay espacio para importar los caminos.');return}
+    limpiarCaminosPublicados();recargarCaminos();aviso(l.length+' caminos importados como cambios locales sin publicar.');
+  };fr.onerror=function(){aviso('No se pudo leer el archivo.')};fr.readAsText(archivo);
+}
 var FORMULARIOS={
-  // Inicio de sesión simulado: busca la cuenta en USUARIOS (datos.js); su rol es el que vale (H6, RF-23).
-  login:function(f){
-    var u=f.u.value.trim().toLowerCase(), p=f.p.value;
-    var cuenta=USUARIOS.filter(function(x){return x.u===u&&x.p===p})[0];
-    if(!cuenta){S.lu=f.u.value;S.err='Usuario o contraseña incorrectos. Revísalos e inténtalo de nuevo.';render();var er=$('.err');if(er){er.setAttribute('tabindex','-1');er.focus()}return}
-    S.user={n:cuenta.n,rol:cuenta.rol,u:cuenta.u};S.recordada=true;escribir(SESION,S.user);S.err='';S.lu='';to('home',true);
+  camino:async function(f){
+    if(!permitido()||!S.cm)return;if(!puede('caminos')){aviso('No tienes permiso para publicar caminos.');return}
+    var c=S.cm;c.n=f.n.value.trim();
+    if(!c.n||c.pts.length<2){c.err=!c.n?'Escribe el nombre del camino.':'Marca al menos dos puntos.';render();return}
+    var cambios=cambiosCam(),id=c.id||Date.now();if(!c.id)while(cambios[id]||(window.PN_CAMINOS||[]).some(function(x){return +x.id===id}))id++;c.id=id;
+    cambios[id]={id:id,n:c.n,pts:c.pts};
+    if(!escribirOk(CLAVE_CAM,cambios)){c.err='No se pudo guardar en este dispositivo.';render();return}
+    var publicado=false;
+    try{await SERVICIO.guardarCamino(cambios[id]);publicado=true;await actualizarPublicos();cambios=cambiosCam();delete cambios[id];escribir(CLAVE_CAM,cambios);recargarCaminos();S.cm=null;to('gestcaminos',true);aviso('Camino publicado.')}
+    catch(e){c.err=publicado?'El camino se publicó, pero no pudimos actualizar la lista. Reintenta.':'No se pudo confirmar la publicación. El borrador está guardado en este dispositivo.';render()}
   },
   // Crear o editar un evento: valida y pasa al resumen (todavía no se guarda).
-  // Guardar un lugar: en este dispositivo, al instante. Sin nombre o sin ubicación no se guarda.
-  lugar:function(f){
-    if(!permitido())return;
+  // Conservar el borrador antes de publicar para que un fallo de red no descarte la foto o la ubicación.
+  lugar:async function(f){
+    if(!permitido())return;if(!puede('lugares')){aviso('No tienes permiso para publicar lugares.');return}
     var l=S.lf;
     l.n=f.n.value.trim();l.c=f.c.value;l.f=+f.f.value;l.d=f.d.value.trim();
     if(!l.n||l.lat==null){l.err=!l.n?'Escribe el nombre del lugar.':'Marca dónde está: usa tu ubicación o toca el mapa.';render();var er=$('.err');if(er){er.tabIndex=-1;er.focus()}return}
-    var id=l.id||Date.now(), c=cambiosLug();
+    var nuevo=!l.id,id=l.id||Date.now(), c=cambiosLug();l.id=id;
     c[id]={id:id,n:l.n,c:l.c,lat:l.lat,lng:l.lng,f:l.f,d:l.d,foto:l.foto};
     if(!escribirOk(CLAVE_LUG,c)){l.err='No hay espacio en este dispositivo para la foto. Quita la foto o exporta y publica los lugares.';render();return}
-    recargarLugares();var nuevo=!l.id;S.lf=null;S.lf0=null;
-    to('gestlugares',true);aviso(nuevo?'Lugar guardado: ya aparece en el mapa.':'Cambios guardados.');
+    var publicado=false;
+    try{await SERVICIO.guardarLugar(c[id]);publicado=true;await actualizarPublicos();c=cambiosLug();delete c[id];escribir(CLAVE_LUG,c);recargarLugares();S.lf=null;S.lf0=null;to('gestlugares',true);aviso(nuevo?'Lugar publicado.':'Cambios publicados.')}
+    catch(e){l.err=publicado?'El lugar se publicó, pero no pudimos actualizar la lista. Reintenta.':'No se pudo confirmar la publicación. El borrador está guardado en este dispositivo.';render()}
   },
   evento:function(f){
     var e=S.ed;
@@ -1716,10 +1982,12 @@ function copiar(e){
   var t=e.target;
   if(t.dataset.ed&&S.ed)S.ed[t.dataset.ed]=t.value;
   if(t.dataset.lf&&S.lf)S.lf[t.dataset.lf]=t.dataset.lf==='f'?+t.value:t.value;
+  if(t.dataset.cm&&S.cm)S.cm[t.dataset.cm]=t.dataset.cm==='f'?+t.value:t.value;
   if(e.type==='change'&&t.id==='lffoto'&&t.files&&t.files[0]&&S.lf){
     leerFoto(t.files[0],function(u){if(!u){aviso('No pudimos leer esa foto.');return}if(S.lf){S.lf.foto=u;render()}});
   }
   if(e.type==='change'&&t.id==='implug'&&t.files&&t.files[0])importarLugares(t.files[0]);
+  if(e.type==='change'&&t.id==='impcam'&&t.files&&t.files[0])importarCaminos(t.files[0]);
   if(t.dataset.loc==='l'&&esPersonal()){S.loc.l=+t.value;render();var sl=$('[data-loc="l"]');if(sl)sl.focus()}
   else if(t.dataset.loc&&esPersonal()){
     S.loc.dur=+t.value;
@@ -1774,4 +2042,13 @@ if(ESCRITORIO.addEventListener)ESCRITORIO.addEventListener('change',render);
 restaurar();
 history.replaceState({s:S.screen},'');
 render();
+if(SERVICIO&&SERVICIO.disponible()){
+  var cachePublicos=leer(CLAVE_PUBLICOS);
+  if(cachePublicos&&Array.isArray(cachePublicos.lugares)&&Array.isArray(cachePublicos.caminos)&&Array.isArray(cachePublicos.eventos)){
+    aplicarPublicos(cachePublicos);render();
+  }
+  SERVICIO.escuchar(cambioSesion);
+  actualizarPublicos().catch(function(){/* Se conservan los últimos datos descargados y los borradores locales. */});
+  SERVICIO.vigilarPublicados(actualizarPublicos);
+}
 })();

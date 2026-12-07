@@ -53,6 +53,7 @@ function pinIcono(clase){return L.divIcon({className:'lpin '+clase,html:'<span><
  *   ruta       {pts} línea de la ruta                origen, destino  [lat,lng]
  *   marca      [lat,lng] marcador arrastrable (formulario de lugar)          alMarca([lat,lng])
  *   alTocar([lat,lng])  toque en el mapa vacío
+ *   caminos, cadena  caminos guardados y puntos en edición; alCamino(id), alPunto(punto)
  *   yo         {lat,lng,acc} posición GPS (también se actualiza sola con moverYo)
  */
 function colocar(hueco,c){
@@ -69,6 +70,23 @@ function colocar(hueco,c){
     if(cfg.alLugar)m.on('click',function(){cfg.alLugar(p.id)});
     lim.push([p.lat,p.lng]);
   });
+  (cfg.caminos||[]).forEach(function(c){
+    var puntos=c.pts.map(function(q){return [q.lat,q.lng]});
+    L.polyline(puntos,{color:'#7C3AED',weight:4,dashArray:'6 5',interactive:!!cfg.alCamino}).addTo(capa)
+      .on('click',function(e){if(cfg.alCamino){L.DomEvent.stopPropagation(e);cfg.alCamino(c.id)}});
+    c.pts.forEach(function(q){
+      var marca=L.circleMarker([q.lat,q.lng],{radius:6,color:'#6D28D9',fillOpacity:.9,interactive:!!cfg.alPunto}).addTo(capa);
+      marca.bindTooltip('Piso '+q.f+(q.t==='puerta'?' · puerta':''));
+      if(cfg.alPunto)marca.on('click',function(e){L.DomEvent.stopPropagation(e);cfg.alPunto(q)});
+      lim.push([q.lat,q.lng]);
+    });
+  });
+  if(cfg.cadena&&cfg.cadena.length){
+    var cadena=cfg.cadena.map(function(q){return [q.lat,q.lng]});
+    L.polyline(cadena,{color:'#EA580C',weight:5,interactive:false}).addTo(capa);
+    cfg.cadena.forEach(function(q,i){L.circleMarker([q.lat,q.lng],{radius:5,color:'#EA580C',fillOpacity:1,interactive:false}).addTo(capa).bindTooltip('Punto '+(i+1)+' · piso '+q.f)});
+    lim=lim.concat(cadena);
+  }
   if(cfg.ruta){
     L.polyline(cfg.ruta.pts,{color:'#FFFFFF',weight:9,opacity:.9,interactive:false}).addTo(capa);
     L.polyline(cfg.ruta.pts,{color:'#006B60',weight:5,interactive:false}).addTo(capa);
@@ -86,6 +104,7 @@ function colocar(hueco,c){
       {paddingTopLeft:[30,cfg.margen[0]],paddingBottomRight:[30,cfg.margen[1]],maxZoom:19}:{padding:[30,30],maxZoom:19});
     else if(cfg.encuadre==='marca'&&cfg.marca)M.setView(cfg.marca,19);
     else if(cfg.encuadre==='lugares'&&lim.length>1)M.fitBounds(L.latLngBounds(lim),{padding:[30,30],maxZoom:18});
+    else if((cfg.encuadre==='caminos'||cfg.encuadre==='cadena')&&lim.length)M.fitBounds(L.latLngBounds(lim),{padding:[30,30],maxZoom:19});
     else M.fitBounds(L.latLngBounds(C.limite),{padding:[8,8]});
   }
   return true;
