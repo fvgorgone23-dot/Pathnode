@@ -259,7 +259,7 @@ async function actualizarRed(){
     if(consulta!==RED_CONSULTA)return;
     var cambio=JSON.stringify([RED_DATOS.puntos,RED_DATOS.conexiones,RED_DATOS.enlaces])!==JSON.stringify([red.puntos,red.conexiones,red.enlaces]);
     RED_DATOS=red;RED_ESTADO='disponible';red.descargado=Date.now();escribir('pn_red_cache',red);
-    if(cambio){RED_GRAFO=null;if(S.screen==='nav'){buildSteps();S.pos=0;S.step=0;S.llego=false;render()}}
+    if(cambio){RED_GRAFO=null;ultReintentoInterior=null;if(S.screen==='nav'){buildSteps();S.pos=0;S.step=0;S.llego=false;render()}}
     var activo=document.activeElement;
     if(S.screen==='gestred'&&!S.modal&&!(activo&&activo.matches('input,textarea,select')))render();
   }catch(e){if(consulta===RED_CONSULTA)RED_ESTADO='no disponible';throw e}
@@ -414,7 +414,7 @@ var RUTA=null, ESTADO_RUTA='esperando';
 var VEL=70;
 function origenLL(){
   var o=S.origin||{t:'aqui'};
-  if(o.t==='aqui')return GPS.pos?[GPS.pos.lat,GPS.pos.lng]:null;
+  if(o.t==='aqui')return gpsFresco()?[GPS.pos.lat,GPS.pos.lng]:null;
   if(o.t==='mapa')return o.ll||null;
   var l=lugById(o.id);return l?[l.lat,l.lng]:null;
 }
@@ -552,7 +552,7 @@ function alMoverse(){
  * (como mucho cada 5 s). Llega cuando está a menos de 12 m del destino con una lectura de ±25 m o mejor, o cuando la
  * proyección alcanza el final de la ruta.
  */
-var ultRuta=0;
+var ultRuta=0,ultReintentoInterior=null;
 function actualizarGuia(){
   if(!GPS.pos)return;
   var p=[GPS.pos.lat,GPS.pos.lng], cambio=false;
@@ -561,6 +561,13 @@ function actualizarGuia(){
   if(!GEO.enCampus(p)){S.sel=selPorDefecto();to('partida',true);aviso('Estás fuera del campus: elige desde dónde sales.');return}
   if(S.track!=='activo'){S.track='activo';cambio=true}
   if(!RUTA){if(ESTADO_RUTA!=='esperando'&&Date.now()-ultRuta<5000)return;buildSteps();S.pos=0;S.step=0;ultRuta=Date.now();render();return}
+  // Una primera lectura GPS puede caer fuera del contorno del edificio por pocos metros. Si después entra en él,
+  // intentar otra vez permite incorporar los puntos interiores sin esperar una desviación mayor de 25 m.
+  if(!RUTA.interior.some(Boolean)&&Date.now()-ultRuta>5000&&(!ultReintentoInterior||GEO.dist(p,ultReintentoInterior)>5)&&window.PN_CAMPUS.edificios.some(function(e){
+    return GEO.dentro(p,e.p)&&RED_DATOS.puntos.some(function(n){return n.piso===pisoOrigen()&&GEO.dist(p,[n.lat,n.lng])<=30&&GEO.dentro([n.lat,n.lng],e.p)});
+  })){
+    ultReintentoInterior=p;ultRuta=Date.now();buildSteps();S.pos=0;S.step=0;S.llego=false;render();return;
+  }
   // Con barómetro, solo los tramos del piso en que está (en 2D los pasillos de pisos distintos se superponen). Si la ruta
   // no toca ese piso (barómetro mal calibrado), se proyecta sin filtro: si no, recalcularía la ruta cada 5 s.
   var pr=PISO.on&&PISO.n!=null?GEO.proyectar(RUTA,p,S.pos,PISO.n):null;
@@ -1579,6 +1586,7 @@ function reintentar(){
 // La AR es la vista de arranque (2026-11-18): la primera vez pasa por el tutorial y el permiso de cámara antes de la guía
 // (S.retorno='nav'). Con la cámara ya rechazada no se insiste: la guía abre en el mapa y "Guía AR" sigue disponible.
 function ruta(reemplazar){
+  ultReintentoInterior=null;
   buildSteps();S.pos=0;S.step=0;S.hold=4;S.esperaLleg=0;S.llego=false;ultRuta=Date.now();tEsperaGPS=Date.now();
   if(!ESCRITORIO.matches&&S.modo==='ar'&&(!leer(TUTO)||S.cam===null)){S.retorno='nav';S.tutVuelta=null;entrarAR(reemplazar);return}
   if(modo()==='ar')seguimiento();
