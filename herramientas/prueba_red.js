@@ -30,6 +30,17 @@ assert.equal(RED.ruta(grafo,'punto:destino','punto:pared'),null);
 assert.equal(RED.ruta(RED.crear(campus,datos,'v2'),'osm:0','punto:destino'),null);
 const sinEscalera={puntos,conexiones:conexiones.filter(c=>c.tipo!=='escalera'),enlaces};
 assert.equal(RED.ruta(RED.crear(campus,sinEscalera,'v1'),'osm:0','punto:destino'),null);
+const automatico=RED.crear(campus,{puntos,conexiones,enlaces:[]},'v1',{enlacesAutomaticos:true});
+const rutaAutomatica=RED.ruta(automatico,'punto:destino','osm:0');
+assert.ok(rutaAutomatica&&rutaAutomatica.tramos.includes('enlace_osm_aproximado'),'detecta una puerta sobre OSM sin guardar un enlace');
+assert.ok(rutaAutomatica.tramos.includes('escalera'),'el cambio de piso sigue necesitando una conexión revisada');
+assert.equal(RED.ruta(RED.crear(campus,sinEscalera,'v1',{enlacesAutomaticos:true}),'osm:0','punto:destino'),null);
+const deshabilitado={...enlaces[0],estado:'deshabilitada'};
+assert.equal(RED.ruta(RED.crear(campus,{puntos,conexiones,enlaces:[deshabilitado]},'v1',{enlacesAutomaticos:true}),'osm:0','punto:destino'),null,
+  'una conexión deshabilitada no se reconstruye automáticamente');
+const puertaLejana={...puntos[0],lat:8.2971};
+assert.equal(RED.ruta(RED.crear(campus,{puntos:[puertaLejana],conexiones:[],enlaces:[]},'v1',{enlacesAutomaticos:true}),'osm:0','punto:puerta'),null,
+  'no se enlaza una puerta alejada de OSM');
 assert.equal(RED.versionMapa(campus),RED.versionMapa(JSON.parse(JSON.stringify(campus))));
 assert.notEqual(RED.versionMapa(campus),RED.versionMapa({nodos:campus.nodos,vias:[]}));
 const puerta2={id:'puerta2',lat:8.29701,lng:-62.7108,piso:0,tipo:'puerta'};
@@ -48,8 +59,11 @@ const interior=pos=>pos[0]>8.297005;
 const edificio=[{p:[]}];
 const trazada=RED.rutaUbicaciones(grafo,[8.297,-62.711],0,[8.297045,-62.7109],1,edificio,interior);
 assert.ok(trazada&&trazada.pisos.includes(1)&&trazada.esc.includes(true));
+const trazadaAproximada=RED.rutaUbicaciones(automatico,[8.297,-62.711],0,[8.297045,-62.7109],1,edificio,interior);
+assert.ok(trazadaAproximada&&trazadaAproximada.aproximados.some(Boolean),'se marca el tramo automático para informar y distinguirlo en el mapa');
 const salida=RED.rutaUbicaciones(grafo,[8.297045,-62.7109],1,[8.297,-62.711],0,edificio,interior);
 assert.ok(salida&&salida.pisos.includes(1)&&salida.esc.includes(true),'desde el interior usa la escalera y sale a OSM');
+assert.deepEqual(salida.pts[0],[puntos[4].lat,puntos[4].lng],'la salida parte del punto interior más cercano que permite llegar');
 assert.ok(GEO.pasos(trazada,{f:1}).some(p=>/escalera|sube/i.test(p.t)), 'la guía conserva la indicación de la escalera');
 assert.notDeepEqual(trazada.pts[trazada.pts.length-1],[8.297045,-62.7109],
   'el tramo desde la red hasta el destino no debe inventarse');

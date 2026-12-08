@@ -112,7 +112,9 @@ function colocar(hueco,c){
   }
   if(cfg.ruta){
     L.polyline(cfg.ruta.pts,{color:'#FFFFFF',weight:9,opacity:.9,interactive:false}).addTo(capa);
-    L.polyline(cfg.ruta.pts,{color:'#006B60',weight:5,interactive:false}).addTo(capa);
+    cfg.ruta.pts.slice(1).forEach(function(p,i){L.polyline([cfg.ruta.pts[i],p],{
+      color:cfg.ruta.aproximados&&cfg.ruta.aproximados[i]?'#B45309':'#006B60',weight:5,
+      dashArray:cfg.ruta.aproximados&&cfg.ruta.aproximados[i]?'5 5':null,interactive:false}).addTo(capa)});
   }
   if(cfg.origen)L.marker(cfg.origen,{icon:icono('origen','',18),interactive:false}).addTo(capa);
   if(cfg.destino)L.marker(cfg.destino,{icon:pinIcono('destino'),interactive:false}).addTo(capa);
