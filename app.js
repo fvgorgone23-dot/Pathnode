@@ -1118,21 +1118,21 @@ var PANTALLAS={
     var p=S.place, s=S.steps[S.step], ar=modo()==='ar';
     if(ESTADO_RUTA==='sin ruta')return '<section class="screen">'+header('Ruta no disponible','partida')+'<div class="body"><p role="status">No encontramos una red conectada para este recorrido. Puede faltar una puerta, escalera o conexión revisada.</p>'+mapBox('ruta')+btn('soft','to','partida','Cambiar inicio','arrow-r')+'</div></section>';
     if(!ESCRITORIO.matches){
-      var dist=RUTA?'<b><i id="sim-m">'+restante()+'</i> m</b><span><i id="sim-min">'+minutos(restante())+'</i> min</span>':'<b>…</b><span>calculando</span>';
+      var dist=RUTA?'<b><i id="sim-m">'+restante()+'</i> m</b><span>de ruta · <i id="sim-min">'+minutos(restante())+'</i> min</span>':'<b>…</b><span>calculando</span>';
       var prec=modoGPS()&&GPS.pos?'<small class="prec">GPS ±<i id="sim-acc">'+GPS.pos.acc+'</i> m</small>':'';
       return '<section class="screen nav full">'+(ar?arBox(s,true):mapBox('ruta'))+
         '<div class="sobre arriba">'+headerModo(atrasRuta(),'Volver','Guía paso a paso',true)+
-          '<div class="inst" role="status" aria-live="polite">'+ic(s.i)+'<div><b>'+s.t+'</b><small id="sim-d">'+subPaso(S.step)+'</small><small>'+(RUTA&&RUTA.soloExterior?'Solo recorrido exterior. La salida y el acceso al destino no están verificados.':RUTA&&RUTA.aproximados.some(Boolean)?'Conexión a OSM por cercanía, sin verificar. Comprueba que puedes pasar.':'Accesos sin verificar; los tramos OSM pueden no estar revisados en campo.')+(RED_ESTADO!=='disponible'?' Datos locales, pueden estar desactualizados.':'')+'</small></div></div></div>'+
+          '<div class="inst" role="status" aria-live="polite">'+ic(s.i)+'<div><b>'+s.t+'</b><small id="sim-d">'+subPaso(S.step)+'</small><small>'+(RUTA&&RUTA.soloExterior?'Solo recorrido exterior. Los accesos no están verificados.':RUTA&&RUTA.aproximados.some(Boolean)?'Conexión a OSM por cercanía, sin verificar. Comprueba que puedes pasar.':'Los accesos a la ruta no están verificados.')+' Los metros no incluyen los accesos.'+(RED_ESTADO!=='disponible'?' Datos locales, pueden estar desactualizados.':'')+'</small></div></div></div>'+
         '<div class="sobre abajo">'+etiquetaPiso(p)+'<div class="meta"><div class="t"><b>'+esc(p.n)+'</b>'+prec+'</div><div class="d">'+dist+'</div></div></div></section>';
     }
     var cab=headerModo(atrasRuta(),'Volver','Guía paso a paso',true);
     // Sin ruta todavía (esperando la primera lectura del GPS) no hay distancia: "0 m" parecía que ya había llegado.
     var banner='<div class="banner"><div class="t"><b>'+esc(p.n)+'</b><span>'+esc(ubic(p.b,p.f))+'</span></div>'+
-      (RUTA?'<div class="d"><b><i id="sim-m">'+restante()+'</i> m</b><span>restantes · <i id="sim-min">'+minutos(restante())+'</i> min</span></div>':
+      (RUTA?'<div class="d"><b><i id="sim-m">'+restante()+'</i> m</b><span>de ruta · <i id="sim-min">'+minutos(restante())+'</i> min</span></div>':
         '<div class="d"><b>…</b><span>calculando ruta</span></div>')+'</div>';
     // Qué es real en esta guía: el GPS (con su precisión) o la simulación del recorrido desde una partida elegida.
     var nota=(modoGPS()?(GPS.pos?'Siguiendo tu GPS · precisión ±<i id="sim-acc">'+GPS.pos.acc+'</i> m':'Buscando tu GPS…'):
-      ar&&camEnVivo()?'Recorrido simulado desde '+esc(nombreOrigen())+' a ritmo de caminata.':'Simulación: el recorrido avanza automáticamente.')+(RUTA&&RUTA.soloExterior?' Solo recorrido exterior. La salida y el acceso al destino no están verificados.':RUTA&&RUTA.aproximados.some(Boolean)?' Conexión a OSM por cercanía, sin verificar. Comprueba que puedes pasar.':' Accesos sin verificar; los tramos OSM pueden no estar revisados en campo.')+(RED_ESTADO!=='disponible'?' Los datos locales pueden estar desactualizados.':'');
+      ar&&camEnVivo()?'Recorrido simulado desde '+esc(nombreOrigen())+' a ritmo de caminata.':'Simulación: el recorrido avanza automáticamente.')+(RUTA&&RUTA.soloExterior?' Solo recorrido exterior. Los accesos no están verificados.':RUTA&&RUTA.aproximados.some(Boolean)?' Conexión a OSM por cercanía, sin verificar. Comprueba que puedes pasar.':' Los accesos a la ruta no están verificados.')+' Los metros no incluyen los accesos.'+(RED_ESTADO!=='disponible'?' Los datos locales pueden estar desactualizados.':'');
     return '<section class="screen nav'+(ar?'':' np')+'">'+cab+'<p class="simulation-note">'+nota+'</p>'+banner+(ar?arBox(s,true):mapBox('ruta'))+
       '<div class="inst" role="status" aria-live="polite">'+ic(s.i)+'<div><b>'+s.t+'</b><small id="sim-d">'+subPaso(S.step)+'</small></div></div>'+
       '<div class="dots" role="img" aria-label="Indicación '+(S.step+1)+' de '+S.steps.length+'">'+S.steps.map(function(_,i){return '<i class="'+(i<=S.step?'on':'')+'"></i>'}).join('')+'</div></section>';

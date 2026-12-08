@@ -59,6 +59,8 @@ const interior=pos=>pos[0]>8.297005;
 const edificio=[{p:[]}];
 const trazada=RED.rutaUbicaciones(grafo,[8.297,-62.711],0,[8.297045,-62.7109],1,edificio,interior);
 assert.ok(trazada&&trazada.pisos.includes(1)&&trazada.esc.includes(true));
+assert.deepEqual(trazada.pts[0],campus.nodos[0],'se usa el punto exterior más cercano desde el que existe una ruta');
+assert.deepEqual(trazada.pts.at(-1),[puntos[4].lat,puntos[4].lng],'no se termina en la puerta cuando existe un punto más próximo al destino');
 const trazadaAproximada=RED.rutaUbicaciones(automatico,[8.297,-62.711],0,[8.297045,-62.7109],1,edificio,interior);
 assert.ok(trazadaAproximada&&trazadaAproximada.aproximados.some(Boolean),'se marca el tramo automático para informar y distinguirlo en el mapa');
 const salida=RED.rutaUbicaciones(grafo,[8.297045,-62.7109],1,[8.297,-62.711],0,edificio,interior);

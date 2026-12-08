@@ -129,22 +129,34 @@ function rutaEntre(g,origenes,destinos){
 function rutaUbicaciones(g,origen,pisoOrigen,destino,pisoDestino,edificios,dentro){
   // Una partida y un destino coincidentes no justifican inventar un rodeo entre dos candidatos cercanos.
   if(pisoOrigen===pisoDestino&&distancia(origen,destino)<1)return null;
-  function candidatos(pos,f){
+  function candidatos(pos,f,permitirExterior){
     var zonas=edificios.filter(function(e){return dentro(pos,e.p)});
-    return Object.keys(g.nodos).map(function(id){var n=g.nodos[id];return {id:id,n:n,distancia:distancia(pos,n.pos)}})
+    var cercanos=Object.keys(g.nodos).map(function(id){var n=g.nodos[id];return {id:id,n:n,distancia:distancia(pos,n.pos)}})
       .filter(function(c){
         if(c.n.piso!==f||c.distancia>30||!g.ady[c.id].length)return false;
-        if(zonas.length)return c.id.indexOf('punto:')===0&&zonas.some(function(e){return dentro(c.n.pos,e.p)});
-        return c.id.indexOf('osm:')===0||c.id.indexOf('enlace:')===0;
+        return true;
       });
+    var interiores=cercanos.filter(function(c){return c.id.indexOf('punto:')===0&&zonas.some(function(e){return dentro(c.n.pos,e.p)})});
+    if(zonas.length&&(interiores.length||!permitirExterior))return interiores;
+    return cercanos.filter(function(c){return c.id.indexOf('osm:')===0||c.id.indexOf('enlace:')===0});
   }
-  var inicios=candidatos(origen,pisoOrigen),finales=candidatos(destino,pisoDestino),elegido=null;
-  // Dentro de un edificio, no se debe saltar un pasillo real solo porque el punto de salida quede cerca en línea recta.
-  // Se prueba cada inicio por cercanía hasta encontrar uno que tenga un recorrido completo al destino.
-  if(edificios.some(function(e){return dentro(origen,e.p)})){
-    inicios.sort(function(a,b){return a.distancia-b.distancia});
-    for(var j=0;j<inicios.length&&!elegido;j++)elegido=rutaEntre(g,[inicios[j]],finales);
-  }else elegido=rutaEntre(g,inicios,finales);
+  var inicios=candidatos(origen,pisoOrigen,true),finales=candidatos(destino,pisoDestino,false),elegido=null;
+  // Antes se minimizaba la longitud del tramo dibujado y se podían saltar 30 m en cada extremo.
+  // Se prueba primero el destino y la partida más cercanos que tengan un recorrido completo entre sí.
+  inicios.sort(function(a,b){return a.distancia-b.distancia});finales.sort(function(a,b){return a.distancia-b.distancia});
+  var componentes={},grupo=0;
+  Object.keys(g.nodos).forEach(function(id){
+    if(componentes[id]!==undefined)return;
+    var pila=[id];componentes[id]=grupo;
+    while(pila.length){g.ady[pila.pop()].forEach(function(e){if(componentes[e.hasta]===undefined){componentes[e.hasta]=grupo;pila.push(e.hasta)}})}
+    grupo++;
+  });
+  for(var j=0;j<finales.length&&!elegido;j++){
+    for(var k=0;k<inicios.length&&!elegido;k++){
+      if(inicios[k].id!==finales[j].id&&componentes[inicios[k].id]===componentes[finales[j].id])
+        elegido=rutaEntre(g,[inicios[k]],[finales[j]]);
+    }
+  }
   if(!elegido||elegido.nodos.length<2)return null;
   var pts=elegido.nodos.map(function(n){return n.pos}),pisos=elegido.nodos.map(function(n){return n.piso}),acum=[0],esc=[],puerta=[],interior=[];
   elegido.nodos.forEach(function(n,i){
@@ -152,7 +164,8 @@ function rutaUbicaciones(g,origen,pisoOrigen,destino,pisoDestino,edificios,dentr
     if(i){var tramo=elegido.tramos[i-1];esc.push(tramo==='escalera'||tramo==='steps');acum.push(acum[i-1]+distancia(pts[i-1],pts[i])+Math.abs(pisos[i]-pisos[i-1])*3.5)}
   });
   return {pts:pts,acum:acum,total:acum[acum.length-1],esc:esc,pisos:pisos,puerta:puerta,interior:interior,
-    aproximados:elegido.tramos.map(function(t){return t==='enlace_osm_aproximado'}),pisoFin:pisos[pisos.length-1],recta:false};
+    aproximados:elegido.tramos.map(function(t){return t==='enlace_osm_aproximado'}),distanciaOrigen:elegido.distanciaOrigen,
+    distanciaDestino:elegido.distanciaDestino,pisoFin:pisos[pisos.length-1],recta:false};
 }
 // Cuando falta la red interior, se muestra solo el tramo exterior, sin inventar una puerta o escalera.
 function rutaExterior(g,origen,destino){
