@@ -52,10 +52,38 @@ async function guardarLugar(x){
   resultado(await c.from('lugares_pathnode').upsert({id:x.id,nombre:x.n,categoria:x.c,lat:x.lat,lng:x.lng,piso:x.f,descripcion:x.d||'',foto:foto}).select('id').single());
 }
 async function guardarCamino(x){resultado(await exigir().from('caminos_pathnode').upsert({id:x.id,nombre:x.n,puntos:x.pts}).select('id').single())}
+// Las tablas nuevas se consultan aparte durante la transición: un servidor aún sin migrar no debe impedir leer lugares.
+// El número de versión evita sobrescribir cambios de otra persona sin detectarlos.
+async function leerRed(){
+  var r=resultado(await exigir().rpc('red_publica_pathnode'));
+  if(!r||!Array.isArray(r.puntos)||!Array.isArray(r.conexiones)||!Array.isArray(r.enlaces))throw new Error('La red recibida está incompleta');
+  return r;
+}
+async function crearElementoRed(tabla,datos){
+  if(['puntos_red_pathnode','conexiones_red_pathnode','enlaces_osm_pathnode'].indexOf(tabla)<0)throw new Error('Tabla de red inválida');
+  return resultado(await exigir().from(tabla).insert(datos).select('*').single());
+}
+async function buscarElementoRed(tabla,id){
+  if(['puntos_red_pathnode','conexiones_red_pathnode','enlaces_osm_pathnode'].indexOf(tabla)<0)throw new Error('Tabla de red inválida');
+  return resultado(await exigir().from(tabla).select('*').eq('id',id).maybeSingle());
+}
+async function cambiarElementoRed(tabla,id,version,datos){
+  if(['puntos_red_pathnode','conexiones_red_pathnode','enlaces_osm_pathnode'].indexOf(tabla)<0)throw new Error('Tabla de red inválida');
+  var fila=resultado(await exigir().from(tabla).update(datos).eq('id',id).eq('version',version).select('*').maybeSingle());
+  if(!fila)throw new Error('El registro cambió o ya no existe. Actualiza la lista y revisa tus cambios.');
+  return fila;
+}
+async function borrarElementoRed(tabla,id,version){
+  if(['puntos_red_pathnode','conexiones_red_pathnode','enlaces_osm_pathnode'].indexOf(tabla)<0)throw new Error('Tabla de red inválida');
+  var fila=resultado(await exigir().from(tabla).delete().eq('id',id).eq('version',version).select('id').maybeSingle());
+  if(!fila)throw new Error('El registro cambió o ya no existe. Actualiza la lista antes de eliminarlo.');
+  return fila;
+}
 async function guardarEvento(x,autor){resultado(await exigir().from('eventos_pathnode').upsert({id:x.id,autor:autor,nombre:x.n,tipo:x.t,lugar_id:x.l,fecha:x.fecha,hora:x.h,descripcion:x.d||''}).select('id').single())}
 async function usuarios(){return resultado(await exigir().rpc('usuarios_pathnode'))}
 async function guardarPerfil(p){resultado(await exigir().from('perfiles_pathnode').upsert(p).select('usuario_id').single())}
 async function borrar(tabla,id){resultado(await exigir().from(tabla).delete().eq('id',id).select('id').single())}
 window.PN_SERVICIO={disponible:disponible,publicados:publicados,vigilarPublicados:vigilarPublicados,perfil:perfil,entrar:entrar,salir:salir,escuchar:escuchar,
-  guardarLugar:guardarLugar,guardarCamino:guardarCamino,guardarEvento:guardarEvento,usuarios:usuarios,guardarPerfil:guardarPerfil,borrar:borrar};
+  guardarLugar:guardarLugar,guardarCamino:guardarCamino,guardarEvento:guardarEvento,usuarios:usuarios,guardarPerfil:guardarPerfil,borrar:borrar,
+  leerRed:leerRed,crearElementoRed:crearElementoRed,buscarElementoRed:buscarElementoRed,cambiarElementoRed:cambiarElementoRed,borrarElementoRed:borrarElementoRed};
 })();

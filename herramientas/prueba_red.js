@@ -1,0 +1,58 @@
+/* Prueba el cálculo con conexiones verificadas y con una versión conocida de OSM. */
+'use strict';
+const assert=require('node:assert/strict');
+const RED=require('../red.js');
+global.window=global;
+require('../campus.js');
+const GEO=require('../geo.js');
+const campus={nodos:[[8.297,-62.711],[8.297,-62.710]],vias:[['footway',[0,1]]]};
+const puntos=[
+  {id:'puerta',lat:8.29701,lng:-62.7109,piso:0,tipo:'puerta'},
+  {id:'cruce',lat:8.29702,lng:-62.7109,piso:0,tipo:'paso'},
+  {id:'callejon',lat:8.29703,lng:-62.7109,piso:0,tipo:'paso'},
+  {id:'escalera',lat:8.29702,lng:-62.7109,piso:1,tipo:'escalera'},
+  {id:'destino',lat:8.29704,lng:-62.7109,piso:1,tipo:'paso'},
+  {id:'pared',lat:8.297041,lng:-62.7109,piso:1,tipo:'paso'}
+];
+const conexion=(desde,hasta,tipo,estado='verificada')=>({desde,hasta,tipo,estado});
+const conexiones=[conexion('puerta','cruce','pasillo'),conexion('cruce','callejon','pasillo'),
+  conexion('cruce','escalera','escalera'),conexion('escalera','destino','pasillo'),
+  conexion('destino','pared','pasillo','pendiente')];
+const enlaces=[{punto:'puerta',mapa_version:'v1',lat_a:8.297,lng_a:-62.711,
+  lat_b:8.297,lng_b:-62.710,estado:'verificada'}];
+const datos={puntos,conexiones,enlaces};
+const grafo=RED.crear(campus,datos,'v1');
+const ruta=RED.ruta(grafo,'osm:0','punto:destino');
+assert.ok(ruta);
+assert.ok(ruta.tramos.includes('enlace_osm')&&ruta.tramos.includes('escalera'));
+assert.ok(!ruta.nodos.some(n=>n.id==='punto:callejon'));
+assert.equal(RED.ruta(grafo,'punto:destino','punto:pared'),null);
+assert.equal(RED.ruta(RED.crear(campus,datos,'v2'),'osm:0','punto:destino'),null);
+const sinEscalera={puntos,conexiones:conexiones.filter(c=>c.tipo!=='escalera'),enlaces};
+assert.equal(RED.ruta(RED.crear(campus,sinEscalera,'v1'),'osm:0','punto:destino'),null);
+assert.equal(RED.versionMapa(campus),RED.versionMapa(JSON.parse(JSON.stringify(campus))));
+assert.notEqual(RED.versionMapa(campus),RED.versionMapa({nodos:campus.nodos,vias:[]}));
+const puerta2={id:'puerta2',lat:8.29701,lng:-62.7108,piso:0,tipo:'puerta'};
+const dosPuertas=RED.crear(campus,{puntos:[puntos[0],puerta2],conexiones:[],enlaces:[enlaces[0],{...enlaces[0],punto:'puerta2'}]},'v1');
+const entrePuertas=RED.ruta(dosPuertas,'punto:puerta','punto:puerta2');
+assert.ok(entrePuertas.total<20,'dos puertas en el mismo segmento no deben rodear sus extremos');
+const alternativa=RED.rutaEntre(grafo,[{id:'punto:pared',distancia:0},{id:'punto:cruce',distancia:4}],
+  [{id:'punto:destino',distancia:1}]);
+assert.ok(alternativa&&alternativa.nodos[0].id==='punto:cruce','evita el candidato más cercano desconectado');
+assert.equal(RED.rutaEntre(grafo,[{id:'punto:pared',distancia:0}],[{id:'punto:destino',distancia:0}]),null);
+assert.ok(alternativa.tramos.includes('escalera'));
+const compartido=RED.rutaEntre(grafo,[{id:'punto:cruce',distancia:0},{id:'punto:puerta',distancia:2}],
+  [{id:'punto:cruce',distancia:0}]);
+assert.ok(compartido&&compartido.nodos.length>1,'un candidato compartido no oculta un tramo conectado');
+const interior=pos=>pos[0]>8.297005;
+const edificio=[{p:[]}];
+const trazada=RED.rutaUbicaciones(grafo,[8.297,-62.711],0,[8.297045,-62.7109],1,edificio,interior);
+assert.ok(trazada&&trazada.pisos.includes(1)&&trazada.esc.includes(true));
+assert.ok(GEO.pasos(trazada,{f:1}).some(p=>/escalera|sube/i.test(p.t)), 'la guía conserva la indicación de la escalera');
+assert.notDeepEqual(trazada.pts[trazada.pts.length-1],[8.297045,-62.7109],
+  'el tramo desde la red hasta el destino no debe inventarse');
+assert.equal(RED.rutaUbicaciones(grafo,[8.297,-62.711],0,[8.29704,-62.7109],2,edificio,interior),null,
+  'no cambia de piso cuando falta cobertura');
+assert.equal(RED.rutaUbicaciones(grafo,[8.297,-62.711],0,[8.297,-62.711],0,edificio,interior),null,
+  'no inventa un rodeo si la partida y el destino coinciden');
+console.log('Red: rutas completas, conexiones pendientes, pisos y versión de OSM comprobados.');

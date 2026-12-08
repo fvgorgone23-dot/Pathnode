@@ -4,6 +4,7 @@
   "private": true,
   "description": "Guía del campus UCAB Guayana: web (GitHub Pages) y app Android con Capacitor. Ver nativo/index.html.",
   "scripts": {
+    "test": "node herramientas/prueba_red_sql.js && node herramientas/prueba_red.js && node herramientas/prueba_app.js && node herramientas/prueba_sincronizacion_red.js && node herramientas/prueba_sw.js && node herramientas/prueba_geo.js && node herramientas/prueba_servicio.js && node herramientas/prueba_servicio_red.js && python herramientas/prueba_convertir_borradores.py",
     "android:sync": "cap sync android",
     "android:apk": "cap sync android && cd android && gradlew.bat assembleDebug"
   },
@@ -12,5 +13,9 @@
     "@capacitor/cli": "9.0.0",
     "@capacitor/core": "9.0.0",
     "@capgo/capacitor-barometer": "9.0.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.2",
+    "jsdom": "^31.0.1"
   }
 }

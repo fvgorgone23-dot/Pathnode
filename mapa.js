@@ -54,6 +54,9 @@ function pinIcono(clase){return L.divIcon({className:'lpin '+clase,html:'<span><
  *   marca      [lat,lng] marcador arrastrable (formulario de lugar)          alMarca([lat,lng])
  *   alTocar([lat,lng])  toque en el mapa vacío
  *   caminos, cadena  caminos guardados y puntos en edición; alCamino(id), alPunto(punto)
+ *   puntosRed  puntos individuales; alPuntoRed(id) abre su edición
+ *   conexionesRed  enlaces entre puntos, diferenciados según su estado de revisión
+ *   alSegmentoOsm(a,b) selecciona un tramo de la red base para revisar su enlace a una puerta
  *   yo         {lat,lng,acc} posición GPS (también se actualiza sola con moverYo)
  */
 function colocar(hueco,c){
@@ -80,6 +83,26 @@ function colocar(hueco,c){
       if(cfg.alPunto)marca.on('click',function(e){L.DomEvent.stopPropagation(e);cfg.alPunto(q)});
       lim.push([q.lat,q.lng]);
     });
+  });
+  (cfg.conexionesRed||[]).forEach(function(c){
+    var a=(cfg.puntosRed||[]).find(function(p){return p.id===c.desde}),b=(cfg.puntosRed||[]).find(function(p){return p.id===c.hasta});
+    if(!a||!b)return;
+    L.polyline([[a.lat,a.lng],[b.lat,b.lng]],{color:c.estado==='verificada'?'#0F766E':'#B45309',weight:4,
+      dashArray:c.estado==='verificada'?null:'5 5',interactive:false}).addTo(capa);
+  });
+  (cfg.puntosRed||[]).forEach(function(p){
+    var marca=L.circleMarker([p.lat,p.lng],{radius:7,color:p.tipo==='puerta'?'#0F766E':'#6D28D9',fillOpacity:.9,interactive:!!cfg.alPuntoRed}).addTo(capa);
+    marca.bindTooltip('Piso '+p.piso+' · '+p.tipo);
+    if(cfg.alPuntoRed)marca.on('click',function(e){L.DomEvent.stopPropagation(e);cfg.alPuntoRed(p.id)});
+    lim.push([p.lat,p.lng]);
+  });
+  if(cfg.alSegmentoOsm)C.vias.forEach(function(v){
+    for(var j=1;j<v[1].length;j++){
+      (function(a,b){if(!C.nodos[a]||!C.nodos[b])return;
+        L.polyline([C.nodos[a],C.nodos[b]],{color:'#0369A1',weight:8,opacity:.8}).addTo(capa)
+          .on('click',function(e){L.DomEvent.stopPropagation(e);cfg.alSegmentoOsm(C.nodos[a],C.nodos[b])});
+      })(v[1][j-1],v[1][j]);
+    }
   });
   if(cfg.cadena&&cfg.cadena.length){
     var cadena=cfg.cadena.map(function(q){return [q.lat,q.lng]});
