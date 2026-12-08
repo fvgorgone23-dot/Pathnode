@@ -48,6 +48,8 @@ const interior=pos=>pos[0]>8.297005;
 const edificio=[{p:[]}];
 const trazada=RED.rutaUbicaciones(grafo,[8.297,-62.711],0,[8.297045,-62.7109],1,edificio,interior);
 assert.ok(trazada&&trazada.pisos.includes(1)&&trazada.esc.includes(true));
+const salida=RED.rutaUbicaciones(grafo,[8.297045,-62.7109],1,[8.297,-62.711],0,edificio,interior);
+assert.ok(salida&&salida.pisos.includes(1)&&salida.esc.includes(true),'desde el interior usa la escalera y sale a OSM');
 assert.ok(GEO.pasos(trazada,{f:1}).some(p=>/escalera|sube/i.test(p.t)), 'la guía conserva la indicación de la escalera');
 assert.notDeepEqual(trazada.pts[trazada.pts.length-1],[8.297045,-62.7109],
   'el tramo desde la red hasta el destino no debe inventarse');
@@ -55,4 +57,8 @@ assert.equal(RED.rutaUbicaciones(grafo,[8.297,-62.711],0,[8.29704,-62.7109],2,ed
   'no cambia de piso cuando falta cobertura');
 assert.equal(RED.rutaUbicaciones(grafo,[8.297,-62.711],0,[8.297,-62.711],0,edificio,interior),null,
   'no inventa un rodeo si la partida y el destino coinciden');
+const exterior=RED.rutaExterior(RED.crear(campus,{puntos:[],conexiones:[],enlaces:[]},'v1'),[8.297,-62.711],[8.29704,-62.710]);
+assert.ok(exterior&&exterior.pts.length>=2,'sin puntos interiores se conserva el tramo de OSM');
+assert.deepEqual(exterior.pisos,[0,0],'no se inventa un cambio de piso');
+assert.notDeepEqual(exterior.pts[exterior.pts.length-1],[8.29704,-62.710],'el acceso al destino no se dibuja como verificado');
 console.log('Red: rutas completas, conexiones pendientes, pisos y versión de OSM comprobados.');

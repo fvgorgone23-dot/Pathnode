@@ -1,7 +1,7 @@
 /*
  * Red explícita para navegación: las conexiones interiores solo entran al grafo después de su revisión.
  * Los enlaces a OSM llevan la versión y los extremos del segmento; al cambiar el mapa se descartan hasta revisarlos.
- * No aproxima origen ni destino: quien llama debe proporcionar puntos de la red ya identificados.
+ * Los extremos cercanos son aproximaciones: nunca se dibujan como conexiones verificadas.
  */
 (function(raiz){
 'use strict';
@@ -125,7 +125,17 @@ function rutaUbicaciones(g,origen,pisoOrigen,destino,pisoDestino,edificios,dentr
   });
   return {pts:pts,acum:acum,total:acum[acum.length-1],esc:esc,pisos:pisos,puerta:puerta,interior:interior,pisoFin:pisos[pisos.length-1],recta:false};
 }
-var api={crear:crear,ruta:ruta,rutaEntre:rutaEntre,rutaUbicaciones:rutaUbicaciones,versionMapa:versionMapa};
+// Cuando falta la red interior, se muestra solo el tramo exterior, sin inventar una puerta o escalera.
+function rutaExterior(g,origen,destino){
+  var exterior={nodos:{},ady:{}};
+  Object.keys(g.nodos).forEach(function(id){
+    if(id.indexOf('osm:')!==0&&id.indexOf('enlace:')!==0)return;
+    exterior.nodos[id]=g.nodos[id];
+    exterior.ady[id]=g.ady[id].filter(function(e){return e.hasta.indexOf('osm:')===0||e.hasta.indexOf('enlace:')===0});
+  });
+  return rutaUbicaciones(exterior,origen,0,destino,0,[],function(){return false});
+}
+var api={crear:crear,ruta:ruta,rutaEntre:rutaEntre,rutaUbicaciones:rutaUbicaciones,rutaExterior:rutaExterior,versionMapa:versionMapa};
 raiz.PN_RED=api;
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

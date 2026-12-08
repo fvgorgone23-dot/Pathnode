@@ -30,6 +30,10 @@ assert.ok(w.document.querySelector('[data-redform="piso"]'),'el formulario solic
 w.__prueba.S.origin={t:'mapa',ll:[8.296344,-62.7119404]};
 w.__prueba.S.place={id:42,n:'Destino',lat:8.2967848,lng:-62.711615,f:2};
 w.__prueba.buildSteps();
+assert.equal(w.__prueba.estado(),'parcial','la red exterior sigue disponible sin puntos interiores');
+assert.match(w.__prueba.S.steps.at(-1).d,/no está verificada/,'el acceso final permanece sin verificar');
+w.__prueba.S.origin={t:'mapa',ll:[0,0]};
+w.__prueba.buildSteps();
 assert.equal(w.__prueba.estado(),'sin ruta');
 assert.match(w.__prueba.vistaNav(),/No encontramos una red conectada/,'no se muestra una ruta recta como si fuera segura');
 dom.window.close();
