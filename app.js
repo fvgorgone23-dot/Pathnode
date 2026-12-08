@@ -161,8 +161,7 @@ function recargarLugares(){
  * Caminos interiores (puntos intermedios, 2026-12-03): pasillos, puertas y escaleras que OSM no tiene. Mismo esquema que
  * los lugares: publicados en Supabase (caminos.js es el respaldo inicial) + cambios de este dispositivo en localStorage
  * (CLAVE_CAM = {id: camino | null}; null = borrado). Al guardar se publican con servicio.js.
- * recargarCaminos() le pasa la lista combinada a geo.js, que suma sus puntos a la red de rutas (ver "Caminos interiores"
- * en geo.js; formato en caminos.js).
+ * Se conservan para recuperar y convertir datos anteriores; la navegación actual usa únicamente la red de red.js.
  */
 var CLAVE_CAM='pn_caminos_cambios';
 function cambiosCam(){var c=leer(CLAVE_CAM);return c&&typeof c==='object'&&!Array.isArray(c)?c:{}}
@@ -1228,7 +1227,6 @@ var PANTALLAS={
       '<p class="note" style="margin:4px 0 8px">Crea cada lugar con tu GPS o tocando el mapa. Al guardar se publica para todos; si falla, el borrador queda en este dispositivo.'+(pend?' <b>'+pend+' cambio'+(pend===1?'':'s')+' sin publicar.</b>':'')+'</p>'+
       mapBox('admin','admin')+
       '<div class="acciones">'+btn('soft','abrirred','','Puntos y conexiones','arrow-r')+'</div>'+
-      '<div class="acciones">'+btn('soft','to','gestcaminos','Caminos interiores','arrow-r')+'</div>'+
       '<div class="two acciones">'+btn('soft','exportlug','','Exportar','arrow-r')+'<label class="btn btn-soft">Importar<input type="file" id="implug" accept="application/json,.json" hidden></label></div>'+
       '<div class="list fabpad">'+(todos.length?todos.map(function(p){
         return '<button class="li" data-a="editlug" data-v="'+p.id+'">'+(p.foto?'<img class="tl foto" src="'+esc(p.foto)+'" alt="">':'<span class="tl">'+ic(p.k)+'</span>')+
