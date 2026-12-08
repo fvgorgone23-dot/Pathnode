@@ -94,6 +94,9 @@ button,input,select,textarea{font-family:inherit}
 .li .tx{flex:1;min-width:0}
 .li b{display:block;font-size:0.96875rem}
 .li small{display:block;color:var(--ink2);font-size:0.8125rem}
+.li.red-item{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.red-item .tx{grid-column:1 / -1}
+.red-item .btn{min-width:0}
 .li>.ic{width:18px;height:18px;color:#5B6975}
 .li.off{cursor:default;opacity:1;outline:1px dashed var(--outline);outline-offset:-1px}
 .none{text-align:center;color:var(--ink2);padding:30px 10px}
