@@ -128,6 +128,7 @@ function colocar(hueco,c){
     if(cfg.encuadre==='ruta'&&cfg.ruta)M.fitBounds(L.latLngBounds(cfg.ruta.pts),cfg.margen?
       {paddingTopLeft:[30,cfg.margen[0]],paddingBottomRight:[30,cfg.margen[1]],maxZoom:19}:{padding:[30,30],maxZoom:19});
     else if(cfg.encuadre==='marca'&&cfg.marca)M.setView(cfg.marca,19);
+    else if(cfg.encuadre==='yo'&&cfg.yo)M.setView([cfg.yo.lat,cfg.yo.lng],19);
     else if(cfg.encuadre==='lugares'&&lim.length>1)M.fitBounds(L.latLngBounds(lim),{padding:[30,30],maxZoom:18});
     else if((cfg.encuadre==='caminos'||cfg.encuadre==='cadena')&&lim.length)M.fitBounds(L.latLngBounds(lim),{padding:[30,30],maxZoom:19});
     else M.fitBounds(L.latLngBounds(C.limite),{padding:[8,8]});

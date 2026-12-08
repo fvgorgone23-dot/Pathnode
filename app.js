@@ -521,6 +521,7 @@ function nombreOrigen(){
  *     navegador da una posición por la red que suele estar lejos.
  */
 var GPS={pos:null,watch:null,ult:0};
+var RED_UBICACION_ACTIVA=false,RED_GPS_ESTADO='',RED_GPS_SOLICITUD=0,RED_CENTRAR_PUNTO=0;
 function geoDisponible(){return !!navigator.geolocation}
 function guardarFix(p){GPS.pos={lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy)};GPS.ult=Date.now()}
 function gpsFresco(){return !!GPS.pos&&Date.now()-GPS.ult<20000}
@@ -534,16 +535,17 @@ function pedirUbicacion(ok,fallo){
 function vigilar(){
   if(GPS.watch!==null||!geoDisponible())return;
   GPS.watch=navigator.geolocation.watchPosition(function(p){guardarFix(p);alMoverse()},
-    function(e){if(e&&e.code===1){S.geo='no';dejarVigilar();if(S.screen==='nav')to('permisonegado')}},{enableHighAccuracy:true,maximumAge:2000,timeout:20000});
+    function(e){if(e&&e.code===1){S.geo='no';RED_UBICACION_ACTIVA=false;dejarVigilar();if(S.screen==='nav')to('permisonegado');else if(S.screen==='puntoform'){RED_GPS_ESTADO='Permite la ubicación en el navegador o marca el punto en el mapa.';render()}}},{enableHighAccuracy:true,maximumAge:2000,timeout:20000});
 }
 function dejarVigilar(){if(GPS.watch!==null){navigator.geolocation.clearWatch(GPS.watch);GPS.watch=null}}
 // Tras cada render: el GPS corre solo donde hace falta.
 function colocarGPS(){
-  var hace=S.geo==='ok'&&((S.screen==='nav'&&modoGPS())||S.screen==='mapa');
+  var hace=(S.geo==='ok'&&((S.screen==='nav'&&modoGPS())||S.screen==='mapa'))||(S.screen==='puntoform'&&RED_UBICACION_ACTIVA);
   if(hace)vigilar();else dejarVigilar();
 }
 function alMoverse(){
   MAPA.moverYo(conRumbo(S.screen==='nav'?posActual():GPS.pos));   // fuera de la guía, posActual seguiría la última ruta simulada
+  if(S.screen==='puntoform'&&RED_UBICACION_ACTIVA&&GPS.pos){var estado=$('#punto-gps-estado');if(estado)estado.textContent='Punto azul: tu ubicación · precisión GPS ±'+GPS.pos.acc+' m.'}
   if(S.screen==='nav'&&modoGPS())actualizarGuia();
 }
 /*
@@ -889,8 +891,8 @@ function cfgMapa(tipo){
     alTocar:function(ll){agregarPunto(ll,null)},alPunto:function(q){agregarPunto([q.lat,q.lng],q.f)}};
   if(tipo==='red')return {clave:'red'+RED_DATOS.puntos.length+'-'+RED_PISO,encuadre:'caminos',puntosRed:RED_DATOS.puntos.filter(function(p){return RED_PISO==='todos'||p.piso===+RED_PISO}),conexionesRed:RED_DATOS.conexiones,yo:GPS.pos,
     alPuntoRed:function(id){ACCIONES.editarpunto({dataset:{v:id}})}};
-  if(tipo==='punto')return {clave:'punto'+(RED_FORM.id||'nuevo'),encuadre:RED_FORM.lat!=null?'marca':'campus',puntosRed:RED_DATOS.puntos,
-    marca:RED_FORM.lat!=null?[RED_FORM.lat,RED_FORM.lng]:null,alTocar:marcarPuntoRed,alMarca:marcarPuntoRed};
+  if(tipo==='punto')return {clave:'punto'+(RED_FORM.id||'nuevo')+(RED_UBICACION_ACTIVA?'gps':'')+'-'+RED_CENTRAR_PUNTO,encuadre:RED_FORM.lat!=null?'marca':RED_UBICACION_ACTIVA&&GPS.pos?'yo':'campus',puntosRed:RED_DATOS.puntos,
+    marca:RED_FORM.lat!=null?[RED_FORM.lat,RED_FORM.lng]:null,yo:RED_UBICACION_ACTIVA?GPS.pos:null,alTocar:marcarPuntoRed,alMarca:marcarPuntoRed};
   if(tipo==='enlaceosm')return {clave:'enlaceosm'+RED_VINCULAR.id,encuadre:'marca',marca:[RED_VINCULAR.lat,RED_VINCULAR.lng],
     puntosRed:[RED_VINCULAR],alSegmentoOsm:seleccionarSegmentoOsm};
   if(tipo==='lugar')return {clave:'lugar'+(S.lf.id||0)+'-'+(S.lf.centrar||0),encuadre:S.lf.lat!=null?'marca':'campus',
@@ -908,6 +910,27 @@ function colocarMapa(){
 // Marcar el punto de un lugar en el formulario (toque o arrastre): deja de valer la precisión del GPS.
 function marcarLugar(ll){S.lf.lat=+ll[0].toFixed(7);S.lf.lng=+ll[1].toFixed(7);S.lf.acc=null;render()}
 function marcarPuntoRed(ll){if(!RED_FORM)return;if(!GEO.enCampus(ll)){aviso('Ese punto está fuera del campus.');return}RED_FORM.lat=+ll[0].toFixed(7);RED_FORM.lng=+ll[1].toFixed(7);render()}
+// La lectura automática solo muestra el punto azul; únicamente el botón cambia la posición que se va a guardar.
+function localizarPunto(usar){
+  if(!RED_FORM||S.screen!=='puntoform')return;
+  var formulario=RED_FORM,solicitud=++RED_GPS_SOLICITUD;
+  if(!geoDisponible()){RED_GPS_ESTADO='La ubicación no está disponible. Toca el mapa para marcar el punto.';render();return}
+  RED_GPS_ESTADO='Buscando tu ubicación…';render();
+  navigator.geolocation.getCurrentPosition(function(pos){
+    if(RED_FORM!==formulario||S.screen!=='puntoform'||solicitud!==RED_GPS_SOLICITUD)return;
+    guardarFix(pos);RED_UBICACION_ACTIVA=true;
+    RED_GPS_ESTADO='Punto azul: tu ubicación · precisión GPS ±'+GPS.pos.acc+' m.';
+    if(usar){
+      if(!GEO.enCampus([GPS.pos.lat,GPS.pos.lng])){RED_GPS_ESTADO='Tu ubicación está fuera del campus. Marca el punto en el mapa.';render();return}
+      RED_FORM.lat=+GPS.pos.lat.toFixed(7);RED_FORM.lng=+GPS.pos.lng.toFixed(7);
+      RED_CENTRAR_PUNTO++;
+    }
+    render();
+  },function(){
+    if(RED_FORM!==formulario||S.screen!=='puntoform'||solicitud!==RED_GPS_SOLICITUD)return;
+    RED_UBICACION_ACTIVA=false;RED_GPS_ESTADO='No pudimos obtener tu ubicación. Revisa el permiso o toca el mapa.';render();
+  },{enableHighAccuracy:true,timeout:12000,maximumAge:0});
+}
 
 /*
  * Escena de la guía AR (simulada): un pasillo en perspectiva con la indicación del paso `s` (s.i):
@@ -1293,7 +1316,7 @@ var PANTALLAS={
     var p=RED_FORM;
     return '<section class="screen">'+header(p.id?'Editar punto':'Agregar punto','gestred')+'<form class="form" data-f="puntored">'+
       '<p class="note">Confirma la posición, el piso y el tipo antes de guardar. Mover un punto deja sus conexiones pendientes de revisión.</p>'+
-      '<button class="btn btn-soft" type="button" data-a="puntogps">Usar mi ubicación</button>'+mapBox('punto','lugar')+
+      '<button class="btn btn-soft" type="button" data-a="puntogps">Usar mi ubicación como punto</button><small id="punto-gps-estado" class="ayuda" role="status">'+esc(RED_GPS_ESTADO||(S.geo==='no'?'Activa la ubicación o marca el punto en el mapa.':'El punto azul muestra tu ubicación actual.'))+'</small>'+mapBox('punto','lugar')+
       '<small class="ayuda">Toca el mapa o arrastra la marca para corregir la posición.'+(p.lat!=null?' '+p.lat+', '+p.lng:'')+'</small>'+
       '<label class="fld"><span>Piso</span><select data-redform="piso">'+[0,1,2,3,4,5].map(function(f){return '<option value="'+f+'"'+(p.piso===f?' selected':'')+'>'+piso(f)+'</option>'}).join('')+'</select></label>'+
       '<label class="fld"><span>Tipo</span><select data-redform="tipo">'+[['paso','Punto de paso'],['puerta','Puerta'],['escalera','Escalera']].map(function(t){return '<option value="'+t[0]+'"'+(p.tipo===t[0]?' selected':'')+'>'+t[1]+'</option>'}).join('')+'</select></label>'+
@@ -1889,14 +1912,11 @@ var ACCIONES={
   descartarok:function(){var d=S.modal.dest;if(S.screen==='crear'){quitarBorradorEvento();S.ed=null;S.edClave=null;S.edAutor=null}S.ed0=null;S.lf0=null;to(d,false,true)},
 
   abrirred:function(){if(!permitido()||!puede('caminos')){aviso('No tienes permiso para editar la red.');return}to('gestred');actualizarRed().catch(function(){aviso('No se pudo actualizar la red. Se muestran los últimos datos guardados.')})},
-  nuevopunto:function(){if(!permitido()||!puede('caminos'))return;RED_FORM=leer('pn_punto_borrador')||{lat:null,lng:null,piso:0,tipo:'paso',err:''};to('puntoform')},
-  editarpunto:function(t){if(!permitido()||!puede('caminos'))return;var p=RED_DATOS.puntos.find(function(x){return x.id===t.dataset.v});if(p){RED_FORM=Object.assign({},p,{err:''});to('puntoform')}},
+  nuevopunto:function(){if(!permitido()||!puede('caminos'))return;RED_FORM=leer('pn_punto_borrador')||{lat:null,lng:null,piso:0,tipo:'paso',err:''};RED_UBICACION_ACTIVA=false;RED_GPS_ESTADO='';to('puntoform');if(S.geo!=='no')localizarPunto(false)},
+  editarpunto:function(t){if(!permitido()||!puede('caminos'))return;var p=RED_DATOS.puntos.find(function(x){return x.id===t.dataset.v});if(p){RED_FORM=Object.assign({},p,{err:''});RED_UBICACION_ACTIVA=false;RED_GPS_ESTADO='';to('puntoform');if(S.geo!=='no')localizarPunto(false)}},
   puntogps:function(){
     if(!permitido()||!RED_FORM)return;
-    if(!navigator.geolocation){aviso('La ubicación no está disponible. Toca el mapa.');return}
-    var borrador=RED_FORM;
-    navigator.geolocation.getCurrentPosition(function(p){if(RED_FORM!==borrador||S.screen!=='puntoform')return;marcarPuntoRed([p.coords.latitude,p.coords.longitude]);aviso('Precisión GPS ±'+Math.round(p.coords.accuracy)+' m. Revisa la posición en el mapa.')},
-      function(){aviso('No se pudo obtener la ubicación. Toca el mapa.')},{enableHighAccuracy:true,timeout:12000,maximumAge:0});
+    localizarPunto(true);
   },
   vincularosm:function(){
     if(!permitido()||!puede('caminos')||!RED_FORM)return;

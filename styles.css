@@ -560,6 +560,7 @@ button.search{margin:0;width:100%;border:0;text-align:left;font-size:1rem;cursor
 .map.mini{height:200px}
 .map.admin{min-height:220px;flex:none;height:220px}
 .map.lugar{position:relative;height:280px;margin-top:8px;flex:none}
+.form .mapbox{flex:none}
 .sinmapa{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;margin:0;padding:16px;text-align:center;color:var(--ink2);font-size:.875rem}
 /* Marcadores: divIcon de Leaflet. El pin (destino, marca) tiene la punta abajo, donde está el ancla. */
 .lpin{display:grid;place-items:center}
