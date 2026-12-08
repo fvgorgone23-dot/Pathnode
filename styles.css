@@ -216,7 +216,8 @@ button.search{margin:0;width:100%;border:0;text-align:left;font-size:1rem;cursor
 .inst{display:flex;align-items:center;gap:12px;margin:10px 16px 0;padding:12px 14px;border-radius:16px;background:rgba(12,26,38,.9)}
 .inst .ic{width:34px;height:34px;color:#2FD6C3}
 .inst b{display:block;font-size:1.0625rem}
-.inst small{color:#BCCBD6;font-size:0.8125rem}
+.inst small{display:block;color:#BCCBD6;font-size:0.8125rem}
+.inst small+small{margin-top:4px}
 /* guía AR simulada: pasillo dibujado en SVG (ver arSVG en app.js) */
 .ar{flex:1;min-height:150px;margin:6px 16px 0;border-radius:18px;overflow:hidden;position:relative;background:#1F2A33}
 .nav .ar{margin-top:12px}
