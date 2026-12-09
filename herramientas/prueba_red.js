@@ -100,6 +100,22 @@ for(const inicio of [[8.29624,-62.7114],[8.2963,-62.7114],[8.29627,-62.71148]]){
   assert.ok(recorrido.tramos.includes('pasillo')&&recorrido.tramos.filter(t=>t==='enlace_osm').length===2);
   assert.ok(recorrido.interior[1]&&recorrido.interior.at(-2),'incluye la red interior de ambos edificios');
 }
+const repetidos={...pasilloCampus,puntos:[...pasilloCampus.puntos,{id:'escalera-ar',lat:8.2963578,lng:-62.7112265,piso:0,tipo:'escalera'}],
+  conexiones:[...pasilloCampus.conexiones,conexion('vecino','escalera-ar','pasillo')]};
+const redRepetida=RED.crear(PN_CAMPUS,repetidos,RED.versionMapa(PN_CAMPUS),{pisosRepetidos:true});
+for(const nivel of [1,3]){
+  const recorrido=RED.rutaUbicaciones(redRepetida,[8.29624,-62.7114],nivel,[8.2967848,-62.711615],0,PN_CAMPUS.edificios,GEO.dentro,{});
+  assert.ok(recorrido,'desde un piso superior alcanza la escalera y la biblioteca');
+  assert.ok(recorrido.tramos.includes('pasillo_inferido')&&recorrido.tramos.includes('escalera_inferida'));
+  assert.ok(recorrido.aproximados[recorrido.tramos.indexOf('escalera_inferida')]);
+  assert.ok(recorrido.tramos.includes('enlace_osm')&&recorrido.pisos.at(-1)===0);
+}
+const subirRepetido=RED.rutaUbicaciones(redRepetida,[8.29624,-62.7114],0,[8.29624,-62.7114],2,PN_CAMPUS.edificios,GEO.dentro,{});
+assert.ok(subirRepetido&&subirRepetido.tramos.includes('escalera_inferida'),'permite subir desde planta baja');
+const sinVerificar={...repetidos,conexiones:repetidos.conexiones.map(c=>c.hasta==='escalera-ar'?{...c,estado:'pendiente'}:c)};
+const redSinEscalera=RED.crear(PN_CAMPUS,sinVerificar,RED.versionMapa(PN_CAMPUS),{pisosRepetidos:true});
+assert.equal(RED.rutaUbicaciones(redSinEscalera,[8.29624,-62.7114],1,[8.2967848,-62.711615],0,PN_CAMPUS.edificios,GEO.dentro,{}),null,
+  'no conecta una escalera sin pasillo verificado');
 // Dos edificios unidos por OSM, con escaleras y accesos medidos en ambos extremos.
 const campusDos={nodos:[[0,0],[0,0.001]],vias:[['footway',[0,1]]]};
 const ps=[{id:'a',lat:0.00002,lng:0.0001,piso:0,tipo:'puerta'},

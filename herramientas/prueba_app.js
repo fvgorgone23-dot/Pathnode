@@ -122,6 +122,17 @@ w.__prueba.S.pos=0;w.__prueba.setPiso(3);w.__prueba.actualizarGuia();
 assert.equal(w.__prueba.S.pos,0,'no avanza proyectando la posición sobre un piso distinto');
 assert.match(w.document.querySelector('#aviso-piso').textContent,/piso seleccionado/);
 w.__prueba.setPiso(null);
+const redRepetidaApp={puntos:[...nodos,{id:'escalera-repetida',lat:8.29702,lng:-62.711,piso:0,tipo:'escalera'}],
+  conexiones:[{desde:'inicio',hasta:'salida',tipo:'pasillo',estado:'verificada'},
+    {desde:'inicio',hasta:'escalera-repetida',tipo:'pasillo',estado:'verificada'}],
+  enlaces:[{punto:'salida',mapa_version:w.PN_RED.versionMapa(campusPrueba),lat_a:8.29699,lng_a:-62.711,lat_b:8.29699,lng_b:-62.7109,estado:'verificada'}]};
+w.__prueba.cargarRed(redRepetidaApp);w.__prueba.setPiso(1);w.__prueba.S.pos=0;w.__prueba.S.step=0;
+w.__prueba.GPS.pos={lat:8.29701,lng:-62.711,acc:5};w.__prueba.GPS.ult=Date.now();w.__prueba.buildSteps();
+assert.ok(w.__prueba.ruta()&&w.__prueba.ruta().tramos.includes('escalera_inferida'),'el selector de piso usa la red repetida');
+w.__prueba.GPS.pos={lat:8.29702,lng:-62.711,acc:5};w.__prueba.actualizarGuia();
+assert.match(w.__prueba.vistaNav(),/Baja hasta la planta baja/);
+w.__prueba.ACCIONES.confirmarpiso();assert.equal(w.__prueba.ruta().pisos[0],0);
+w.__prueba.quitarOrigenConfirmado();w.__prueba.setPiso(null);
 const escalera=[{id:'abajo',lat:8.29702,lng:-62.711,piso:0,tipo:'paso'},
   {id:'pie',lat:8.29704,lng:-62.711,piso:0,tipo:'escalera'},
   {id:'alto',lat:8.29704,lng:-62.711,piso:1,tipo:'escalera'},
@@ -152,7 +163,7 @@ const pausaSimulada=w.__prueba.S.pos;w.__prueba.simTick();assert.equal(w.__prueb
 w.__prueba.ACCIONES.confirmarpiso();assert.equal(w.__prueba.ruta().pisos[0],1);
 const varias={pts:[[8.297,-62.711],[8.29701,-62.711],[8.29701,-62.711],[8.29701,-62.711],[8.29702,-62.711],[8.29702,-62.711],[8.29703,-62.711]],
   pisos:[0,0,1,2,2,1,1],acum:[0,2,5.5,9,11,14.5,16.5],total:16.5,
-  esc:[false,true,true,false,true,false],tramos:['pasillo','escalera','escalera','pasillo','escalera','pasillo'],
+  esc:[false,true,true,false,true,false],tramos:['pasillo','escalera_inferida','escalera_inferida','pasillo','escalera_inferida','pasillo'],
   puerta:[false,false,false,false,false,false,false],interior:[true,true,true,true,true,true,true],aproximados:[false,false,false,false,false,false],pisoFin:1};
 w.__prueba.setRuta(varias);w.__prueba.setPiso(0);w.__prueba.S.place={id:47,n:'Destino',f:1,lat:8.29703,lng:-62.711};
 w.__prueba.S.steps=w.PN_GEO.pasos(varias,w.__prueba.S.place);w.__prueba.S.pos=0;w.__prueba.S.step=0;w.__prueba.S.hold=0;
