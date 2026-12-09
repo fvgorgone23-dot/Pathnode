@@ -2,7 +2,7 @@
  * Los datos públicos siguen en localStorage; nunca se guardan peticiones de Supabase ni teselas de mapas.
  */
 'use strict';
-const CACHE='pathnode-app-20261208-8';
+const CACHE='pathnode-app-20261208-12';
 const ARCHIVOS=['./','./index.html','./styles.css','./logo.svg','./datos.js','./campus.js','./lugares.js',
   './caminos.js','./geo.js','./red.js','./mapa.js','./servicio.js','./app.js'];
 const EXTERNOS=['https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css',

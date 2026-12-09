@@ -297,17 +297,17 @@ function pasos(r,destino){
     }
     if(!sig){st.push({i:'arrow-up',t:k?'Sigue recto':'Sigue por el camino',m:L,k:s.b});return}
     var man;
-    if(sig.esc){
-      var g0=pz(sig.a),g1=pz(sig.b);
-      man=g0===g1?{i:'stairs',t:'Toma las escaleras'}:
-        {i:'stairs',t:'Toma las escaleras y '+(g1>g0?'sube ':'baja ')+(g1?'al piso '+g1:'a la planta baja'),pf:g1,up:g1>g0};
-    }else if(s.puerta){
-      // Entra si después de la puerta sigue un camino interior; si no, sale.
+    if(s.puerta){
+      // La transición de red debe anunciarse incluso si una escalera empieza junto a la puerta.
       var verbo=r.interior&&r.interior[s.b+1]?'entra al':'sal del';
       man=Math.abs(s.giro)>=GIRO_MIN?{i:s.giro>0?'turn-r':'turn-l',t:giroTxt(s.giro)+' y '+verbo+' edificio'}:
         {i:'arrow-up',t:verbo.charAt(0).toUpperCase()+verbo.slice(1)+' edificio'};
+    }else if(sig.esc){
+      var g0=pz(sig.a),g1=pz(sig.b);
+      man=g0===g1?{i:'stairs',t:'Toma las escaleras'}:
+        {i:'stairs',t:'Toma las escaleras y '+(g1>g0?'sube ':'baja ')+(g1?'al piso '+g1:'a la planta baja'),pf:g1,up:g1>g0};
     }else man=Math.abs(s.giro)>=135?{i:'arrow-up',t:'Da la vuelta'}:{i:s.giro>0?'turn-r':'turn-l',t:giroTxt(s.giro)};
-    function paso(m){var p={i:man.i,t:man.t,m:m,k:s.b};if(man.pf!=null){p.pf=man.pf;p.up=man.up}return p}
+    function paso(m){var p={i:man.i,t:man.t,m:m,k:s.b};if(s.puerta)p.transicion=true;if(man.pf!=null){p.pf=man.pf;p.up=man.up}return p}
     if(L>AVISO_GIRO+5){st.push({i:'arrow-up',t:k?'Sigue recto':'Sigue por el camino',m:L-AVISO_GIRO,k:s.b});st.push(paso(AVISO_GIRO))}
     else st.push(paso(L));
   });
@@ -316,8 +316,8 @@ function pasos(r,destino){
   var out=[];
   st.forEach(function(s){
     var u=out[out.length-1];
-    if(u&&(u.t===s.t||s.m<3)){u.m+=s.m;u.k=s.k}
-    else if(u&&u.m<3&&u.i!=='pin'){s.m+=u.m;out[out.length-1]=s}
+    if(u&&!s.transicion&&(u.t===s.t||s.m<3)){u.m+=s.m;u.k=s.k}
+    else if(u&&!u.transicion&&u.m<3&&u.i!=='pin'){s.m+=u.m;out[out.length-1]=s}
     else out.push(s);
   });
   // Si la ruta ya llegó al piso del destino (por un camino interior), no hace falta decir que suba.

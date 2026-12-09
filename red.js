@@ -68,6 +68,11 @@ function crear(campus,datos,version,opciones){
   if(opciones&&opciones.enlacesAutomaticos){
     // Dos metros es un umbral conservador para puertas marcadas sobre el mapa, no una medida de paso libre.
     // No se guarda ni verifica nada: una pared o un error del mapa pueden invalidar esta aproximación.
+    // campus.js conserva posibles huecos de hasta 15 m; solo se ofrecen los de hasta 2 m como último recurso.
+    (campus.puentes||[]).forEach(function(p){
+      var a='osm:'+p[0],b='osm:'+p[1];
+      if(nodos[a]&&nodos[b]&&distancia(nodos[a].pos,nodos[b].pos)<=2)unir(a,b,'puente_osm_aproximado');
+    });
     var numero=0;
     Object.keys(nodos).filter(function(id){return id.indexOf('punto:')===0}).forEach(function(id){
       var p=nodos[id];if(p.tipo!=='puerta'||p.piso!==0)return;
@@ -125,47 +130,91 @@ function rutaEntre(g,origenes,destinos){
   while(actual){camino.unshift(g.nodos[actual.nodo]);if(actual.anterior)tipos.unshift(actual.tipo);else break;actual=actual.anterior}
   return {nodos:camino,tramos:tipos,costo:mejor,distanciaOrigen:actual.costo,distanciaDestino:finales[fin.nodo]};
 }
-// Los enlaces de proximidad se usan para elegir extremos de la red, pero no se dibujan como tramos transitables.
-function rutaUbicaciones(g,origen,pisoOrigen,destino,pisoDestino,edificios,dentro){
-  // Una partida y un destino coincidentes no justifican inventar un rodeo entre dos candidatos cercanos.
-  if(pisoOrigen===pisoDestino&&distancia(origen,destino)<1)return null;
-  function candidatos(pos,f,permitirExterior){
-    var zonas=edificios.filter(function(e){return dentro(pos,e.p)});
-    var cercanos=Object.keys(g.nodos).map(function(id){var n=g.nodos[id];return {id:id,n:n,distancia:distancia(pos,n.pos)}})
-      .filter(function(c){
-        if(c.n.piso!==f||c.distancia>30||!g.ady[c.id].length)return false;
-        return true;
-      });
-    var interiores=cercanos.filter(function(c){return c.id.indexOf('punto:')===0&&zonas.some(function(e){return dentro(c.n.pos,e.p)})});
-    if(zonas.length&&(interiores.length||!permitirExterior))return interiores;
-    return cercanos.filter(function(c){return c.id.indexOf('osm:')===0||c.id.indexOf('enlace:')===0});
+// Proyectar sobre un tramo evita rodear todo un segmento largo de OSM para alcanzar su centro.
+function proyeccion(pos,a,b){
+  var escala=Math.cos(pos[0]*Math.PI/180)*111320/110574,dx=(b[1]-a[1])*escala,dy=b[0]-a[0],l=dx*dx+dy*dy;
+  var t=l?Math.max(0,Math.min(1,((pos[1]-a[1])*escala*dx+(pos[0]-a[0])*dy)/l)):0;
+  return {pos:[a[0]+dy*t,a[1]+(b[1]-a[1])*t],t:t};
+}
+// Los accesos elegidos por cercanía son aproximados: sus líneas no acreditan que no exista una pared.
+// Dentro de edificios se usa el tramo más próximo del mismo piso, sin saltar a otro pasillo.
+// Fuera se considera el tramo más próximo de cada componente conectado: un trozo aislado no debe ocultar la red útil.
+function rutaUbicaciones(g,origen,pisoOrigen,destino,pisoDestino,edificios,dentro,opciones){
+  var copia={nodos:Object.assign({},g.nodos),ady:{}},enlaces=[];
+  Object.keys(g.ady).forEach(function(id){copia.ady[id]=g.ady[id].slice()});
+  function unir(a,b,tipo,costo){
+    copia.ady[a].push({hasta:b,tipo:tipo,costo:costo});copia.ady[b].push({hasta:a,tipo:tipo,costo:costo});
   }
-  var inicios=candidatos(origen,pisoOrigen,true),finales=candidatos(destino,pisoDestino,false),elegido=null;
-  // Antes se minimizaba la longitud del tramo dibujado y se podían saltar 30 m en cada extremo.
-  // Se prueba primero el destino y la partida más cercanos que tengan un recorrido completo entre sí.
-  inicios.sort(function(a,b){return a.distancia-b.distancia});finales.sort(function(a,b){return a.distancia-b.distancia});
   var componentes={},grupo=0;
   Object.keys(g.nodos).forEach(function(id){
     if(componentes[id]!==undefined)return;
     var pila=[id];componentes[id]=grupo;
-    while(pila.length){g.ady[pila.pop()].forEach(function(e){if(componentes[e.hasta]===undefined){componentes[e.hasta]=grupo;pila.push(e.hasta)}})}
+    while(pila.length){var u=pila.pop();g.ady[u].forEach(function(e){
+      if(componentes[e.hasta]===undefined){componentes[e.hasta]=grupo;pila.push(e.hasta)}
+    })}
     grupo++;
   });
-  for(var j=0;j<finales.length&&!elegido;j++){
-    for(var k=0;k<inicios.length&&!elegido;k++){
-      if(inicios[k].id!==finales[j].id&&componentes[inicios[k].id]===componentes[finales[j].id])
-        elegido=rutaEntre(g,[inicios[k]],[finales[j]]);
-    }
+  function candidatos(pos,piso,acceso){
+    // Los datos de lugares y de la red se descargan por separado: no usar una revisión con coordenadas antiguas.
+    var punto=acceso&&g.nodos['punto:'+acceso.punto];
+    if(acceso&&acceso.estado==='verificada'&&punto&&g.ady[punto.id].length&&
+      acceso.lat_lugar===pos[0]&&acceso.lng_lugar===pos[1]&&acceso.piso_lugar===piso&&
+      acceso.lat_punto===punto.pos[0]&&acceso.lng_punto===punto.pos[1]&&acceso.piso_punto===punto.piso&&piso===punto.piso)
+      return [{id:punto.id,distancia:distancia(pos,punto.pos),interior:true,verificado:true,grupo:componentes[punto.id]}];
+    var zonas=edificios.filter(function(e){return dentro(pos,e.p)}),interior=zonas.length>0,mejores={};
+      Object.keys(g.nodos).forEach(function(a){
+        var na=g.nodos[a],esInterior=a.indexOf('punto:')===0;
+        if(na.piso!==piso||esInterior!==interior||(!interior&&a.indexOf('osm:')!==0&&a.indexOf('enlace:')!==0))return;
+        // Un descansillo puede tener como único tramo una escalera: si la ubicación coincide, no necesita proyección.
+        if(interior&&g.ady[a].length&&zonas.some(function(e){return dentro(na.pos,e.p)})&&distancia(pos,na.pos)<=0.01){
+          var previo=mejores.interior;
+          if(!previo||previo.distancia>0)mejores.interior={id:a,distancia:0,interior:true,grupo:componentes[a]};
+        }
+        g.ady[a].forEach(function(ar){
+          var b=ar.hasta,nb=g.nodos[b];
+          if(a>=b||!nb||nb.piso!==piso||ar.tipo==='escalera'||ar.tipo.indexOf('enlace_osm')===0)return;
+          if(interior!==(b.indexOf('punto:')===0))return;
+          if(!interior&&b.indexOf('osm:')!==0&&b.indexOf('enlace:')!==0)return;
+          var q=proyeccion(pos,na.pos,nb.pos),d=distancia(pos,q.pos);
+          // Las puertas suelen estar sobre el borde OSM o unos metros fuera de él.
+          if(interior&&!zonas.some(function(e){return dentro(q.pos,e.p)&&
+            (dentro(na.pos,e.p)||na.tipo==='puerta')&&(dentro(nb.pos,e.p)||nb.tipo==='puerta')}))return;
+          var clave=interior?'interior':String(componentes[a]),mejor=mejores[clave];
+          if(d<=30&&(!mejor||d<mejor.distancia))mejores[clave]={a:a,b:b,q:q.pos,t:q.t,distancia:d,tipo:ar.tipo,costo:ar.costo,interior:interior,grupo:componentes[a]};
+        });
+      });
+    return Object.keys(mejores).map(function(k){return mejores[k]});
   }
-  if(!elegido||elegido.nodos.length<2)return null;
-  var pts=elegido.nodos.map(function(n){return n.pos}),pisos=elegido.nodos.map(function(n){return n.piso}),acum=[0],esc=[],puerta=[],interior=[];
-  elegido.nodos.forEach(function(n,i){
-    puerta.push(n.tipo==='puerta');interior.push(n.id.indexOf('punto:')===0);
-    if(i){var tramo=elegido.tramos[i-1];esc.push(tramo==='escalera'||tramo==='steps');acum.push(acum[i-1]+distancia(pts[i-1],pts[i])+Math.abs(pisos[i]-pisos[i-1])*3.5)}
+  opciones=opciones||{};
+  var origenes=candidatos(origen,pisoOrigen,opciones.accesoOrigen),destinos=candidatos(destino,pisoDestino,opciones.accesoDestino);
+  var inicio=null,fin=null,costoAccesos=Infinity;
+  origenes.forEach(function(a){destinos.forEach(function(b){
+    if(a.grupo===b.grupo&&a.distancia+b.distancia<costoAccesos){inicio=a;fin=b;costoAccesos=a.distancia+b.distancia}
+  })});
+  if(!inicio||!fin)return null;
+  function anclar(c,piso,id){
+    if(c.id)return c;
+    var nodo='ancla:'+id;copia.nodos[nodo]={id:nodo,pos:c.q,piso:piso,tipo:'ancla',interior:c.interior};copia.ady[nodo]=[];
+    unir(nodo,c.a,c.tipo,c.costo*c.t);unir(nodo,c.b,c.tipo,c.costo*(1-c.t));
+    enlaces.forEach(function(x){if(x.a===c.a&&x.b===c.b)unir(nodo,x.id,c.tipo,c.costo*Math.abs(x.t-c.t))});
+    enlaces.push({a:c.a,b:c.b,t:c.t,id:nodo});c.id=nodo;return c;
+  }
+  inicio=anclar(inicio,pisoOrigen,'origen');fin=anclar(fin,pisoDestino,'destino');
+  var elegido=ruta(copia,inicio.id,fin.id);if(!elegido)return null;
+  var nodos=elegido.nodos.slice(),tramos=elegido.tramos.slice();
+  // La geometría hasta la ubicación se muestra separada y su distancia se incluye; no se declara verificada.
+  if(inicio.distancia>0.01){nodos.unshift({id:'acceso:origen',pos:origen,piso:pisoOrigen,tipo:'acceso',interior:inicio.interior});tramos.unshift(inicio.verificado?'acceso_verificado':'acceso_aproximado')}
+  if(fin.distancia>0.01){nodos.push({id:'acceso:destino',pos:destino,piso:pisoDestino,tipo:'acceso',interior:fin.interior});tramos.push(fin.verificado?'acceso_verificado':'acceso_aproximado')}
+  if(nodos.length===1){nodos.push(Object.assign({},nodos[0]));tramos.push('mismo_punto')}
+  var pts=nodos.map(function(n){return n.pos}),pisos=nodos.map(function(n){return n.piso}),acum=[0],esc=[],puerta=[],interior=[];
+  nodos.forEach(function(n,i){
+    puerta.push(n.tipo==='puerta');interior.push(n.id.indexOf('punto:')===0||!!n.interior);
+    if(i){var tramo=tramos[i-1];esc.push(tramo==='escalera'||tramo==='steps');acum.push(acum[i-1]+distancia(pts[i-1],pts[i])+Math.abs(pisos[i]-pisos[i-1])*3.5)}
   });
   return {pts:pts,acum:acum,total:acum[acum.length-1],esc:esc,pisos:pisos,puerta:puerta,interior:interior,
-    aproximados:elegido.tramos.map(function(t){return t==='enlace_osm_aproximado'}),distanciaOrigen:elegido.distanciaOrigen,
-    distanciaDestino:elegido.distanciaDestino,pisoFin:pisos[pisos.length-1],recta:false};
+    aproximados:tramos.map(function(t){return t==='enlace_osm_aproximado'||t==='puente_osm_aproximado'||t==='acceso_aproximado'}),tramos:tramos,
+    distanciaOrigen:inicio.distancia,distanciaDestino:fin.distancia,accesoOrigenVerificado:!!inicio.verificado,
+    accesoDestinoVerificado:!!fin.verificado,pisoFin:pisos[pisos.length-1],recta:false};
 }
 // Cuando falta la red interior, se muestra solo el tramo exterior, sin inventar una puerta o escalera.
 function rutaExterior(g,origen,destino){
@@ -175,7 +224,18 @@ function rutaExterior(g,origen,destino){
     exterior.nodos[id]=g.nodos[id];
     exterior.ady[id]=g.ady[id].filter(function(e){return e.hasta.indexOf('osm:')===0||e.hasta.indexOf('enlace:')===0});
   });
-  return rutaUbicaciones(exterior,origen,0,destino,0,[],function(){return false});
+  var r=rutaUbicaciones(exterior,origen,0,destino,0,[],function(){return false});
+  if(!r)return null;
+  // El tramo exterior no acredita cómo cruzar el contorno de un edificio.
+  if(r.tramos[0]==='acceso_aproximado'){
+    r.pts.shift();r.pisos.shift();r.puerta.shift();r.interior.shift();r.esc.shift();r.tramos.shift();r.aproximados.shift();
+  }
+  if(r.tramos[r.tramos.length-1]==='acceso_aproximado'){
+    r.pts.pop();r.pisos.pop();r.puerta.pop();r.interior.pop();r.esc.pop();r.tramos.pop();r.aproximados.pop();
+  }
+  if(r.pts.length<2)return null;
+  r.acum=[0];for(var i=1;i<r.pts.length;i++)r.acum.push(r.acum[i-1]+distancia(r.pts[i-1],r.pts[i]));
+  r.total=r.acum[r.acum.length-1];return r;
 }
 var api={crear:crear,ruta:ruta,rutaEntre:rutaEntre,rutaUbicaciones:rutaUbicaciones,rutaExterior:rutaExterior,versionMapa:versionMapa};
 raiz.PN_RED=api;

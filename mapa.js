@@ -56,6 +56,7 @@ function pinIcono(clase){return L.divIcon({className:'lpin '+clase,html:'<span><
  *   caminos, cadena  caminos guardados y puntos en edición; alCamino(id), alPunto(punto)
  *   puntosRed  puntos individuales; alPuntoRed(id) abre su edición
  *   conexionesRed  enlaces entre puntos, diferenciados según su estado de revisión
+ *   accesoPrevio   línea de revisión entre un lugar y el punto seleccionado
  *   alSegmentoOsm(a,b) selecciona un tramo de la red base para revisar su enlace a una puerta
  *   yo         {lat,lng,acc} posición GPS (también se actualiza sola con moverYo)
  */
@@ -91,11 +92,19 @@ function colocar(hueco,c){
       dashArray:c.estado==='verificada'?null:'5 5',interactive:false}).addTo(capa);
   });
   (cfg.puntosRed||[]).forEach(function(p){
-    var marca=L.circleMarker([p.lat,p.lng],{radius:7,color:p.tipo==='puerta'?'#0F766E':'#6D28D9',fillOpacity:.9,interactive:!!cfg.alPuntoRed}).addTo(capa);
+    var marca=L.circleMarker([p.lat,p.lng],{radius:7,color:(cfg.seleccionRed||[]).indexOf(p.id)>=0?'#EA580C':p.tipo==='puerta'?'#0F766E':'#6D28D9',fillOpacity:.9,interactive:!!cfg.alPuntoRed}).addTo(capa);
     marca.bindTooltip('Piso '+p.piso+' · '+p.tipo);
     if(cfg.alPuntoRed)marca.on('click',function(e){L.DomEvent.stopPropagation(e);cfg.alPuntoRed(p.id)});
     lim.push([p.lat,p.lng]);
   });
+  if(cfg.seleccionRed&&cfg.seleccionRed.length===2){
+    var seleccion=cfg.seleccionRed.map(function(id){return (cfg.puntosRed||[]).find(function(p){return p.id===id})});
+    if(seleccion.every(Boolean))L.polyline(seleccion.map(function(p){return [p.lat,p.lng]}),{color:'#EA580C',weight:5,dashArray:'4 4',interactive:false}).addTo(capa);
+  }
+  if(cfg.accesoPrevio){
+    L.polyline(cfg.accesoPrevio,{color:'#EA580C',weight:5,dashArray:'4 4',interactive:false}).addTo(capa);
+    L.circleMarker(cfg.accesoPrevio[0],{radius:7,color:'#EA580C',fillOpacity:.9,interactive:false}).addTo(capa).bindTooltip('Lugar seleccionado');
+  }
   if(cfg.alSegmentoOsm)C.vias.forEach(function(v){
     for(var j=1;j<v[1].length;j++){
       (function(a,b){if(!C.nodos[a]||!C.nodos[b])return;
@@ -104,6 +113,14 @@ function colocar(hueco,c){
       })(v[1][j-1],v[1][j]);
     }
   });
+  if(cfg.segmentoSeleccionado&&cfg.marca){
+    var segmento=cfg.segmentoSeleccionado,a=segmento.a,b=segmento.b,p=cfg.marca;
+    var escala=Math.cos(p[0]*Math.PI/180)*111320/110574,dx=(b[1]-a[1])*escala,dy=b[0]-a[0],l=dx*dx+dy*dy;
+    var t=l?Math.max(0,Math.min(1,((p[1]-a[1])*escala*dx+(p[0]-a[0])*dy)/l)):0;
+    var q=[a[0]+dy*t,a[1]+(b[1]-a[1])*t];
+    L.polyline([a,b],{color:'#EA580C',weight:8,interactive:false}).addTo(capa);
+    L.polyline([p,q],{color:'#EA580C',weight:5,dashArray:'5 5',interactive:false}).addTo(capa);
+  }
   if(cfg.cadena&&cfg.cadena.length){
     var cadena=cfg.cadena.map(function(q){return [q.lat,q.lng]});
     L.polyline(cadena,{color:'#EA580C',weight:5,interactive:false}).addTo(capa);

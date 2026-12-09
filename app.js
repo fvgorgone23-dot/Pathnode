@@ -252,17 +252,37 @@ function errorServicio(e){return navigator.onLine===false?'Sin conexión. Conser
 var CLAVE_PUBLICOS='pn_publicos_cache';
 // La red nueva se consulta por separado mientras coexiste con los caminos anteriores.
 var RED_DATOS={puntos:[],conexiones:[],enlaces:[]}, RED_ESTADO='sin consultar', RED_FORM=null, RED_CONSULTA=0, RED_VINCULAR=null, RED_PISO='todos', RED_GRAFO=null;
+var RED_CONECTAR=false, RED_SELECCION=[], RED_SEGMENTO=null, RED_ACCESO={lugar:'',punto:''};
 async function actualizarRed(){
   var consulta=++RED_CONSULTA;
   try{
     var red=await SERVICIO.leerRed();
     if(consulta!==RED_CONSULTA)return;
-    var cambio=JSON.stringify([RED_DATOS.puntos,RED_DATOS.conexiones,RED_DATOS.enlaces])!==JSON.stringify([red.puntos,red.conexiones,red.enlaces]);
+    var cambio=JSON.stringify([RED_DATOS.puntos,RED_DATOS.conexiones,RED_DATOS.enlaces,RED_DATOS.accesos])!==JSON.stringify([red.puntos,red.conexiones,red.enlaces,red.accesos]);
     RED_DATOS=red;RED_ESTADO='disponible';red.descargado=Date.now();escribir('pn_red_cache',red);
     if(cambio){RED_GRAFO=null;ultReintentoInterior=null;if(S.screen==='nav'){buildSteps();S.pos=0;S.step=0;S.llego=false;render()}}
     var activo=document.activeElement;
     if(S.screen==='gestred'&&!S.modal&&!(activo&&activo.matches('input,textarea,select')))render();
   }catch(e){if(consulta===RED_CONSULTA)RED_ESTADO='no disponible';throw e}
+}
+function seleccionarPuntoConexion(id){
+  if(!RED_CONECTAR||!RED_DATOS.puntos.some(function(p){return p.id===id}))return;
+  if(RED_SELECCION.length===2)RED_SELECCION=[];
+  if(RED_SELECCION[0]===id){RED_SELECCION=[];render();return}
+  RED_SELECCION.push(id);render();
+}
+async function guardarConexionSeleccionada(){
+  if(!permitido()||!puede('caminos')||RED_SELECCION.length!==2)return;
+  var a=RED_DATOS.puntos.find(function(p){return p.id===RED_SELECCION[0]}),b=RED_DATOS.puntos.find(function(p){return p.id===RED_SELECCION[1]});
+  if(!a||!b)return;
+  if(RED_DATOS.conexiones.some(function(c){return (c.desde===a.id&&c.hasta===b.id)||(c.desde===b.id&&c.hasta===a.id)})){
+    aviso('Estos puntos ya tienen una conexión. Revisa su estado en la lista.');return;
+  }
+  var tipo=a.piso!==b.piso?'escalera':'pasillo';
+  try{
+    await SERVICIO.crearElementoRed('conexiones_red_pathnode',{desde:a.id,hasta:b.id,tipo:tipo,estado:'pendiente'});
+    RED_SELECCION=[b.id];await actualizarRed();render();aviso('Conexión pendiente guardada. Revisa el tramo antes de verificarlo.');
+  }catch(e){aviso('No se pudo confirmar la conexión. Actualiza la lista antes de reintentar.')}
 }
 async function cambiarEstadoConexion(id,estado){
   if(!permitido()||!puede('caminos'))return;
@@ -279,13 +299,27 @@ async function cambiarEstadoEnlace(id,estado){
   try{await SERVICIO.cambiarElementoRed('enlaces_osm_pathnode',id,e.version,{estado:estado});await actualizarRed();aviso('Enlace actualizado.')}
   catch(err){aviso('No se pudo actualizar el enlace. Vuelve a cargar la lista.')}
 }
-async function seleccionarSegmentoOsm(a,b){
+async function cambiarEstadoAcceso(id,estado){
+  if(!permitido()||!puede('caminos'))return;
+  var a=(RED_DATOS.accesos||[]).find(function(x){return x.id===id});if(!a)return;
+  if(estado==='verificada'&&!window.confirm('Confirma que comprobaste que se puede caminar entre el lugar y el punto seleccionado.'))return;
+  try{await SERVICIO.cambiarElementoRed('accesos_lugares_pathnode',id,a.version,{estado:estado});await actualizarRed();aviso('Acceso actualizado.')}
+  catch(e){aviso('No se pudo actualizar el acceso. Revisa el piso y vuelve a cargar la lista.')}
+}
+function seleccionarSegmentoOsm(a,b){
   if(!permitido()||!puede('caminos')||!RED_VINCULAR)return;
-  if(!window.confirm('¿Guardar este tramo como enlace pendiente de revisión?'))return;
+  RED_SEGMENTO={a:a,b:b};render();
+}
+async function guardarEnlaceOsm(){
+  if(!permitido()||!puede('caminos')||!RED_VINCULAR||!RED_SEGMENTO)return;
+  var a=RED_SEGMENTO.a,b=RED_SEGMENTO.b;
+  var repetido=RED_DATOS.enlaces.some(function(e){return e.punto===RED_VINCULAR.id&&e.mapa_version===window.PN_RED.versionMapa(window.PN_CAMPUS)&&
+    ((e.lat_a===a[0]&&e.lng_a===a[1]&&e.lat_b===b[0]&&e.lng_b===b[1])||(e.lat_a===b[0]&&e.lng_a===b[1]&&e.lat_b===a[0]&&e.lng_b===a[1]))});
+  if(repetido){aviso('Esta puerta ya tiene un enlace a ese tramo. Revisa su estado.');return}
   try{
     await SERVICIO.crearElementoRed('enlaces_osm_pathnode',{punto:RED_VINCULAR.id,mapa_version:window.PN_RED.versionMapa(window.PN_CAMPUS),
       lat_a:a[0],lng_a:a[1],lat_b:b[0],lng_b:b[1],estado:'pendiente'});
-    RED_VINCULAR=null;await actualizarRed();to('gestred',true);aviso('Enlace guardado para revisar.');
+    RED_VINCULAR=null;RED_SEGMENTO=null;await actualizarRed();to('gestred',true);aviso('Enlace guardado para revisar.');
   }catch(e){aviso('No se pudo confirmar el enlace. Actualiza la lista antes de reintentar.')}
 }
 function aplicarPublicos(d){
@@ -299,7 +333,20 @@ async function actualizarPublicos(){
   if(consulta<ultimaConsultaAplicada)return;
   ultimaConsultaAplicada=consulta;
   var cambio=JSON.stringify([window.PN_LUGARES,window.PN_CAMINOS,EVENTOS])!==JSON.stringify([d.lugares,d.caminos,d.eventos]);
+  var origenAnterior=S.screen==='nav'?JSON.stringify([origenLL(),pisoOrigen()]):null;
+  var destinoAnterior=S.screen==='nav'&&S.place?JSON.stringify([S.place.lat,S.place.lng,S.place.f,S.place.lugarId,!!S.place.destinoEliminado]):null;
   escribir(CLAVE_PUBLICOS,d);aplicarPublicos(d);
+  if(cambio&&S.screen==='nav'&&S.place){
+    var anterior=S.place,actual;
+    if(anterior.g==='eventos'){var evento=EVENTOS.find(function(e){return e.id===anterior.id});actual=evento&&destinoEvento(evento)}
+    else if(anterior.g==='profesores'){var profesor=D.PROFESORES.find(function(p){return p.id===anterior.id});actual=profesor&&destinoProf(profesor)}
+    else actual=lugById(anterior.id);
+    S.place=actual&&actual.nav!==false?actual:Object.assign({},anterior,{destinoEliminado:true});
+    var destinoActual=JSON.stringify([S.place.lat,S.place.lng,S.place.f,S.place.lugarId,!!S.place.destinoEliminado]);
+    if(destinoAnterior!==destinoActual||origenAnterior!==JSON.stringify([origenLL(),pisoOrigen()])){
+      buildSteps();S.pos=0;S.step=0;S.llego=false;ultRuta=Date.now();render();
+    }
+  }
   publicosPendientesDeMostrar=publicosPendientesDeMostrar||cambio;
   // render() reemplaza todo el HTML: evita borrar lo que se escribe o interrumpir un formulario, modal o navegación.
   var activo=document.activeElement;
@@ -362,13 +409,13 @@ function lugById(id){return LUGARES.concat(ATENCION).filter(function(p){return p
 function destinoEvento(e){
   var l=lugById(e.l);
   if(!l)return {id:e.id,g:'eventos',n:e.n,b:'Lugar no disponible',f:0,k:'calendar',lug:'',e:e,nav:false};
-  return {id:e.id,g:'eventos',n:e.n,b:l.b,f:l.f,lat:l.lat,lng:l.lng,foto:l.foto,k:'calendar',lug:l.n,e:e};
+  return {id:e.id,g:'eventos',lugarId:l.id,n:e.n,b:l.b,f:l.f,lat:l.lat,lng:l.lng,foto:l.foto,k:'calendar',lug:l.n,e:e};
 }
 function estadoProf(pr){return pr.u?{on:locActiva(),modo:S.loc.nivel,l:S.loc.l}:{on:pr.on,modo:pr.modo,l:pr.l}}
 // El profesor está en un lugar de la lista (`l`): de ahí salen zona, piso y coordenadas. Sin lugar no hay ruta.
 function destinoProf(pr){
   var e=estadoProf(pr), l=lugById(e.l);
-  return {id:pr.id,g:'profesores',n:pr.n,k:'user',b:l?l.b:'',f:l?l.f:0,lat:l&&l.lat,lng:l&&l.lng,s:l?l.n:'',on:e.on&&(!!l||e.modo==='estado'),modo:e.modo,
+  return {id:pr.id,g:'profesores',lugarId:l&&l.id,n:pr.n,k:'user',b:l?l.b:'',f:l?l.f:0,lat:l&&l.lat,lng:l&&l.lng,s:l?l.n:'',on:e.on&&(!!l||e.modo==='estado'),modo:e.modo,
     nav:!!l&&e.on&&e.modo!=='estado'};
 }
 function byId(id){
@@ -401,14 +448,14 @@ function modo(){return ESCRITORIO.matches||S.cam!=='ok'?'plano':S.modo}
 
 /*
  * Ruta por la red: prioriza conexiones revisadas; puede incluir enlaces aproximados de puertas a OSM. El acceso desde el origen y hasta el
- * destino no se conoce por la proximidad; la guía identifica ese límite y no confirma una llegada automática.
+ * destino puede ser aproximado; la guía identifica ese límite y no confirma una llegada automática.
  * RUTA guarda la geometría ({pts, acum, total}) para el mapa y para seguir el avance; S.steps los
  * pasos con el formato de siempre ({i, t, m, d}), así que el banner, la instrucción, los puntos y la guía AR no cambian.
  * Partidas (S.origin): {t:'aqui'} (GPS real), {t:'lugar', id} (un lugar o una entrada) o {t:'mapa', ll:[lat,lng]}.
  * Con 'aqui' y aún sin lectura del GPS, la ruta queda pendiente: un solo paso "Buscando tu ubicación…" (alMoverse la
  * calcula con la primera lectura).
  */
-var RUTA=null, ESTADO_RUTA='esperando';
+var RUTA=null, ESTADO_RUTA='esperando', PISO_MANUAL=null, AVISO_PISO=false;
 // Ritmo para el tiempo estimado: 70 m/min (~1,2 m/s, caminata normal). Estimación: el informe de factibilidad pide
 // cronometrar recorridos reales y ajustarlo.
 var VEL=70;
@@ -419,29 +466,39 @@ function origenLL(){
   var l=lugById(o.id);return l?[l.lat,l.lng]:null;
 }
 function buildSteps(){
+  AVISO_PISO=false;
   var o=origenLL();
+  if(S.place&&S.place.destinoEliminado){RUTA=null;ESTADO_RUTA='sin ruta';S.steps=[{i:'target',t:'Destino no disponible',m:0}];return}
+  if(!o&&S.origin&&S.origin.t==='lugar'){RUTA=null;ESTADO_RUTA='sin ruta';S.steps=[{i:'target',t:'Inicio no disponible',m:0}];return}
   if(!o||!S.place||S.place.lat==null){RUTA=null;ESTADO_RUTA='esperando';S.steps=[{i:'target',t:'Buscando tu ubicación…',m:0,d:'Si tarda, sal a un lugar abierto'}];return}
   var C=window.PN_CAMPUS, RED=window.PN_RED, destino=[S.place.lat,S.place.lng];
+  var origenId=S.origin&&S.origin.t==='lugar'?S.origin.id:null;
+  var destinoId=S.place.g==='eventos'||S.place.g==='profesores'?S.place.lugarId:S.place.id;
+  function acceso(id){return id==null?null:(RED_DATOS.accesos||[]).find(function(a){return String(a.lugar)===String(id)})}
+  var extremos={accesoOrigen:acceso(origenId),accesoDestino:acceso(destinoId)};
   if(!RED_GRAFO)RED_GRAFO=RED.crear(C,RED_DATOS,RED.versionMapa(C));
-  RUTA=RED.rutaUbicaciones(RED_GRAFO,o,pisoOrigen(),destino,+S.place.f||0,C.edificios,GEO.dentro);
+  RUTA=RED.rutaUbicaciones(RED_GRAFO,o,pisoOrigen(),destino,+S.place.f||0,C.edificios,GEO.dentro,extremos);
+  var grafoAproximado=null;
   if(!RUTA){
-    var grafoAproximado=RED.crear(C,RED_DATOS,RED.versionMapa(C),{enlacesAutomaticos:true});
-    RUTA=RED.rutaUbicaciones(grafoAproximado,o,pisoOrigen(),destino,+S.place.f||0,C.edificios,GEO.dentro);
+    grafoAproximado=RED.crear(C,RED_DATOS,RED.versionMapa(C),{enlacesAutomaticos:true});
+    RUTA=RED.rutaUbicaciones(grafoAproximado,o,pisoOrigen(),destino,+S.place.f||0,C.edificios,GEO.dentro,extremos);
   }
   var soloExterior=false;
-  if(!RUTA){RUTA=RED.rutaExterior(RED_GRAFO,o,destino);soloExterior=!!RUTA}
+  if(!RUTA){RUTA=RED.rutaExterior(RED_GRAFO,o,destino)||RED.rutaExterior(grafoAproximado,o,destino);soloExterior=!!RUTA}
   if(!RUTA){
     RUTA=null;ESTADO_RUTA='sin ruta';S.steps=[{i:'target',t:'No hay una ruta conectada',m:0,d:'Falta revisar la conexión con el origen o el destino.'}];return;
   }
   RUTA.soloExterior=soloExterior;
-  ESTADO_RUTA='parcial';S.steps=GEO.pasos(RUTA,S.place);
-  S.steps[S.steps.length-1]={i:'pin',t:'Fin de la red conectada',m:0,d:soloExterior?'La entrada al destino no está verificada.':'El tramo hasta el destino no está verificado.'};
+  ESTADO_RUTA=soloExterior?'parcial':'ruta';S.steps=GEO.pasos(RUTA,S.place);
+  if(soloExterior)S.steps[S.steps.length-1]={i:'pin',t:'Fin de la red exterior',m:0,d:'La entrada al destino no está verificada.'};
+  else S.steps[S.steps.length-1]={i:'pin',t:'Destino al final del recorrido',m:0,d:RUTA.distanciaDestino>0.01&&!RUTA.accesoDestinoVerificado?'El acceso final es aproximado. Confirma que puedes pasar.':'Confirma que llegaste al destino.'};
 }
 // Piso de la partida, para que la ruta salga por los caminos interiores de ese piso: el del lugar elegido o, con
 // "Tu ubicación", el del barómetro (solo en la app Android). Sin dato, planta baja.
 function pisoOrigen(){
   var o=S.origin||{t:'aqui'};
   if(o.t==='lugar'){var l=lugById(o.id);return l?+l.f||0:0}
+  if(o.t==='aqui'&&PISO_MANUAL!=null)return PISO_MANUAL;
   if(o.t==='aqui'&&PISO.on&&PISO.n!=null)return PISO.n;
   return 0;
 }
@@ -485,6 +542,8 @@ function pintarSim(){
   var mn=$('#sim-min');if(mn)mn.textContent=minutos(restante());
   var d=$('#sim-d');if(d)d.textContent=subPaso(S.step);
   var a=$('#sim-acc');if(a&&GPS.pos)a.textContent=GPS.pos.acc;
+  var gpsAviso=$('#aviso-gps');if(gpsAviso)gpsAviso.textContent=GPS.pos&&GPS.pos.acc>25?'La ubicación es imprecisa. El avance está pausado.':'';
+  var pisoAviso=$('#aviso-piso');if(pisoAviso)pisoAviso.textContent=AVISO_PISO?'La ruta no pasa por el piso seleccionado. Revisa el piso actual.':'';
 }
 function simTick(){
   if(S.screen!=='nav'||S.modal)return;
@@ -550,19 +609,24 @@ function alMoverse(){
 }
 /*
  * Avance real con cada lectura del GPS. La posición se proyecta sobre la ruta (GEO.proyectar) y S.pos no retrocede por el
- * ruido del GPS (solo avanza). Si la persona se aleja de la ruta más de max(25 m, precisión), se recalcula desde donde está
- * (como mucho cada 5 s). Llega cuando está a menos de 12 m del destino con una lectura de ±25 m o mejor, o cuando la
- * proyección alcanza el final de la ruta.
+ * ruido del GPS. Si la persona se aleja más de max(25 m, precisión), se recalcula desde donde está (como mucho cada 5 s).
+ * El GPS no acredita la llegada: al final la persona la confirma. Una lectura peor de ±25 m pausa el avance.
  */
 var ultRuta=0,ultReintentoInterior=null;
 function actualizarGuia(){
   if(!GPS.pos)return;
   var p=[GPS.pos.lat,GPS.pos.lng], cambio=false;
+  // Una lectura imprecisa puede saltar fuera del campus aunque la persona siga dentro.
+  if(!GEO.enCampus(p)&&GPS.pos.acc>25){
+    if(S.track!=='activo'){S.track='activo';render()}else pintarSim();
+    return;
+  }
   // Tras recargar (o volver de Ajustes) no hay lectura previa y abrirPartida deja pasar "Tu ubicación": si la primera lectura
   // cae fuera del campus, se pide la partida en vez de trazar una ruta de cientos de km (revisión 2026-12-02).
   if(!GEO.enCampus(p)){S.sel=selPorDefecto();to('partida',true);aviso('Estás fuera del campus: elige desde dónde sales.');return}
   if(S.track!=='activo'){S.track='activo';cambio=true}
   if(!RUTA){if(ESTADO_RUTA!=='esperando'&&Date.now()-ultRuta<5000)return;buildSteps();S.pos=0;S.step=0;ultRuta=Date.now();render();return}
+  if(GPS.pos.acc>25){if(cambio)render();else pintarSim();return}
   // Una primera lectura GPS puede caer fuera del contorno del edificio por pocos metros. Si después entra en él,
   // intentar otra vez permite incorporar los puntos interiores sin esperar una desviación mayor de 25 m.
   if(!RUTA.interior.some(Boolean)&&Date.now()-ultRuta>5000&&(!ultReintentoInterior||GEO.dist(p,ultReintentoInterior)>5)&&window.PN_CAMPUS.edificios.some(function(e){
@@ -570,19 +634,27 @@ function actualizarGuia(){
   })){
     ultReintentoInterior=p;ultRuta=Date.now();buildSteps();S.pos=0;S.step=0;S.llego=false;render();return;
   }
-  // Con barómetro, solo los tramos del piso en que está (en 2D los pasillos de pisos distintos se superponen). Si la ruta
-  // no toca ese piso (barómetro mal calibrado), se proyecta sin filtro: si no, recalcularía la ruta cada 5 s.
-  var pr=PISO.on&&PISO.n!=null?GEO.proyectar(RUTA,p,S.pos,PISO.n):null;
-  if(!pr||!isFinite(pr.d))pr=GEO.proyectar(RUTA,p,S.pos);
+  // Con el piso elegido o el barómetro, solo los tramos de ese piso: proyectar sobre otro podría saltar de planta.
+  var nivel=PISO_MANUAL!=null?PISO_MANUAL:PISO.on&&PISO.n!=null?PISO.n:null;
+  var pr=nivel!=null?GEO.proyectar(RUTA,p,S.pos,nivel):null;
+  if(nivel!=null&&(!pr||!isFinite(pr.d))){AVISO_PISO=true;if(cambio)render();else pintarSim();return}
+  AVISO_PISO=false;
+  if(!pr)pr=GEO.proyectar(RUTA,p,S.pos);
   if(pr.d>Math.max(25,GPS.pos.acc)&&Date.now()-ultRuta>5000){
     ultRuta=Date.now();buildSteps();S.pos=0;S.step=0;S.llego=false;render();return;
   }
-  S.pos=Math.max(S.pos,Math.min(total(),pr.m));
+  // En 2D un mismo pasillo puede estar en varios pisos: sin nivel conocido no se confirma el cambio.
+  if(nivel==null){
+    for(var j=0;j<RUTA.esc.length;j++)if(RUTA.esc[j]&&RUTA.pisos[j]!==RUTA.pisos[j+1]&&S.pos<=RUTA.acum[j]){
+      pr.m=Math.min(pr.m,RUTA.acum[j]);break;
+    }
+  }
+  S.pos=Math.max(S.pos,Math.min(total(),pr.m,S.pos+Math.max(10,GPS.pos.acc)));
   // La proximidad del GPS al destino no comprueba la llegada ni el último tramo interior.
   var i=pasoEn(S.pos);
   if(i!==S.step||cambio){S.step=i;render()}else pintarSim();
 }
-// Lo llama simTick en modo GPS: pérdida de señal y la espera de 2 s mostrando "Tu destino está adelante" antes de llegar.
+// Lo llama simTick en modo GPS para detectar la pérdida de señal o una llegada confirmada.
 // Sin ninguna lectura en ESPERA_GPS (lección 2026-12-02, en un iPhone bajo techo y en el navegador de otra app: se quedaba
 // para siempre en "Buscando tu GPS…" y sin trayecto en el mapa) se pasa a elegir la partida, que traza la ruta simulada.
 var ESPERA_GPS=15000, tEsperaGPS=0;
@@ -889,12 +961,16 @@ function cfgMapa(tipo){
   if(tipo==='cadena')return {clave:'cadena',encuadre:S.cm.pts.length?'cadena':'caminos',caminos:caminosCrudos(),cadena:S.cm.pts,
     yo:S.cmBusca&&S.cmBusca.ult||null,
     alTocar:function(ll){agregarPunto(ll,null)},alPunto:function(q){agregarPunto([q.lat,q.lng],q.f)}};
-  if(tipo==='red')return {clave:'red'+RED_DATOS.puntos.length+'-'+RED_PISO,encuadre:'caminos',puntosRed:RED_DATOS.puntos.filter(function(p){return RED_PISO==='todos'||p.piso===+RED_PISO}),conexionesRed:RED_DATOS.conexiones,yo:GPS.pos,
-    alPuntoRed:function(id){ACCIONES.editarpunto({dataset:{v:id}})}};
+  if(tipo==='red'){
+    var lugarAcceso=lugById(RED_ACCESO.lugar),puntoAcceso=RED_DATOS.puntos.find(function(p){return p.id===RED_ACCESO.punto});
+    return {clave:'red'+RED_DATOS.puntos.length+'-'+RED_PISO,encuadre:'caminos',puntosRed:RED_DATOS.puntos.filter(function(p){return RED_PISO==='todos'||p.piso===+RED_PISO}),conexionesRed:RED_DATOS.conexiones,yo:GPS.pos,
+    accesoPrevio:lugarAcceso&&puntoAcceso?[[lugarAcceso.lat,lugarAcceso.lng],[puntoAcceso.lat,puntoAcceso.lng]]:null,
+    seleccionRed:RED_SELECCION,alPuntoRed:function(id){if(RED_CONECTAR)seleccionarPuntoConexion(id);else ACCIONES.editarpunto({dataset:{v:id}})}};
+  }
   if(tipo==='punto')return {clave:'punto'+(RED_FORM.id||'nuevo')+(RED_UBICACION_ACTIVA?'gps':'')+'-'+RED_CENTRAR_PUNTO,encuadre:RED_FORM.lat!=null?'marca':RED_UBICACION_ACTIVA&&GPS.pos?'yo':'campus',puntosRed:RED_DATOS.puntos,
     marca:RED_FORM.lat!=null?[RED_FORM.lat,RED_FORM.lng]:null,yo:RED_UBICACION_ACTIVA?GPS.pos:null,alTocar:marcarPuntoRed,alMarca:marcarPuntoRed};
   if(tipo==='enlaceosm')return {clave:'enlaceosm'+RED_VINCULAR.id,encuadre:'marca',marca:[RED_VINCULAR.lat,RED_VINCULAR.lng],
-    puntosRed:[RED_VINCULAR],alSegmentoOsm:seleccionarSegmentoOsm};
+    puntosRed:[RED_VINCULAR],segmentoSeleccionado:RED_SEGMENTO,alSegmentoOsm:seleccionarSegmentoOsm};
   if(tipo==='lugar')return {clave:'lugar'+(S.lf.id||0)+'-'+(S.lf.centrar||0),encuadre:S.lf.lat!=null?'marca':'campus',
     marca:S.lf.lat!=null?[S.lf.lat,S.lf.lng]:null,yo:S.lf.acc!=null?{lat:S.lf.lat,lng:S.lf.lng,acc:S.lf.acc}:null,
     alTocar:marcarLugar,alMarca:marcarLugar};
@@ -1139,14 +1215,17 @@ var PANTALLAS={
    */
   nav:function(){
     var p=S.place, s=S.steps[S.step], ar=modo()==='ar';
-    if(ESTADO_RUTA==='sin ruta')return '<section class="screen">'+header('Ruta no disponible','partida')+'<div class="body"><p role="status">No encontramos una red conectada para este recorrido. Puede faltar una puerta, escalera o conexión revisada.</p>'+mapBox('ruta')+btn('soft','to','partida','Cambiar inicio','arrow-r')+'</div></section>';
+    var autoPiso=PISO.on&&PISO.n!=null?'Automático: '+piso(PISO.n):'Automático: se supone planta baja';
+    var selectorPiso=modoGPS()?'<label class="note">Piso actual <select data-piso-nav aria-label="Piso actual"><option value="auto"'+(PISO_MANUAL==null?' selected':'')+'>'+autoPiso+'</option>'+[0,1,2,3,4,5].map(function(f){return '<option value="'+f+'"'+(PISO_MANUAL===f?' selected':'')+'>'+piso(f)+'</option>'}).join('')+'</select><small>Si cambias de piso, selecciónalo.</small></label>':'';
+    if(ESTADO_RUTA==='sin ruta')return '<section class="screen">'+header('Ruta no disponible','partida')+'<div class="body"><p role="status">'+(p.destinoEliminado?'El destino ya no está disponible. Elige otro destino.':s&&s.t==='Inicio no disponible'?'El lugar de inicio ya no está disponible. Elige otro inicio.':'No encontramos una red conectada para este recorrido. Puede faltar una puerta, escalera o conexión revisada.')+'</p>'+selectorPiso+mapBox('ruta')+(p.destinoEliminado?btn('soft','cambiardestino','','Elegir otro destino'):btn('soft','to','partida','Cambiar inicio','arrow-r'))+'</div></section>';
+    var confirmarLlegada=RUTA&&!RUTA.soloExterior&&S.step===S.steps.length-1?btn('soft','arrive','','Ya llegué'):'';
     if(!ESCRITORIO.matches){
       var dist=RUTA?'<b><i id="sim-m">'+restante()+'</i> m</b><span>de ruta · <i id="sim-min">'+minutos(restante())+'</i> min</span>':'<b>…</b><span>calculando</span>';
       var prec=modoGPS()&&GPS.pos?'<small class="prec">GPS ±<i id="sim-acc">'+GPS.pos.acc+'</i> m</small>':'';
       return '<section class="screen nav full">'+(ar?arBox(s,true):mapBox('ruta'))+
         '<div class="sobre arriba">'+headerModo(atrasRuta(),'Volver','Guía paso a paso',true)+
-          '<div class="inst" role="status" aria-live="polite">'+ic(s.i)+'<div><b>'+s.t+'</b><small id="sim-d">'+subPaso(S.step)+'</small><small>'+(RUTA&&RUTA.soloExterior?'Solo recorrido exterior. Los accesos no están verificados.':RUTA&&RUTA.aproximados.some(Boolean)?'Conexión a OSM por cercanía, sin verificar. Comprueba que puedes pasar.':'Los accesos a la ruta no están verificados.')+' Los metros no incluyen los accesos.'+(RED_ESTADO!=='disponible'?' Datos locales, pueden estar desactualizados.':'')+'</small></div></div></div>'+
-        '<div class="sobre abajo">'+etiquetaPiso(p)+'<div class="meta"><div class="t"><b>'+esc(p.n)+'</b>'+prec+'</div><div class="d">'+dist+'</div></div></div></section>';
+          '<div class="inst" role="status" aria-live="polite">'+ic(s.i)+'<div><b>'+s.t+'</b><small id="sim-d">'+subPaso(S.step)+'</small><small id="aviso-gps">'+(modoGPS()&&GPS.pos&&GPS.pos.acc>25?'La ubicación es imprecisa. El avance está pausado.':'')+'</small><small id="aviso-piso">'+(AVISO_PISO?'La ruta no pasa por el piso seleccionado. Revisa el piso actual.':'')+'</small><small>'+(RUTA&&RUTA.soloExterior?'Solo recorrido exterior; acceso no verificado.':'Recorrido por la red conectada.')+(RUTA&&RUTA.aproximados.some(Boolean)?' Tramos punteados sin verificar; comprueba que puedes pasar.':'')+(RED_ESTADO!=='disponible'?' Datos locales; pueden estar desactualizados.':'')+'</small>'+selectorPiso+'</div></div></div>'+
+        '<div class="sobre abajo">'+etiquetaPiso(p)+'<div class="meta"><div class="t"><b>'+esc(p.n)+'</b>'+prec+'</div><div class="d">'+dist+'</div></div>'+confirmarLlegada+'</div></section>';
     }
     var cab=headerModo(atrasRuta(),'Volver','Guía paso a paso',true);
     // Sin ruta todavía (esperando la primera lectura del GPS) no hay distancia: "0 m" parecía que ya había llegado.
@@ -1155,10 +1234,10 @@ var PANTALLAS={
         '<div class="d"><b>…</b><span>calculando ruta</span></div>')+'</div>';
     // Qué es real en esta guía: el GPS (con su precisión) o la simulación del recorrido desde una partida elegida.
     var nota=(modoGPS()?(GPS.pos?'Siguiendo tu GPS · precisión ±<i id="sim-acc">'+GPS.pos.acc+'</i> m':'Buscando tu GPS…'):
-      ar&&camEnVivo()?'Recorrido simulado desde '+esc(nombreOrigen())+' a ritmo de caminata.':'Simulación: el recorrido avanza automáticamente.')+(RUTA&&RUTA.soloExterior?' Solo recorrido exterior. Los accesos no están verificados.':RUTA&&RUTA.aproximados.some(Boolean)?' Conexión a OSM por cercanía, sin verificar. Comprueba que puedes pasar.':' Los accesos a la ruta no están verificados.')+' Los metros no incluyen los accesos.'+(RED_ESTADO!=='disponible'?' Los datos locales pueden estar desactualizados.':'');
-    return '<section class="screen nav'+(ar?'':' np')+'">'+cab+'<p class="simulation-note">'+nota+'</p>'+banner+(ar?arBox(s,true):mapBox('ruta'))+
-      '<div class="inst" role="status" aria-live="polite">'+ic(s.i)+'<div><b>'+s.t+'</b><small id="sim-d">'+subPaso(S.step)+'</small></div></div>'+
-      '<div class="dots" role="img" aria-label="Indicación '+(S.step+1)+' de '+S.steps.length+'">'+S.steps.map(function(_,i){return '<i class="'+(i<=S.step?'on':'')+'"></i>'}).join('')+'</div></section>';
+      ar&&camEnVivo()?'Recorrido simulado desde '+esc(nombreOrigen())+' a ritmo de caminata.':'Simulación: el recorrido avanza automáticamente.')+(RUTA&&RUTA.soloExterior?' Solo recorrido exterior. Los accesos no están verificados.':' Recorrido por la red conectada.')+(RUTA&&RUTA.aproximados.some(Boolean)?' Los tramos punteados no están verificados; comprueba que puedes pasar.':'')+(RED_ESTADO!=='disponible'?' Los datos locales pueden estar desactualizados.':'');
+    return '<section class="screen nav'+(ar?'':' np')+'">'+cab+'<p class="simulation-note">'+nota+'</p>'+selectorPiso+banner+(ar?arBox(s,true):mapBox('ruta'))+
+      '<div class="inst" role="status" aria-live="polite">'+ic(s.i)+'<div><b>'+s.t+'</b><small id="sim-d">'+subPaso(S.step)+'</small><small id="aviso-gps">'+(modoGPS()&&GPS.pos&&GPS.pos.acc>25?'La ubicación es imprecisa. El avance está pausado.':'')+'</small><small id="aviso-piso">'+(AVISO_PISO?'La ruta no pasa por el piso seleccionado. Revisa el piso actual.':'')+'</small></div></div>'+
+      '<div class="dots" role="img" aria-label="Indicación '+(S.step+1)+' de '+S.steps.length+'">'+S.steps.map(function(_,i){return '<i class="'+(i<=S.step?'on':'')+'"></i>'}).join('')+'</div>'+confirmarLlegada+'</section>';
   },
   done:function(){
     return '<section class="screen done"><div class="checkc">'+ic('check')+'</div><h1>¡Llegaste!</h1>'+destCard(S.place)+
@@ -1296,12 +1375,30 @@ var PANTALLAS={
 
   gestred:function(){
     var puntos=RED_DATOS.puntos, conexiones=RED_DATOS.conexiones;
-    function nombre(id){var p=puntos.find(function(x){return x.id===id});return p?(p.tipo+' · '+piso(p.piso)+' · '+id.slice(0,8)):id.slice(0,8)}
+    var aislados=puntos.filter(function(p){return !conexiones.some(function(c){return c.estado==='verificada'&&(c.desde===p.id||c.hasta===p.id)})}).length;
+    var puertasSinEnlace=puntos.filter(function(p){return p.tipo==='puerta'&&!RED_DATOS.enlaces.some(function(e){return e.punto===p.id&&e.estado==='verificada'&&e.mapa_version===window.PN_RED.versionMapa(window.PN_CAMPUS)})}).length;
+    function edificio(p){var e=window.PN_CAMPUS.edificios.find(function(x){return GEO.dentro([p.lat,p.lng],x.p)});return e&&e.n||'Sin edificio identificado'}
+    function nombre(id){var p=puntos.find(function(x){return x.id===id});return p?(p.tipo+' · '+piso(p.piso)+' · '+edificio(p)+' · '+id.slice(0,8)):id.slice(0,8)}
+    var resumen={};puntos.forEach(function(p){var n=edificio(p),r=resumen[n]||(resumen[n]={total:0,aislados:0});r.total++;if(!conexiones.some(function(c){return c.estado==='verificada'&&(c.desde===p.id||c.hasta===p.id)}))r.aislados++});
+    var lugaresRed=LUGARES.concat(ATENCION).filter(function(l){return !l.local}),accesos=RED_DATOS.accesos;
+    var formAcceso=Array.isArray(accesos)?'<h2>Vincular lugar a la red</h2><p class="note">Elige un lugar y un punto del mismo piso; la línea naranja aparece en el mapa de arriba.</p>'+
+      '<form class="form" data-f="accesolugar"><label class="fld"><span>Lugar</span><select name="lugar" data-acceso="lugar"><option value="">Selecciona un lugar</option>'+lugaresRed.map(function(l){return '<option value="'+l.id+'"'+(String(l.id)===RED_ACCESO.lugar?' selected':'')+'>'+esc(l.n+' · '+piso(l.f))+'</option>'}).join('')+'</select></label>'+
+      '<label class="fld"><span>Punto de la red</span><select name="punto" data-acceso="punto"><option value="">Selecciona un punto</option>'+puntos.map(function(p){return '<option value="'+esc(p.id)+'"'+(p.id===RED_ACCESO.punto?' selected':'')+'>'+esc(nombre(p.id))+'</option>'}).join('')+'</select></label><button class="btn btn-soft" type="submit">Guardar acceso pendiente</button></form>':'';
+    var origenConexion=RED_SELECCION.length===1&&puntos.find(function(p){return p.id===RED_SELECCION[0]});
+    var sugeridos=origenConexion?puntos.filter(function(p){return p.id!==origenConexion.id&&!conexiones.some(function(c){return (c.desde===p.id&&c.hasta===origenConexion.id)||(c.hasta===p.id&&c.desde===origenConexion.id)})})
+      .map(function(p){return {p:p,d:GEO.dist([p.lat,p.lng],[origenConexion.lat,origenConexion.lng])}})
+      .filter(function(x){return x.d<=30}).sort(function(a,b){return a.d-b.d}).slice(0,5):[];
     return '<section class="screen">'+header('Puntos y conexiones','gestlugares')+'<div class="body">'+
       '<p class="note">Los puntos publicados se comparten con todos. Solo las conexiones revisadas podrán formar parte de la red. Estado: '+esc(RED_ESTADO)+'.</p>'+
       '<label class="fld"><span>Filtrar mapa por piso</span><select data-redfiltro><option value="todos">Todos los pisos</option>'+[0,1,2,3,4,5].map(function(f){return '<option value="'+f+'"'+(RED_PISO===String(f)?' selected':'')+'>'+piso(f)+'</option>'}).join('')+'</select></label>'+
-      mapBox('red','admin')+'<div class="acciones">'+btn('soft','nuevopunto','','Agregar punto','plus')+'</div>'+
-      '<div class="list">'+puntos.map(function(p){return '<button class="li" data-a="editarpunto" data-v="'+esc(p.id)+'"><span class="tx"><b>'+esc(nombre(p.id))+'</b><small>'+p.lat.toFixed(6)+', '+p.lng.toFixed(6)+'</small></span>'+ic('chev-r')+'</button>'}).join('')+'</div>'+
+      '<p class="note">'+aislados+' punto'+(aislados===1?'':'s')+' sin conexión verificada · '+puertasSinEnlace+' puerta'+(puertasSinEnlace===1?'':'s')+' sin enlace verificado con OSM.</p>'+
+      '<details><summary>Estado por edificio</summary>'+Object.keys(resumen).sort().map(function(n){return '<p>'+esc(n)+': '+resumen[n].total+' puntos, '+resumen[n].aislados+' sin conexión verificada.</p>'}).join('')+'</details>'+
+      mapBox('red','admin')+'<div class="acciones">'+btn('soft','nuevopunto','','Agregar punto','plus')+btn('soft','modoconectar','',RED_CONECTAR?'Terminar selección':'Conectar desde el mapa')+'</div>'+
+      (RED_CONECTAR?'<p class="note">Toca dos puntos en el mapa o en la lista. Revisa que el tramo sea transitable; después podrás verificarlo. '+RED_SELECCION.length+' de 2 seleccionados.</p>'+
+      (sugeridos.length?'<p class="note">Puntos cercanos para revisar:</p>'+sugeridos.map(function(x){return btn('soft','seleccionarpuntored',x.p.id,esc(nombre(x.p.id))+' · '+Math.round(x.d)+' m')}).join(''):'')+
+      (RED_SELECCION.length===2?btn('soft','guardarconexionmapa','','Guardar conexión pendiente'):''):'')+
+      formAcceso+
+      '<div class="list">'+puntos.map(function(p){return '<button class="li" data-a="'+(RED_CONECTAR?'seleccionarpuntored':'editarpunto')+'" data-v="'+esc(p.id)+'"><span class="tx"><b>'+esc(nombre(p.id))+(RED_SELECCION.indexOf(p.id)>=0?' · seleccionado':'')+'</b><small>'+p.lat.toFixed(6)+', '+p.lng.toFixed(6)+'</small></span>'+ic('chev-r')+'</button>'}).join('')+'</div>'+
       (puntos.length>1?'<h2>Conectar puntos</h2><form class="form" data-f="conexionred"><label class="fld"><span>Desde</span><select name="desde">'+puntos.map(function(p){return '<option value="'+esc(p.id)+'">'+esc(nombre(p.id))+'</option>'}).join('')+'</select></label>'+
       '<label class="fld"><span>Hasta</span><select name="hasta">'+puntos.map(function(p){return '<option value="'+esc(p.id)+'">'+esc(nombre(p.id))+'</option>'}).join('')+'</select></label>'+
       '<label class="fld"><span>Tipo</span><select name="tipo"><option value="pasillo">Pasillo</option><option value="puerta">Puerta</option><option value="escalera">Escalera</option></select></label><button class="btn btn-soft" type="submit">Guardar conexión pendiente</button></form>':'')+
@@ -1310,7 +1407,12 @@ var PANTALLAS={
       '<button class="btn btn-soft danger" data-a="borrarconexion" data-v="'+esc(c.id)+'">Eliminar</button></div>'}).join(''):'<p>No hay conexiones.</p>')+'</div>'+
       '<h2>Enlaces con OSM</h2><div class="list fabpad">'+(RED_DATOS.enlaces.length?RED_DATOS.enlaces.map(function(e){return '<div class="li red-item"><span class="tx"><b>'+esc(nombre(e.punto))+'</b><small>'+esc(e.estado+(e.mapa_version!==window.PN_RED.versionMapa(window.PN_CAMPUS)?' · mapa cambiado, necesita revisión':''))+'</small></span>'+
       (e.estado!=='verificada'?'<button class="btn btn-soft" data-a="verificarenlace" data-v="'+esc(e.id)+'">Marcar verificado</button>':'<button class="btn btn-soft" data-a="pendienteenlace" data-v="'+esc(e.id)+'">Retirar verificación</button>')+
-      '<button class="btn btn-soft danger" data-a="borrarenlace" data-v="'+esc(e.id)+'">Eliminar</button></div>'}).join(''):'<p>No hay enlaces.</p>')+'</div></div>'+tabsBar('home')+'</section>';
+      '<button class="btn btn-soft danger" data-a="borrarenlace" data-v="'+esc(e.id)+'">Eliminar</button></div>'}).join(''):'<p>No hay enlaces.</p>')+'</div>'+
+      '<h2>Accesos a lugares</h2>'+(Array.isArray(accesos)?
+      '<div class="list">'+(accesos.length?accesos.map(function(a){var l=lugById(a.lugar);return '<div class="li red-item"><span class="tx"><b>'+esc((l?l.n:'Lugar no disponible')+' → '+nombre(a.punto))+'</b><small>'+esc(a.estado)+'</small></span>'+
+      (a.estado==='verificada'?'<button class="btn btn-soft" data-a="pendienteacceso" data-v="'+esc(a.id)+'">Retirar verificación</button>':'<button class="btn btn-soft" data-a="verificaracceso" data-v="'+esc(a.id)+'">Marcar verificado</button>')+
+      '<button class="btn btn-soft danger" data-a="borraracceso" data-v="'+esc(a.id)+'">Eliminar</button></div>'}).join(''):'<p>No hay accesos registrados.</p>')+'</div>':
+      '<p class="note">La base todavía no admite accesos verificados a lugares.</p>')+'</div>'+tabsBar('home')+'</section>';
   },
   puntoform:function(){
     var p=RED_FORM;
@@ -1324,7 +1426,8 @@ var PANTALLAS={
       (p.id&&p.tipo==='puerta'&&p.piso===0?'<button class="btn btn-soft" type="button" data-a="vincularosm">Vincular con OSM</button>':'')+
       (p.id?'<button class="btn btn-soft danger" type="button" data-a="borrarpunto">Eliminar punto</button>':'')+'</div></form></section>';
   },
-  enlaceosm:function(){return '<section class="screen">'+header('Vincular con OSM','gestred')+'<div class="body"><p class="note">Toca el tramo azul que llega a esta puerta. El enlace quedará pendiente hasta comprobar en el campus que se puede caminar entre ambos.</p>'+mapBox('enlaceosm','admin')+'</div></section>'},
+  enlaceosm:function(){return '<section class="screen">'+header('Vincular con OSM','gestred')+'<div class="body"><p class="note">Toca el tramo azul que llega a esta puerta. La línea naranja muestra el acceso propuesto; comprueba que se puede caminar por él.</p>'+mapBox('enlaceosm','admin')+
+    (RED_SEGMENTO?'<p class="note">El enlace quedará pendiente hasta revisarlo en el campus.</p>'+btn('soft','guardarenlaceosm','','Guardar enlace pendiente'):'')+'</div></section>'},
   // Mapa y lista de los caminos; tocar uno (en el mapa o la lista) ofrece eliminarlo.
   gestcaminos:function(){
     var cs=caminosCrudos(), borr=Object.keys(cambiosCam()).filter(function(k){return cambiosCam()[k]===null}).length;
@@ -1441,6 +1544,11 @@ function render(){
   var valor=activo&&activo.dataset&&activo.dataset.v;
   var focoDeLectura=activo&&activo.matches('h1,h2,.screen');
   var mismoEstado=ultima===S.screen;
+  // La gestión puede tener muchos puntos: al elegir extremos no debe volver al inicio de la lista.
+  var pantallaAnterior=mismoEstado&&S.screen==='gestred'?$('#app .screen'):null;
+  var cuerpoAnterior=pantallaAnterior&&pantallaAnterior.querySelector('.body');
+  var desplazamiento=pantallaAnterior?{pantalla:pantallaAnterior.scrollTop,cuerpo:cuerpoAnterior?cuerpoAnterior.scrollTop:0}:null;
+  var focoAcceso=activo&&activo.dataset&&activo.dataset.acceso;
   $('#app').classList.toggle('osc',S.screen==='nav');
   $('#app').classList.toggle('lleno',S.screen==='nav'&&!ESCRITORIO.matches);   // guía a pantalla completa: sin barra de Pathnode
   if(observadorAviso){observadorAviso.disconnect();observadorAviso=null}
@@ -1461,11 +1569,13 @@ function render(){
     });
   }
   if(el&&ultima===S.screen)el.classList.add('same');
+  if(el&&desplazamiento){el.scrollTop=desplazamiento.pantalla;var cuerpo=el.querySelector('.body');if(cuerpo)cuerpo.scrollTop=desplazamiento.cuerpo}
   ultima=S.screen;
   colocarCam();
   colocarMapa();
   colocarGPS();
   if(S.screen==='lista'&&S._focus){var q=$('#q');if(q)q.focus();S._focus=false}
+  if(mismoEstado&&focoAcceso){var control=$('[data-acceso="'+focoAcceso+'"]');if(control)control.focus({preventScroll:true})}
   if(S.modal){
     // aria-modal no desactiva el fondo por sí solo; inert también lo retira del recorrido del lector.
     Array.from($('#app').children).forEach(function(n){if(!n.matches('.sheet,.scrim'))n.inert=true});
@@ -1912,6 +2022,9 @@ var ACCIONES={
   descartarok:function(){var d=S.modal.dest;if(S.screen==='crear'){quitarBorradorEvento();S.ed=null;S.edClave=null;S.edAutor=null}S.ed0=null;S.lf0=null;to(d,false,true)},
 
   abrirred:function(){if(!permitido()||!puede('caminos')){aviso('No tienes permiso para editar la red.');return}to('gestred');actualizarRed().catch(function(){aviso('No se pudo actualizar la red. Se muestran los últimos datos guardados.')})},
+  modoconectar:function(){if(!permitido()||!puede('caminos'))return;RED_CONECTAR=!RED_CONECTAR;RED_SELECCION=[];render()},
+  seleccionarpuntored:function(t){seleccionarPuntoConexion(t.dataset.v)},
+  guardarconexionmapa:async function(){await guardarConexionSeleccionada()},
   nuevopunto:function(){if(!permitido()||!puede('caminos'))return;RED_FORM=leer('pn_punto_borrador')||{lat:null,lng:null,piso:0,tipo:'paso',err:''};RED_UBICACION_ACTIVA=false;RED_GPS_ESTADO='';to('puntoform');if(S.geo!=='no')localizarPunto(false)},
   editarpunto:function(t){if(!permitido()||!puede('caminos'))return;var p=RED_DATOS.puntos.find(function(x){return x.id===t.dataset.v});if(p){RED_FORM=Object.assign({},p,{err:''});RED_UBICACION_ACTIVA=false;RED_GPS_ESTADO='';to('puntoform');if(S.geo!=='no')localizarPunto(false)}},
   puntogps:function(){
@@ -1922,10 +2035,19 @@ var ACCIONES={
     if(!permitido()||!puede('caminos')||!RED_FORM)return;
     var p=RED_DATOS.puntos.find(function(x){return x.id===RED_FORM.id});
     if(!p||p.tipo!=='puerta'||p.piso!==0||p.lat!==RED_FORM.lat||p.lng!==RED_FORM.lng||p.piso!==RED_FORM.piso||p.tipo!==RED_FORM.tipo){aviso('Guarda primero los cambios de la puerta.');return}
-    RED_VINCULAR=p;to('enlaceosm');
+    RED_VINCULAR=p;RED_SEGMENTO=null;to('enlaceosm');
   },
+  guardarenlaceosm:async function(){await guardarEnlaceOsm()},
   verificarenlace:async function(t){await cambiarEstadoEnlace(t.dataset.v,'verificada')},
   pendienteenlace:async function(t){await cambiarEstadoEnlace(t.dataset.v,'pendiente')},
+  verificaracceso:async function(t){await cambiarEstadoAcceso(t.dataset.v,'verificada')},
+  pendienteacceso:async function(t){await cambiarEstadoAcceso(t.dataset.v,'pendiente')},
+  borraracceso:async function(t){
+    if(!permitido()||!puede('caminos')||!window.confirm('¿Eliminar este acceso al lugar?'))return;
+    var a=(RED_DATOS.accesos||[]).find(function(x){return x.id===t.dataset.v});if(!a)return;
+    try{await SERVICIO.borrarElementoRed('accesos_lugares_pathnode',a.id,a.version);await actualizarRed();aviso('Acceso eliminado.')}
+    catch(e){aviso(e&&e.message||'No se pudo confirmar la eliminación.')}
+  },
   borrarenlace:async function(t){
     if(!permitido()||!puede('caminos')||!window.confirm('¿Eliminar este enlace con OSM?'))return;
     var enlace=RED_DATOS.enlaces.find(function(e){return e.id===t.dataset.v});if(!enlace)return;
@@ -2081,6 +2203,15 @@ function importarCaminos(archivo){
   };fr.onerror=function(){aviso('No se pudo leer el archivo.')};fr.readAsText(archivo);
 }
 var FORMULARIOS={
+  accesolugar:async function(){
+    if(!permitido()||!puede('caminos')||!Array.isArray(RED_DATOS.accesos))return;
+    var lugar=lugById(RED_ACCESO.lugar),punto=RED_DATOS.puntos.find(function(p){return p.id===RED_ACCESO.punto});
+    if(!lugar||lugar.local||!punto){aviso('Selecciona un lugar publicado y un punto.');return}
+    if(lugar.f!==punto.piso){aviso('El lugar y el punto deben estar en el mismo piso.');return}
+    if(RED_DATOS.accesos.some(function(a){return String(a.lugar)===String(lugar.id)})){aviso('Este lugar ya tiene un acceso. Revisa su estado en la lista.');return}
+    try{await SERVICIO.crearElementoRed('accesos_lugares_pathnode',{lugar:lugar.id,punto:punto.id,estado:'pendiente'});RED_ACCESO={lugar:'',punto:''};await actualizarRed();aviso('Acceso guardado para revisar.')}
+    catch(e){aviso('No se pudo confirmar el acceso. Actualiza la lista antes de reintentar.')}
+  },
   puntored:async function(){
     if(!permitido()||!puede('caminos')||!RED_FORM)return;
     var p=RED_FORM;if(p.lat==null||p.lng==null){p.err='Marca la posición en el mapa.';render();return}
@@ -2174,6 +2305,8 @@ function copiar(e){
   if(t.dataset.lf&&S.lf)S.lf[t.dataset.lf]=t.dataset.lf==='f'?+t.value:t.value;
   if(t.dataset.cm&&S.cm)S.cm[t.dataset.cm]=t.dataset.cm==='f'?+t.value:t.value;
   if(t.dataset.redform&&RED_FORM)RED_FORM[t.dataset.redform]=t.dataset.redform==='piso'?+t.value:t.value;
+  if(e.type==='change'&&t.dataset.acceso){RED_ACCESO[t.dataset.acceso]=t.value;render();return}
+  if(e.type==='change'&&t.hasAttribute('data-piso-nav')){PISO_MANUAL=t.value==='auto'?null:+t.value;AVISO_PISO=false;buildSteps();S.pos=0;S.step=0;ultRuta=Date.now();render();return}
   if(e.type==='change'&&t.hasAttribute('data-redfiltro')){RED_PISO=t.value;render();return}
   if(e.type==='change'&&t.id==='lffoto'&&t.files&&t.files[0]&&S.lf){
     leerFoto(t.files[0],function(u){if(!u){aviso('No pudimos leer esa foto.');return}if(S.lf){S.lf.foto=u;render()}});

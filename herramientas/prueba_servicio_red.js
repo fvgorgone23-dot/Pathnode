@@ -17,6 +17,7 @@ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'..','servicio.js'),'utf8
   const servicio=contexto.window.PN_SERVICIO;
   const red=await servicio.leerRed();assert.equal(red.puntos.length,0);assert.equal(consultas.length,1);
   await servicio.crearElementoRed('puntos_red_pathnode',{lat:8.297});
+  await servicio.crearElementoRed('accesos_lugares_pathnode',{lugar:1,punto:'p',estado:'pendiente'});
   await servicio.cambiarElementoRed('puntos_red_pathnode','p',1,{piso:1});
   assert.deepEqual(filtros,[['id','p'],['version',1]]);
   filtros=[];await servicio.borrarElementoRed('puntos_red_pathnode','p',2);

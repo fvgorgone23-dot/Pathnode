@@ -10,7 +10,7 @@ w.scrollTo=()=>{};
 for(const archivo of ['datos.js','campus.js','lugares.js','caminos.js','geo.js','red.js','mapa.js','servicio.js','app.js']){
   let codigo=fs.readFileSync(path.join(__dirname,'..',archivo),'utf8');
   // La exposición solo existe en este DOM de prueba; no modifica el código distribuido.
-  if(archivo==='app.js')codigo=codigo.replace(/\}\)\(\);\s*$/, 'window.__prueba={S:S,GPS:GPS,ACCIONES:ACCIONES,render:render,cfgMapa:cfgMapa,buildSteps:buildSteps,actualizarGuia:actualizarGuia,vistaNav:PANTALLAS.nav,estado:function(){return ESTADO_RUTA},ruta:function(){return RUTA},cargarRed:function(d){RED_DATOS=d;RED_GRAFO=null},vencer:function(){ultRuta=Date.now()-6000}};})();');
+  if(archivo==='app.js')codigo=codigo.replace(/\}\)\(\);\s*$/, 'window.__prueba={S:S,GPS:GPS,ACCIONES:ACCIONES,FORMULARIOS:FORMULARIOS,render:render,cfgMapa:cfgMapa,buildSteps:buildSteps,actualizarPublicos:actualizarPublicos,actualizarGuia:actualizarGuia,vistaNav:PANTALLAS.nav,estado:function(){return ESTADO_RUTA},ruta:function(){return RUTA},cargarRed:function(d){RED_DATOS=d;RED_GRAFO=null},setPiso:function(p){PISO_MANUAL=p},vencer:function(){ultRuta=Date.now()-6000}};})();');
   w.eval(codigo+'\n//# sourceURL='+archivo);
 }
 assert.ok(w.document.querySelector('#app .screen'),'la aplicación muestra la pantalla inicial');
@@ -71,10 +71,96 @@ const nodos=[{id:'inicio',lat:8.29701,lng:-62.711,piso:0,tipo:'paso'},
   {id:'salida',lat:8.297001,lng:-62.711,piso:0,tipo:'puerta'}];
 w.__prueba.cargarRed({puntos:nodos,conexiones:[{desde:'inicio',hasta:'salida',tipo:'pasillo',estado:'verificada'}],
   enlaces:[{punto:'salida',mapa_version:w.PN_RED.versionMapa(campusPrueba),lat_a:8.29699,lng_a:-62.711,lat_b:8.29699,lng_b:-62.7109,estado:'verificada'}]});
+w.__prueba.S.screen='gestred';w.__prueba.render();
+assert.match(w.document.body.textContent,/Estado por edificio/);
+w.__prueba.ACCIONES.modoconectar();
+w.__prueba.cfgMapa('red').alPuntoRed('inicio');w.__prueba.cfgMapa('red').alPuntoRed('salida');
+assert.deepEqual(Array.from(w.__prueba.cfgMapa('red').seleccionRed),['inicio','salida'],'seleccionar puntos prepara una vista del tramo');
+assert.ok(w.document.querySelector('[data-a="guardarconexionmapa"]'),'se ofrece guardar la conexión seleccionada');
+w.__prueba.ACCIONES.modoconectar();
 w.__prueba.S.screen='nav';w.__prueba.S.origin={t:'aqui'};w.__prueba.S.place={id:43,n:'Destino',lat:8.29699,lng:-62.7109,f:0};
 w.__prueba.GPS.pos={lat:8.29699,lng:-62.711,acc:8};w.__prueba.GPS.ult=Date.now();w.__prueba.buildSteps();
 assert.ok(!w.__prueba.ruta().interior.some(Boolean),'una lectura fuera del edificio empieza con un tramo exterior');
 w.__prueba.GPS.pos={lat:8.29701,lng:-62.711,acc:8};w.__prueba.GPS.ult=Date.now();w.__prueba.vencer();w.__prueba.actualizarGuia();
 assert.ok(w.__prueba.ruta().interior.some(Boolean),'al corregirse el GPS dentro del edificio se incorporan los puntos interiores');
-dom.window.close();
-console.log('Interfaz: arranque, visita y formulario del personal comprobados sin red.');
+assert.ok(w.document.querySelector('[data-piso-nav]'),'la guía permite elegir manualmente el piso');
+w.__prueba.S.pos=0;w.__prueba.GPS.pos={lat:8.29699,lng:-62.7109,acc:50};w.__prueba.GPS.ult=Date.now();
+w.__prueba.actualizarGuia();assert.equal(w.__prueba.S.pos,0,'una posición imprecisa no avanza la guía');
+assert.match(w.document.querySelector('#aviso-gps').textContent,/pausado/);
+w.__prueba.GPS.pos={lat:0,lng:0,acc:50};w.__prueba.actualizarGuia();
+assert.equal(w.__prueba.S.screen,'nav','una lectura imprecisa fuera del campus no interrumpe la guía');
+const enlaceLugar={lugar:43,punto:'salida',estado:'verificada',lat_lugar:8.29699,lng_lugar:-62.7109,piso_lugar:0,
+  lat_punto:nodos[1].lat,lng_punto:nodos[1].lng,piso_punto:0};
+w.__prueba.cargarRed({puntos:nodos,conexiones:[{desde:'inicio',hasta:'salida',tipo:'pasillo',estado:'verificada'}],
+  enlaces:[{punto:'salida',mapa_version:w.PN_RED.versionMapa(campusPrueba),lat_a:8.29699,lng_a:-62.711,lat_b:8.29699,lng_b:-62.7109,estado:'verificada'}],accesos:[enlaceLugar]});
+w.__prueba.GPS.pos={lat:8.29701,lng:-62.711,acc:8};w.__prueba.GPS.ult=Date.now();w.__prueba.buildSteps();
+assert.ok(w.__prueba.ruta().accesoDestinoVerificado,'la guía usa el acceso revisado del lugar seleccionado');
+assert.doesNotMatch(w.__prueba.S.steps.at(-1).d,/aproximado/);
+w.__prueba.S.pos=0;w.__prueba.setPiso(3);w.__prueba.actualizarGuia();
+assert.equal(w.__prueba.S.pos,0,'no avanza proyectando la posición sobre un piso distinto');
+assert.match(w.document.querySelector('#aviso-piso').textContent,/piso seleccionado/);
+w.__prueba.setPiso(null);
+const escalera=[{id:'abajo',lat:8.29702,lng:-62.711,piso:0,tipo:'paso'},
+  {id:'pie',lat:8.29704,lng:-62.711,piso:0,tipo:'escalera'},
+  {id:'alto',lat:8.29704,lng:-62.711,piso:1,tipo:'escalera'},
+  {id:'arriba',lat:8.29706,lng:-62.711,piso:1,tipo:'paso'}];
+w.__prueba.cargarRed({puntos:escalera,conexiones:[{desde:'abajo',hasta:'pie',tipo:'pasillo',estado:'verificada'},
+  {desde:'pie',hasta:'alto',tipo:'escalera',estado:'verificada'},
+  {desde:'alto',hasta:'arriba',tipo:'pasillo',estado:'verificada'}],enlaces:[]});
+w.__prueba.S.place={id:44,n:'Piso superior',lat:8.29706,lng:-62.711,f:1};
+w.__prueba.GPS.pos={lat:8.29702,lng:-62.711,acc:5};w.__prueba.GPS.ult=Date.now();w.__prueba.buildSteps();
+const tramoEscalera=w.__prueba.ruta().esc.findIndex(Boolean);
+assert.ok(tramoEscalera>=0,'la ruta de prueba incluye el cambio de piso');
+w.__prueba.S.pos=0;w.__prueba.GPS.pos={lat:8.29706,lng:-62.711,acc:5};w.__prueba.actualizarGuia();
+assert.ok(w.__prueba.S.pos<=w.__prueba.ruta().acum[tramoEscalera],
+  'sin información de piso no se avanza automáticamente más allá de la escalera');
+const campusHueco={nodos:[[8.297,-62.711],[8.297,-62.7106],[8.297,-62.71059],[8.297,-62.71019]],
+  vias:[['footway',[0,1]],['footway',[2,3]]],puentes:[[1,2]],edificios:[]};
+w.PN_CAMPUS=campusHueco;w.__prueba.cargarRed({puntos:[],conexiones:[],enlaces:[]});
+w.__prueba.S.origin={t:'mapa',ll:[8.297,-62.71099]};
+w.__prueba.S.place={id:45,n:'Destino',lat:8.297,lng:-62.7102,f:1};w.__prueba.buildSteps();
+assert.ok(w.__prueba.ruta()&&w.__prueba.ruta().soloExterior,'ofrece el exterior si falta el piso del destino');
+assert.ok(w.__prueba.ruta().aproximados.some(Boolean),'el puente aproximado se conserva en el recorrido exterior');
+assert.match(w.__prueba.vistaNav(),/tramos punteados no están verificados/i,'la guía advierte del hueco aunque el recorrido sea parcial');
+w.PN_CAMPUS=campusPrueba;
+(async()=>{
+  let guardada=null;
+  const red={puntos:[...nodos,{id:'otro',lat:8.29702,lng:-62.711,piso:1,tipo:'escalera'}],conexiones:[],enlaces:[],accesos:[]};
+  w.__prueba.cargarRed(red);w.PN_SERVICIO.crearElementoRed=async(tabla,datos)=>{guardada={tabla,datos};
+    (tabla==='conexiones_red_pathnode'?red.conexiones:tabla==='enlaces_osm_pathnode'?red.enlaces:red.accesos).push({...datos,id:'nueva',version:1})};
+  w.PN_SERVICIO.leerRed=async()=>red;
+  w.__prueba.S.screen='gestred';w.__prueba.render();w.__prueba.ACCIONES.modoconectar();
+  w.__prueba.cfgMapa('red').alPuntoRed('inicio');w.__prueba.cfgMapa('red').alPuntoRed('otro');
+  await w.__prueba.ACCIONES.guardarconexionmapa();
+  assert.equal(guardada.tabla,'conexiones_red_pathnode');
+  assert.equal(guardada.datos.tipo,'escalera','un cambio de piso se guarda como escalera');
+  assert.equal(guardada.datos.estado,'pendiente','seleccionar puntos no verifica el paso físico');
+  assert.deepEqual(Array.from(w.__prueba.cfgMapa('red').seleccionRed),['otro'],'se puede continuar la cadena desde el último punto');
+  w.__prueba.ACCIONES.editarpunto({dataset:{v:'salida'}});w.__prueba.ACCIONES.vincularosm();
+  w.__prueba.cfgMapa('enlaceosm').alSegmentoOsm(campusPrueba.nodos[0],campusPrueba.nodos[1]);
+  assert.ok(w.document.querySelector('[data-a="guardarenlaceosm"]'),'se presenta el enlace antes de guardarlo');
+  assert.ok(w.__prueba.cfgMapa('enlaceosm').segmentoSeleccionado,'el mapa recibe el tramo seleccionado');
+  await w.__prueba.ACCIONES.guardarenlaceosm();
+  assert.equal(guardada.tabla,'enlaces_osm_pathnode');assert.equal(guardada.datos.estado,'pendiente');
+  const cuerpo=w.document.querySelector('.screen .body');cuerpo.scrollTop=150;
+  let lugar=w.document.querySelector('[data-acceso="lugar"]');lugar.value='1796226367203';lugar.dispatchEvent(new w.Event('change',{bubbles:true}));
+  assert.equal(w.document.querySelector('.screen .body').scrollTop,150,'seleccionar un acceso conserva la posición en la lista');
+  let punto=w.document.querySelector('[data-acceso="punto"]');punto.value='inicio';punto.dispatchEvent(new w.Event('change',{bubbles:true}));
+  assert.ok(w.__prueba.cfgMapa('red').accesoPrevio,'el mapa muestra el acceso antes de guardarlo');
+  await w.__prueba.FORMULARIOS.accesolugar();
+  assert.equal(guardada.tabla,'accesos_lugares_pathnode');assert.equal(guardada.datos.estado,'pendiente');
+  assert.equal(guardada.datos.lugar,1796226367203);assert.equal(guardada.datos.punto,'inicio');
+  const biblioteca=w.PN_LUGARES[0];let lugaresActuales=w.PN_LUGARES.map(x=>({...x}));
+  w.PN_SERVICIO.publicados=async()=>({lugares:lugaresActuales,caminos:[],eventos:[]});
+  w.__prueba.S.screen='nav';w.__prueba.S.origin={t:'aqui'};
+  w.__prueba.S.place={id:biblioteca.id,g:'lugares',n:biblioteca.n,lat:biblioteca.lat,lng:biblioteca.lng,f:biblioteca.f};
+  lugaresActuales=lugaresActuales.map(x=>x.id===biblioteca.id?{...x,lat:x.lat+0.00002}:x);
+  await w.__prueba.actualizarPublicos();
+  assert.equal(w.__prueba.S.place.lat,biblioteca.lat+0.00002,'la navegación actualiza las coordenadas del destino publicado');
+  lugaresActuales=lugaresActuales.filter(x=>x.id!==biblioteca.id);
+  await w.__prueba.actualizarPublicos();
+  assert.equal(w.__prueba.estado(),'sin ruta','un destino eliminado no conserva una ruta antigua');
+  assert.match(w.__prueba.vistaNav(),/destino ya no está disponible/i);
+  dom.window.close();
+  console.log('Interfaz: navegación, selección de piso y creación de conexiones comprobadas sin red.');
+})().catch(e=>{dom.window.close();console.error(e);process.exitCode=1});

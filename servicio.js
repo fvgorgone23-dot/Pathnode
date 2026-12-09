@@ -60,21 +60,21 @@ async function leerRed(){
   return r;
 }
 async function crearElementoRed(tabla,datos){
-  if(['puntos_red_pathnode','conexiones_red_pathnode','enlaces_osm_pathnode'].indexOf(tabla)<0)throw new Error('Tabla de red inválida');
+  if(['puntos_red_pathnode','conexiones_red_pathnode','enlaces_osm_pathnode','accesos_lugares_pathnode'].indexOf(tabla)<0)throw new Error('Tabla de red inválida');
   return resultado(await exigir().from(tabla).insert(datos).select('*').single());
 }
 async function buscarElementoRed(tabla,id){
-  if(['puntos_red_pathnode','conexiones_red_pathnode','enlaces_osm_pathnode'].indexOf(tabla)<0)throw new Error('Tabla de red inválida');
+  if(['puntos_red_pathnode','conexiones_red_pathnode','enlaces_osm_pathnode','accesos_lugares_pathnode'].indexOf(tabla)<0)throw new Error('Tabla de red inválida');
   return resultado(await exigir().from(tabla).select('*').eq('id',id).maybeSingle());
 }
 async function cambiarElementoRed(tabla,id,version,datos){
-  if(['puntos_red_pathnode','conexiones_red_pathnode','enlaces_osm_pathnode'].indexOf(tabla)<0)throw new Error('Tabla de red inválida');
+  if(['puntos_red_pathnode','conexiones_red_pathnode','enlaces_osm_pathnode','accesos_lugares_pathnode'].indexOf(tabla)<0)throw new Error('Tabla de red inválida');
   var fila=resultado(await exigir().from(tabla).update(datos).eq('id',id).eq('version',version).select('*').maybeSingle());
   if(!fila)throw new Error('El registro cambió o ya no existe. Actualiza la lista y revisa tus cambios.');
   return fila;
 }
 async function borrarElementoRed(tabla,id,version){
-  if(['puntos_red_pathnode','conexiones_red_pathnode','enlaces_osm_pathnode'].indexOf(tabla)<0)throw new Error('Tabla de red inválida');
+  if(['puntos_red_pathnode','conexiones_red_pathnode','enlaces_osm_pathnode','accesos_lugares_pathnode'].indexOf(tabla)<0)throw new Error('Tabla de red inválida');
   var fila=resultado(await exigir().from(tabla).delete().eq('id',id).eq('version',version).select('id').maybeSingle());
   if(!fila)throw new Error('El registro cambió o ya no existe. Actualiza la lista antes de eliminarlo.');
   return fila;
