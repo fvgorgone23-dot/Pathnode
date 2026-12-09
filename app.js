@@ -485,6 +485,13 @@ function buildSteps(){
     grafoAproximado=RED.crear(C,RED_DATOS,RED.versionMapa(C),{enlacesAutomaticos:true});
     RUTA=RED.rutaUbicaciones(grafoAproximado,o,pisoOrigen(),destino,+S.place.f||0,C.edificios,GEO.dentro,extremos);
   }
+  // Las plantas repetidas son una alternativa aproximada cuando no hay una red verificada para el piso elegido.
+  if(!RUTA){
+    var repetido=RED.crear(C,RED_DATOS,RED.versionMapa(C),{pisosRepetidos:true});
+    RUTA=RED.rutaUbicaciones(repetido,o,pisoOrigen(),destino,+S.place.f||0,C.edificios,GEO.dentro,extremos);
+    if(!RUTA){repetido=RED.crear(C,RED_DATOS,RED.versionMapa(C),{pisosRepetidos:true,enlacesAutomaticos:true});
+      RUTA=RED.rutaUbicaciones(repetido,o,pisoOrigen(),destino,+S.place.f||0,C.edificios,GEO.dentro,extremos)}
+  }
   // Un acceso final incompleto no debe borrar la salida interior ni los caminos exteriores ya conectados.
   if(!RUTA&&C.edificios.some(function(e){return GEO.dentro(destino,e.p)})){
     var parcial={accesoOrigen:extremos.accesoOrigen,destinoExterior:true};
@@ -512,10 +519,10 @@ function pisoOrigen(){
 function limitarEscalera(pos){
   if(!RUTA||ESCALERA_ESPERA)return ESCALERA_ESPERA?S.pos:pos;
   for(var j=0;j<RUTA.esc.length;j++){
-    if(RUTA.tramos[j]!=='escalera'||RUTA.pisos[j]===RUTA.pisos[j+1]||RUTA.acum[j]+0.001<S.pos)continue;
+    if(!['escalera','escalera_inferida'].includes(RUTA.tramos[j])||RUTA.pisos[j]===RUTA.pisos[j+1]||RUTA.acum[j]+0.001<S.pos)continue;
     if(pos+0.001<RUTA.acum[j])break;
     var fin=j+1;
-    while(fin<RUTA.esc.length&&RUTA.tramos[fin]==='escalera'&&
+    while(fin<RUTA.esc.length&&['escalera','escalera_inferida'].includes(RUTA.tramos[fin])&&
       Math.sign(RUTA.pisos[fin+1]-RUTA.pisos[fin])===Math.sign(RUTA.pisos[j+1]-RUTA.pisos[j]))fin++;
     ESCALERA_ESPERA={inicio:j,fin:fin,piso:RUTA.pisos[fin],sube:RUTA.pisos[fin]>RUTA.pisos[j]};
     return RUTA.acum[j];
