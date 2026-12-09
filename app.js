@@ -260,7 +260,7 @@ async function actualizarRed(){
     if(consulta!==RED_CONSULTA)return;
     var cambio=JSON.stringify([RED_DATOS.puntos,RED_DATOS.conexiones,RED_DATOS.enlaces,RED_DATOS.accesos])!==JSON.stringify([red.puntos,red.conexiones,red.enlaces,red.accesos]);
     RED_DATOS=red;RED_ESTADO='disponible';red.descargado=Date.now();escribir('pn_red_cache',red);
-    if(cambio){RED_GRAFO=null;ultReintentoInterior=null;if(S.screen==='nav'){buildSteps();S.pos=0;S.step=0;S.llego=false;render()}}
+    if(cambio){RED_GRAFO=null;ultReintentoInterior=null;if(S.screen==='nav'&&!ESCALERA_ESPERA){buildSteps();S.pos=0;S.step=0;S.llego=false;render()}}
     var activo=document.activeElement;
     if(S.screen==='gestred'&&!S.modal&&!(activo&&activo.matches('input,textarea,select')))render();
   }catch(e){if(consulta===RED_CONSULTA)RED_ESTADO='no disponible';throw e}
@@ -456,6 +456,7 @@ function modo(){return ESCRITORIO.matches||S.cam!=='ok'?'plano':S.modo}
  * calcula con la primera lectura).
  */
 var RUTA=null, ESTADO_RUTA='esperando', PISO_MANUAL=null, AVISO_PISO=false;
+var ESCALERA_ESPERA=null, ORIGEN_CONFIRMADO=null;
 // Ritmo para el tiempo estimado: 70 m/min (~1,2 m/s, caminata normal). Estimación: el informe de factibilidad pide
 // cronometrar recorridos reales y ajustarlo.
 var VEL=70;
@@ -467,12 +468,13 @@ function origenLL(){
 }
 function buildSteps(){
   AVISO_PISO=false;
-  var o=origenLL();
+  var o=ORIGEN_CONFIRMADO||origenLL();
+  ESCALERA_ESPERA=null;
   if(S.place&&S.place.destinoEliminado){RUTA=null;ESTADO_RUTA='sin ruta';S.steps=[{i:'target',t:'Destino no disponible',m:0}];return}
   if(!o&&S.origin&&S.origin.t==='lugar'){RUTA=null;ESTADO_RUTA='sin ruta';S.steps=[{i:'target',t:'Inicio no disponible',m:0}];return}
   if(!o||!S.place||S.place.lat==null){RUTA=null;ESTADO_RUTA='esperando';S.steps=[{i:'target',t:'Buscando tu ubicación…',m:0,d:'Si tarda, sal a un lugar abierto'}];return}
   var C=window.PN_CAMPUS, RED=window.PN_RED, destino=[S.place.lat,S.place.lng];
-  var origenId=S.origin&&S.origin.t==='lugar'?S.origin.id:null;
+  var origenId=!ORIGEN_CONFIRMADO&&S.origin&&S.origin.t==='lugar'?S.origin.id:null;
   var destinoId=S.place.g==='eventos'||S.place.g==='profesores'?S.place.lugarId:S.place.id;
   function acceso(id){return id==null?null:(RED_DATOS.accesos||[]).find(function(a){return String(a.lugar)===String(id)})}
   var extremos={accesoOrigen:acceso(origenId),accesoDestino:acceso(destinoId)};
@@ -499,14 +501,38 @@ function buildSteps(){
   if(soloExterior||RUTA.destinoIncompleto)S.steps[S.steps.length-1]={i:'pin',t:'Fin de la red disponible',m:0,d:'Falta una conexión hasta el destino.'};
   else S.steps[S.steps.length-1]={i:'pin',t:'Destino al final del recorrido',m:0,d:RUTA.distanciaDestino>0.01&&!RUTA.accesoDestinoVerificado?'El acceso final es aproximado. Confirma que puedes pasar.':'Confirma que llegaste al destino.'};
 }
-// Piso de la partida, para que la ruta salga por los caminos interiores de ese piso: el del lugar elegido o, con
-// "Tu ubicación", el del barómetro (solo en la app Android). Sin dato, planta baja.
+// El piso confirmado tiene prioridad; una partida elegida conserva su piso y el GPS comienza en planta baja.
 function pisoOrigen(){
   var o=S.origin||{t:'aqui'};
+  if(PISO_MANUAL!=null)return PISO_MANUAL;
   if(o.t==='lugar'){var l=lugById(o.id);return l?+l.f||0:0}
-  if(o.t==='aqui'&&PISO_MANUAL!=null)return PISO_MANUAL;
-  if(o.t==='aqui'&&PISO.on&&PISO.n!=null)return PISO.n;
   return 0;
+}
+// Una transición vertical se detiene por distancia de la geometría, no por indicaciones redondeadas.
+function limitarEscalera(pos){
+  if(!RUTA||ESCALERA_ESPERA)return ESCALERA_ESPERA?S.pos:pos;
+  for(var j=0;j<RUTA.esc.length;j++){
+    if(RUTA.tramos[j]!=='escalera'||RUTA.pisos[j]===RUTA.pisos[j+1]||RUTA.acum[j]+0.001<S.pos)continue;
+    if(pos+0.001<RUTA.acum[j])break;
+    var fin=j+1;
+    while(fin<RUTA.esc.length&&RUTA.tramos[fin]==='escalera'&&
+      Math.sign(RUTA.pisos[fin+1]-RUTA.pisos[fin])===Math.sign(RUTA.pisos[j+1]-RUTA.pisos[j]))fin++;
+    ESCALERA_ESPERA={inicio:j,fin:fin,piso:RUTA.pisos[fin],sube:RUTA.pisos[fin]>RUTA.pisos[j]};
+    return RUTA.acum[j];
+  }
+  return pos;
+}
+function confirmarPiso(){
+  if(!ESCALERA_ESPERA||!RUTA)return;
+  var fin=ESCALERA_ESPERA.fin, base=RUTA.acum[fin], r=RUTA;
+  PISO_MANUAL=ESCALERA_ESPERA.piso;ORIGEN_CONFIRMADO=r.pts[fin].slice();
+  ['pts','pisos','puerta','interior'].forEach(function(k){r[k]=r[k].slice(fin)});
+  ['esc','tramos','aproximados'].forEach(function(k){r[k]=r[k].slice(fin)});
+  r.acum=r.acum.slice(fin).map(function(m){return m-base});r.total=r.acum[r.acum.length-1];
+  if(r.pts.length===1){r.pts.push(r.pts[0]);r.pisos.push(r.pisos[0]);r.puerta.push(false);r.interior.push(true);r.acum.push(0)}
+  ESCALERA_ESPERA=null;S.steps=GEO.pasos(r,S.place);
+  S.steps[S.steps.length-1]={i:'pin',t:r.destinoIncompleto?'Fin de la red disponible':'Destino al final del recorrido',m:0,d:r.destinoIncompleto?'Falta una conexión hasta el destino.':'Confirma que llegaste al destino.'};
+  S.pos=0;S.step=0;S.llego=false;ultRuta=Date.now();render();
 }
 function total(){return S.steps.reduce(function(a,s){return a+s.m},0)}
 // La guía sigue el GPS real cuando se sale de "Tu ubicación"; con cualquier otra partida es una simulación del recorrido.
@@ -535,7 +561,8 @@ function posActual(){
 }
 // Segunda línea de la indicación: la fija del paso, o los metros que faltan para la próxima indicación.
 function subPaso(i){
-  var s=S.steps[i];
+  var s=S.steps[i]||S.steps[0];
+  if(!s)return '';
   if(s.d)return s.d;
   if(!s.m)return 'Ya casi llegas';
   return 'en '+Math.max(1,Math.ceil(inicios()[i]+s.m-S.pos))+' m';
@@ -554,6 +581,7 @@ function pintarSim(){
 function simTick(){
   if(S.screen!=='nav'||S.modal)return;
   if(modoGPS()){vigilarGPS();return}
+  if(ESCALERA_ESPERA)return;
   // La partida guardada se borró (p. ej. tras recargar): sin ruta, total() es 0 y "llegaría" al instante.
   if(!RUTA)return;
   if(modo()==='ar'&&S.track!=='activo')return;   // en la vista AR no se camina mientras se ubica o se pierde la posición
@@ -562,7 +590,8 @@ function simTick(){
     S.step=S.steps.length-1;render();detenerSim();
     return;
   }
-  S.pos=Math.min(total(),S.pos+(modo()==='ar'&&camEnVivo()?PASO_CAMINATA:PASO_SIM));
+  S.pos=limitarEscalera(Math.min(total(),S.pos+(modo()==='ar'&&camEnVivo()?PASO_CAMINATA:PASO_SIM)));
+  if(ESCALERA_ESPERA){render();return}
   var i=pasoEn(S.pos);
   if(i!==S.step){S.step=i;render()}else pintarSim();
 }
@@ -621,7 +650,9 @@ function alMoverse(){
 var ultRuta=0,ultReintentoInterior=null;
 function actualizarGuia(){
   if(!GPS.pos)return;
+  if(ESCALERA_ESPERA)return;
   var p=[GPS.pos.lat,GPS.pos.lng], cambio=false;
+  if(ORIGEN_CONFIRMADO&&GPS.pos.acc<=25&&GEO.dist(p,ORIGEN_CONFIRMADO)<=Math.max(10,GPS.pos.acc))ORIGEN_CONFIRMADO=null;
   // Una lectura imprecisa puede saltar fuera del campus aunque la persona siga dentro.
   if(!GEO.enCampus(p)&&GPS.pos.acc>25){
     if(S.track!=='activo'){S.track='activo';render()}else pintarSim();
@@ -640,8 +671,8 @@ function actualizarGuia(){
   })){
     ultReintentoInterior=p;ultRuta=Date.now();buildSteps();S.pos=0;S.step=0;S.llego=false;render();return;
   }
-  // Con el piso elegido o el barómetro, solo los tramos de ese piso: proyectar sobre otro podría saltar de planta.
-  var nivel=PISO_MANUAL!=null?PISO_MANUAL:PISO.on&&PISO.n!=null?PISO.n:null;
+  // Proyectar solo en el piso elegido impide saltar a un pasillo superpuesto de otra planta.
+  var nivel=PISO_MANUAL!=null?PISO_MANUAL:0;
   var pr=nivel!=null?GEO.proyectar(RUTA,p,S.pos,nivel):null;
   if(nivel!=null&&(!pr||!isFinite(pr.d))){AVISO_PISO=true;if(cambio)render();else pintarSim();return}
   AVISO_PISO=false;
@@ -649,13 +680,8 @@ function actualizarGuia(){
   if(pr.d>Math.max(25,GPS.pos.acc)&&Date.now()-ultRuta>5000){
     ultRuta=Date.now();buildSteps();S.pos=0;S.step=0;S.llego=false;render();return;
   }
-  // En 2D un mismo pasillo puede estar en varios pisos: sin nivel conocido no se confirma el cambio.
-  if(nivel==null){
-    for(var j=0;j<RUTA.esc.length;j++)if(RUTA.esc[j]&&RUTA.pisos[j]!==RUTA.pisos[j+1]&&S.pos<=RUTA.acum[j]){
-      pr.m=Math.min(pr.m,RUTA.acum[j]);break;
-    }
-  }
-  S.pos=Math.max(S.pos,Math.min(total(),pr.m,S.pos+Math.max(10,GPS.pos.acc)));
+  S.pos=limitarEscalera(Math.max(S.pos,Math.min(total(),pr.m,S.pos+Math.max(10,GPS.pos.acc))));
+  if(ESCALERA_ESPERA){render();return}
   // La proximidad del GPS al destino no comprueba la llegada ni el último tramo interior.
   var i=pasoEn(S.pos);
   if(i!==S.step||cambio){S.step=i;render()}else pintarSim();
@@ -1213,7 +1239,7 @@ var PANTALLAS={
       '<label class="search">'+ic('search')+'<input id="qp" type="text" autocomplete="off" placeholder="Buscar un lugar" value="'+esc(S.qp)+'" aria-label="Buscar lugar de inicio"></label>'+
       '<div class="list" id="listp">'+listaPartida()+'</div><p class="sr-only" id="resultados" role="status"></p></section>';
   },
-  // Guía simulada, en vista Mapa o Guía AR: sin botones de avance; el recorrido avanza solo (ver simTick). La X abre la hoja de terminar/cambiar; el logo también.
+  // La guía avanza con GPS o simulación y espera confirmación en cada cambio de piso.
   /*
    * En el móvil la guía va a PANTALLA COMPLETA (pedido del usuario el 2026-12-02): la cámara o el mapa de fondo y encima
    * solo lo que sirve al caminar: arriba Atrás / Guía AR-Mapa / Terminar y la indicación; abajo destino, metros y minutos.
@@ -1221,18 +1247,19 @@ var PANTALLAS={
    * caminas" y los puntos de pasos: saturaban la imagen. El escritorio sigue con el diseño de dos columnas (más abajo).
    */
   nav:function(){
-    var p=S.place, s=S.steps[S.step], ar=modo()==='ar';
-    var autoPiso=PISO.on&&PISO.n!=null?'Automático: '+piso(PISO.n):'Automático: se supone planta baja';
-    var selectorPiso=modoGPS()?'<label class="note">Piso actual <select data-piso-nav aria-label="Piso actual"><option value="auto"'+(PISO_MANUAL==null?' selected':'')+'>'+autoPiso+'</option>'+[0,1,2,3,4,5].map(function(f){return '<option value="'+f+'"'+(PISO_MANUAL===f?' selected':'')+'>'+piso(f)+'</option>'}).join('')+'</select><small>Si cambias de piso, selecciónalo.</small></label>':'';
+    var p=S.place, s=S.steps[S.step]||S.steps[0], ar=modo()==='ar';
+    if(ESCALERA_ESPERA)s={i:'stairs',t:(ESCALERA_ESPERA.sube?'Sube hasta ':'Baja hasta ')+(ESCALERA_ESPERA.piso?'el piso '+ESCALERA_ESPERA.piso:'la planta baja'),m:0,pf:ESCALERA_ESPERA.piso,up:ESCALERA_ESPERA.sube};
+    var actual=pisoOrigen(), selectorPiso='<label class="control-piso"><span aria-hidden="true">'+(actual?'P'+actual:'PB')+'</span><select data-piso-nav aria-label="Piso actual">'+[0,1,2,3,4,5].map(function(f){return '<option value="'+f+'"'+(actual===f?' selected':'')+'>'+piso(f)+'</option>'}).join('')+'</select></label>';
+    var confirmarEscalera=ESCALERA_ESPERA?btn('teal','confirmarpiso','','Ya estoy en el piso'):'';
     if(ESTADO_RUTA==='sin ruta')return '<section class="screen">'+header('Ruta no disponible','partida')+'<div class="body"><p role="status">'+(p.destinoEliminado?'El destino ya no está disponible. Elige otro destino.':s&&s.t==='Inicio no disponible'?'El lugar de inicio ya no está disponible. Elige otro inicio.':'No encontramos una red conectada para este recorrido. Puede faltar una puerta, escalera o conexión revisada.')+'</p>'+selectorPiso+mapBox('ruta')+(p.destinoEliminado?btn('soft','cambiardestino','','Elegir otro destino'):btn('soft','to','partida','Cambiar inicio','arrow-r'))+'</div></section>';
-    var confirmarLlegada=RUTA&&!RUTA.soloExterior&&!RUTA.destinoIncompleto&&S.step===S.steps.length-1?btn('soft','arrive','','Ya llegué'):'';
+    var confirmarLlegada=!ESCALERA_ESPERA&&RUTA&&!RUTA.soloExterior&&!RUTA.destinoIncompleto&&S.step===S.steps.length-1?btn('soft','arrive','','Ya llegué'):'';
     if(!ESCRITORIO.matches){
       var dist=RUTA?'<b><i id="sim-m">'+restante()+'</i> m</b><span>de ruta · <i id="sim-min">'+minutos(restante())+'</i> min</span>':'<b>…</b><span>calculando</span>';
       var prec=modoGPS()&&GPS.pos?'<small class="prec">GPS ±<i id="sim-acc">'+GPS.pos.acc+'</i> m</small>':'';
       return '<section class="screen nav full">'+(ar?arBox(s,true):mapBox('ruta'))+
         '<div class="sobre arriba">'+headerModo(atrasRuta(),'Volver','Guía paso a paso',true)+
-          '<div class="inst" role="status" aria-live="polite">'+ic(s.i)+'<div><b>'+s.t+'</b><small id="sim-d">'+subPaso(S.step)+'</small><small id="aviso-gps">'+(modoGPS()&&GPS.pos&&GPS.pos.acc>25?'La ubicación es imprecisa. El avance está pausado.':'')+'</small><small id="aviso-piso">'+(AVISO_PISO?'La ruta no pasa por el piso seleccionado. Revisa el piso actual.':'')+'</small><small>'+(RUTA&&RUTA.soloExterior?'Solo recorrido exterior; acceso no verificado.':RUTA&&RUTA.destinoIncompleto?'Recorrido parcial; falta la conexión al destino.':'Recorrido por la red conectada.')+(RUTA&&RUTA.aproximados.some(Boolean)?' Tramos punteados sin verificar; comprueba que puedes pasar.':'')+(RED_ESTADO!=='disponible'?' Datos locales; pueden estar desactualizados.':'')+'</small>'+selectorPiso+'</div></div></div>'+
-        '<div class="sobre abajo">'+etiquetaPiso(p)+'<div class="meta"><div class="t"><b>'+esc(p.n)+'</b>'+prec+'</div><div class="d">'+dist+'</div></div>'+confirmarLlegada+'</div></section>';
+          '<div class="inst" role="status" aria-live="polite">'+ic(s.i)+'<div><b>'+s.t+'</b><small id="sim-d">'+(ESCALERA_ESPERA?'':subPaso(S.step))+'</small><small id="aviso-gps">'+(modoGPS()&&GPS.pos&&GPS.pos.acc>25?'La ubicación es imprecisa. El avance está pausado.':'')+'</small><small id="aviso-piso">'+(AVISO_PISO?'La ruta no pasa por el piso seleccionado. Revisa el piso actual.':'')+'</small><small>'+(RUTA&&RUTA.soloExterior?'Solo recorrido exterior; acceso no verificado.':RUTA&&RUTA.destinoIncompleto?'Recorrido parcial; falta la conexión al destino.':'')+(RUTA&&RUTA.aproximados.some(Boolean)?' Tramos punteados sin verificar; comprueba que puedes pasar.':'')+(RED_ESTADO!=='disponible'?' Datos locales; pueden estar desactualizados.':'')+'</small></div></div></div>'+selectorPiso+
+        '<div class="sobre abajo"><div class="meta"><div class="t"><b>'+esc(p.n)+'</b>'+prec+'</div><div class="d">'+dist+'</div></div>'+confirmarEscalera+confirmarLlegada+'</div></section>';
     }
     var cab=headerModo(atrasRuta(),'Volver','Guía paso a paso',true);
     // Sin ruta todavía (esperando la primera lectura del GPS) no hay distancia: "0 m" parecía que ya había llegado.
@@ -1243,8 +1270,8 @@ var PANTALLAS={
     var nota=(modoGPS()?(GPS.pos?'Siguiendo tu GPS · precisión ±<i id="sim-acc">'+GPS.pos.acc+'</i> m':'Buscando tu GPS…'):
       ar&&camEnVivo()?'Recorrido simulado desde '+esc(nombreOrigen())+' a ritmo de caminata.':'Simulación: el recorrido avanza automáticamente.')+(RUTA&&RUTA.soloExterior?' Solo recorrido exterior. Los accesos no están verificados.':RUTA&&RUTA.destinoIncompleto?' Recorrido parcial; falta la conexión al destino.':' Recorrido por la red conectada.')+(RUTA&&RUTA.aproximados.some(Boolean)?' Los tramos punteados no están verificados; comprueba que puedes pasar.':'')+(RED_ESTADO!=='disponible'?' Los datos locales pueden estar desactualizados.':'');
     return '<section class="screen nav'+(ar?'':' np')+'">'+cab+'<p class="simulation-note">'+nota+'</p>'+selectorPiso+banner+(ar?arBox(s,true):mapBox('ruta'))+
-      '<div class="inst" role="status" aria-live="polite">'+ic(s.i)+'<div><b>'+s.t+'</b><small id="sim-d">'+subPaso(S.step)+'</small><small id="aviso-gps">'+(modoGPS()&&GPS.pos&&GPS.pos.acc>25?'La ubicación es imprecisa. El avance está pausado.':'')+'</small><small id="aviso-piso">'+(AVISO_PISO?'La ruta no pasa por el piso seleccionado. Revisa el piso actual.':'')+'</small></div></div>'+
-      '<div class="dots" role="img" aria-label="Indicación '+(S.step+1)+' de '+S.steps.length+'">'+S.steps.map(function(_,i){return '<i class="'+(i<=S.step?'on':'')+'"></i>'}).join('')+'</div>'+confirmarLlegada+'</section>';
+      '<div class="inst" role="status" aria-live="polite">'+ic(s.i)+'<div><b>'+s.t+'</b><small id="sim-d">'+(ESCALERA_ESPERA?'':subPaso(S.step))+'</small><small id="aviso-gps">'+(modoGPS()&&GPS.pos&&GPS.pos.acc>25?'La ubicación es imprecisa. El avance está pausado.':'')+'</small><small id="aviso-piso">'+(AVISO_PISO?'La ruta no pasa por el piso seleccionado. Revisa el piso actual.':'')+'</small></div></div>'+
+      '<div class="dots" role="img" aria-label="Indicación '+(S.step+1)+' de '+S.steps.length+'">'+S.steps.map(function(_,i){return '<i class="'+(i<=S.step?'on':'')+'"></i>'}).join('')+'</div>'+confirmarEscalera+confirmarLlegada+'</section>';
   },
   done:function(){
     return '<section class="screen done"><div class="checkc">'+ic('check')+'</div><h1>¡Llegaste!</h1>'+destCard(S.place)+
@@ -1661,7 +1688,7 @@ function guardarEstado(){
   guardarBorradorEvento();
   try{sessionStorage.setItem(EST,JSON.stringify({screen:S.screen,group:S.group,from:S.from,query:S.query,cat:S.cat,
     ev:S.ev,place:S.place?S.place.id:0,geo:S.geo,cam:S.cam,sel:S.sel,olugar:S.olugar,origin:S.origin,qp:S.qp,modo:S.modo,
-    vista:S.vista,pos:S.pos,recents:S.recents,tutVuelta:S.tutVuelta,viaPartida:S.viaPartida,retorno:S.retorno,ayVuelta:S.ayVuelta,pfVuelta:S.pfVuelta,
+    pisoManual:PISO_MANUAL,origenConfirmado:ORIGEN_CONFIRMADO,vista:S.vista,pos:S.pos,recents:S.recents,tutVuelta:S.tutVuelta,viaPartida:S.viaPartida,retorno:S.retorno,ayVuelta:S.ayVuelta,pfVuelta:S.pfVuelta,
     offVuelta:S.offVuelta,ajVuelta:S.ajVuelta,loc:S.loc,mtab:S.mtab,ed:S.ed,ed0:S.ed0,edClave:S.edClave,edAutor:S.edAutor,omapa:S.omapa,
     // La foto del borrador puede pesar cientos de kB: no se repite en cada guardado (al recargar se pierde solo la foto sin guardar).
     lf:S.lf?Object.assign({},S.lf,{foto:S.lf.foto&&S.lf.foto.length>2000?'':S.lf.foto}):null,lf0:S.lf0,cm:S.cm}))}catch(e){}
@@ -1686,6 +1713,8 @@ function restaurar(){
   if(!g)return;
   ['group','from','query','cat','ev','geo','cam','sel','olugar','origin','qp','modo','vista','recents','tutVuelta','viaPartida',
    'retorno','ayVuelta','pfVuelta','offVuelta','ajVuelta','loc','mtab','ed','ed0','edClave','edAutor','omapa','lf','lf0','cm'].forEach(function(k){if(g[k]!==undefined)S[k]=g[k]});
+  PISO_MANUAL=Number.isInteger(g.pisoManual)?g.pisoManual:null;
+  ORIGEN_CONFIRMADO=Array.isArray(g.origenConfirmado)&&g.origenConfirmado.length===2?g.origenConfirmado:null;
   S.place=g.place?byId(g.place)||null:null;
   if(S.loc.on&&Date.now()<S.loc.hasta)programar();else S.loc.on=false;
   if(S.place){buildSteps();S.pos=Math.min(Math.max(+g.pos||0,0),total());S.step=pasoEn(S.pos)}
@@ -1726,7 +1755,7 @@ function reintentar(){
 // La AR es la vista de arranque (2026-11-18): la primera vez pasa por el tutorial y el permiso de cámara antes de la guía
 // (S.retorno='nav'). Con la cámara ya rechazada no se insiste: la guía abre en el mapa y "Guía AR" sigue disponible.
 function ruta(reemplazar){
-  ultReintentoInterior=null;
+  ultReintentoInterior=null;ESCALERA_ESPERA=null;ORIGEN_CONFIRMADO=null;PISO_MANUAL=null;
   buildSteps();S.pos=0;S.step=0;S.hold=4;S.esperaLleg=0;S.llego=false;ultRuta=Date.now();tEsperaGPS=Date.now();
   if(!ESCRITORIO.matches&&S.modo==='ar'&&(!leer(TUTO)||S.cam===null)){S.retorno='nav';S.tutVuelta=null;entrarAR(reemplazar);return}
   if(modo()==='ar')seguimiento();
@@ -1824,6 +1853,7 @@ function colocarCam(){
 
 // t = el botón pulsado (t.dataset.v es su valor, t.dataset.focus pide enfocar el buscador).
 var ACCIONES={
+  confirmarpiso:function(){confirmarPiso()},
   to:function(t){to(t.dataset.v)},
   tab:function(t){to(t.dataset.v)},
 
@@ -2313,7 +2343,7 @@ function copiar(e){
   if(t.dataset.cm&&S.cm)S.cm[t.dataset.cm]=t.dataset.cm==='f'?+t.value:t.value;
   if(t.dataset.redform&&RED_FORM)RED_FORM[t.dataset.redform]=t.dataset.redform==='piso'?+t.value:t.value;
   if(e.type==='change'&&t.dataset.acceso){RED_ACCESO[t.dataset.acceso]=t.value;render();return}
-  if(e.type==='change'&&t.hasAttribute('data-piso-nav')){PISO_MANUAL=t.value==='auto'?null:+t.value;AVISO_PISO=false;buildSteps();S.pos=0;S.step=0;ultRuta=Date.now();render();return}
+  if(e.type==='change'&&t.hasAttribute('data-piso-nav')){var ubicacion=posActual();PISO_MANUAL=+t.value;ESCALERA_ESPERA=null;ORIGEN_CONFIRMADO=ubicacion?[ubicacion.lat,ubicacion.lng]:null;AVISO_PISO=false;buildSteps();S.pos=0;S.step=0;ultRuta=Date.now();render();return}
   if(e.type==='change'&&t.hasAttribute('data-redfiltro')){RED_PISO=t.value;render();return}
   if(e.type==='change'&&t.id==='lffoto'&&t.files&&t.files[0]&&S.lf){
     leerFoto(t.files[0],function(u){if(!u){aviso('No pudimos leer esa foto.');return}if(S.lf){S.lf.foto=u;render()}});
