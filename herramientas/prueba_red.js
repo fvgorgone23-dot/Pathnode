@@ -99,6 +99,14 @@ const pasosCompletos=GEO.pasos(completa,{f:0});
 assert.ok(pasosCompletos.some(p=>/sal del edificio/i.test(p.t)));assert.ok(pasosCompletos.some(p=>/entra al edificio/i.test(p.t)));
 const sinPuerta=RED.crear(campusDos,{...ds,enlaces:ds.enlaces.slice(0,1)},'v');
 assert.equal(RED.rutaUbicaciones(sinPuerta,[0.000055,0.0001],1,[0.000045,0.0009],0,edificiosDos,enEdificio),null,'no cruza a otro edificio sin enlace');
+const parcial=RED.rutaUbicaciones(sinPuerta,[0.000055,0.0001],1,[0.000045,0.0009],0,edificiosDos,enEdificio,{destinoExterior:true});
+assert.ok(parcial&&parcial.destinoIncompleto,'conserva la red disponible cuando falta la entrada al destino');
+assert.ok(parcial.interior.some(Boolean)&&parcial.esc.some(Boolean)&&parcial.tramos.includes('enlace_osm'),
+  'sale del edificio de origen por sus conexiones y continúa por OSM');
+assert.notDeepEqual(parcial.pts.at(-1),[0.000045,0.0009],'no inventa una entrada al destino');
+const origenSinSalida=RED.crear(campusDos,{...ds,enlaces:ds.enlaces.slice(1)},'v');
+assert.equal(RED.rutaUbicaciones(origenSinSalida,[0.000055,0.0001],1,[0.000045,0.0009],0,edificiosDos,enEdificio,{destinoExterior:true}),null,
+  'no inventa una salida si la red interior no está conectada a OSM');
 const mismoTramo=RED.rutaUbicaciones(gd,[0.00005,0.0001],1,[0.000055,0.0001],1,edificiosDos,enEdificio);
 assert.ok(mismoTramo&&mismoTramo.total<2,'dos posiciones en el mismo pasillo no obligan a un rodeo');
 const acceso=(punto,pos,piso)=>({punto:punto.id,estado:'verificada',lat_lugar:pos[0],lng_lugar:pos[1],piso_lugar:piso,

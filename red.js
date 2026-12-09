@@ -154,14 +154,14 @@ function rutaUbicaciones(g,origen,pisoOrigen,destino,pisoDestino,edificios,dentr
     })}
     grupo++;
   });
-  function candidatos(pos,piso,acceso){
+  function candidatos(pos,piso,acceso,soloExterior){
     // Los datos de lugares y de la red se descargan por separado: no usar una revisión con coordenadas antiguas.
     var punto=acceso&&g.nodos['punto:'+acceso.punto];
     if(acceso&&acceso.estado==='verificada'&&punto&&g.ady[punto.id].length&&
       acceso.lat_lugar===pos[0]&&acceso.lng_lugar===pos[1]&&acceso.piso_lugar===piso&&
       acceso.lat_punto===punto.pos[0]&&acceso.lng_punto===punto.pos[1]&&acceso.piso_punto===punto.piso&&piso===punto.piso)
       return [{id:punto.id,distancia:distancia(pos,punto.pos),interior:true,verificado:true,grupo:componentes[punto.id]}];
-    var zonas=edificios.filter(function(e){return dentro(pos,e.p)}),interior=zonas.length>0,mejores={};
+    var zonas=soloExterior?[]:edificios.filter(function(e){return dentro(pos,e.p)}),interior=zonas.length>0,mejores={};
       Object.keys(g.nodos).forEach(function(a){
         var na=g.nodos[a],esInterior=a.indexOf('punto:')===0;
         if(na.piso!==piso||esInterior!==interior||(!interior&&a.indexOf('osm:')!==0&&a.indexOf('enlace:')!==0))return;
@@ -186,7 +186,7 @@ function rutaUbicaciones(g,origen,pisoOrigen,destino,pisoDestino,edificios,dentr
     return Object.keys(mejores).map(function(k){return mejores[k]});
   }
   opciones=opciones||{};
-  var origenes=candidatos(origen,pisoOrigen,opciones.accesoOrigen),destinos=candidatos(destino,pisoDestino,opciones.accesoDestino);
+  var origenes=candidatos(origen,pisoOrigen,opciones.accesoOrigen),destinos=candidatos(destino,opciones.destinoExterior?0:pisoDestino,opciones.destinoExterior?null:opciones.accesoDestino,opciones.destinoExterior);
   var inicio=null,fin=null,costoAccesos=Infinity;
   origenes.forEach(function(a){destinos.forEach(function(b){
     if(a.grupo===b.grupo&&a.distancia+b.distancia<costoAccesos){inicio=a;fin=b;costoAccesos=a.distancia+b.distancia}
@@ -199,12 +199,13 @@ function rutaUbicaciones(g,origen,pisoOrigen,destino,pisoDestino,edificios,dentr
     enlaces.forEach(function(x){if(x.a===c.a&&x.b===c.b)unir(nodo,x.id,c.tipo,c.costo*Math.abs(x.t-c.t))});
     enlaces.push({a:c.a,b:c.b,t:c.t,id:nodo});c.id=nodo;return c;
   }
-  inicio=anclar(inicio,pisoOrigen,'origen');fin=anclar(fin,pisoDestino,'destino');
+  inicio=anclar(inicio,pisoOrigen,'origen');fin=anclar(fin,opciones.destinoExterior?0:pisoDestino,'destino');
   var elegido=ruta(copia,inicio.id,fin.id);if(!elegido)return null;
   var nodos=elegido.nodos.slice(),tramos=elegido.tramos.slice();
   // La geometría hasta la ubicación se muestra separada y su distancia se incluye; no se declara verificada.
   if(inicio.distancia>0.01){nodos.unshift({id:'acceso:origen',pos:origen,piso:pisoOrigen,tipo:'acceso',interior:inicio.interior});tramos.unshift(inicio.verificado?'acceso_verificado':'acceso_aproximado')}
-  if(fin.distancia>0.01){nodos.push({id:'acceso:destino',pos:destino,piso:pisoDestino,tipo:'acceso',interior:fin.interior});tramos.push(fin.verificado?'acceso_verificado':'acceso_aproximado')}
+  // Un destino sin acceso interior termina en OSM: dibujar la recta cruzaría paredes sin verificar.
+  if(fin.distancia>0.01&&!opciones.destinoExterior){nodos.push({id:'acceso:destino',pos:destino,piso:pisoDestino,tipo:'acceso',interior:fin.interior});tramos.push(fin.verificado?'acceso_verificado':'acceso_aproximado')}
   if(nodos.length===1){nodos.push(Object.assign({},nodos[0]));tramos.push('mismo_punto')}
   var pts=nodos.map(function(n){return n.pos}),pisos=nodos.map(function(n){return n.piso}),acum=[0],esc=[],puerta=[],interior=[];
   nodos.forEach(function(n,i){
@@ -214,7 +215,7 @@ function rutaUbicaciones(g,origen,pisoOrigen,destino,pisoDestino,edificios,dentr
   return {pts:pts,acum:acum,total:acum[acum.length-1],esc:esc,pisos:pisos,puerta:puerta,interior:interior,
     aproximados:tramos.map(function(t){return t==='enlace_osm_aproximado'||t==='puente_osm_aproximado'||t==='acceso_aproximado'}),tramos:tramos,
     distanciaOrigen:inicio.distancia,distanciaDestino:fin.distancia,accesoOrigenVerificado:!!inicio.verificado,
-    accesoDestinoVerificado:!!fin.verificado,pisoFin:pisos[pisos.length-1],recta:false};
+    accesoDestinoVerificado:!!fin.verificado,destinoIncompleto:!!opciones.destinoExterior,pisoFin:pisos[pisos.length-1],recta:false};
 }
 // Cuando falta la red interior, se muestra solo el tramo exterior, sin inventar una puerta o escalera.
 function rutaExterior(g,origen,destino){

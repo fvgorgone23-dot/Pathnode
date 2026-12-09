@@ -483,14 +483,20 @@ function buildSteps(){
     grafoAproximado=RED.crear(C,RED_DATOS,RED.versionMapa(C),{enlacesAutomaticos:true});
     RUTA=RED.rutaUbicaciones(grafoAproximado,o,pisoOrigen(),destino,+S.place.f||0,C.edificios,GEO.dentro,extremos);
   }
+  // Un acceso final incompleto no debe borrar la salida interior ni los caminos exteriores ya conectados.
+  if(!RUTA&&C.edificios.some(function(e){return GEO.dentro(destino,e.p)})){
+    var parcial={accesoOrigen:extremos.accesoOrigen,destinoExterior:true};
+    RUTA=RED.rutaUbicaciones(RED_GRAFO,o,pisoOrigen(),destino,0,C.edificios,GEO.dentro,parcial)||
+      RED.rutaUbicaciones(grafoAproximado,o,pisoOrigen(),destino,0,C.edificios,GEO.dentro,parcial);
+  }
   var soloExterior=false;
   if(!RUTA){RUTA=RED.rutaExterior(RED_GRAFO,o,destino)||RED.rutaExterior(grafoAproximado,o,destino);soloExterior=!!RUTA}
   if(!RUTA){
     RUTA=null;ESTADO_RUTA='sin ruta';S.steps=[{i:'target',t:'No hay una ruta conectada',m:0,d:'Falta revisar la conexión con el origen o el destino.'}];return;
   }
   RUTA.soloExterior=soloExterior;
-  ESTADO_RUTA=soloExterior?'parcial':'ruta';S.steps=GEO.pasos(RUTA,S.place);
-  if(soloExterior)S.steps[S.steps.length-1]={i:'pin',t:'Fin de la red exterior',m:0,d:'La entrada al destino no está verificada.'};
+  ESTADO_RUTA=soloExterior||RUTA.destinoIncompleto?'parcial':'ruta';S.steps=GEO.pasos(RUTA,S.place);
+  if(soloExterior||RUTA.destinoIncompleto)S.steps[S.steps.length-1]={i:'pin',t:'Fin de la red disponible',m:0,d:'Falta una conexión hasta el destino.'};
   else S.steps[S.steps.length-1]={i:'pin',t:'Destino al final del recorrido',m:0,d:RUTA.distanciaDestino>0.01&&!RUTA.accesoDestinoVerificado?'El acceso final es aproximado. Confirma que puedes pasar.':'Confirma que llegaste al destino.'};
 }
 // Piso de la partida, para que la ruta salga por los caminos interiores de ese piso: el del lugar elegido o, con
@@ -1219,13 +1225,13 @@ var PANTALLAS={
     var autoPiso=PISO.on&&PISO.n!=null?'Automático: '+piso(PISO.n):'Automático: se supone planta baja';
     var selectorPiso=modoGPS()?'<label class="note">Piso actual <select data-piso-nav aria-label="Piso actual"><option value="auto"'+(PISO_MANUAL==null?' selected':'')+'>'+autoPiso+'</option>'+[0,1,2,3,4,5].map(function(f){return '<option value="'+f+'"'+(PISO_MANUAL===f?' selected':'')+'>'+piso(f)+'</option>'}).join('')+'</select><small>Si cambias de piso, selecciónalo.</small></label>':'';
     if(ESTADO_RUTA==='sin ruta')return '<section class="screen">'+header('Ruta no disponible','partida')+'<div class="body"><p role="status">'+(p.destinoEliminado?'El destino ya no está disponible. Elige otro destino.':s&&s.t==='Inicio no disponible'?'El lugar de inicio ya no está disponible. Elige otro inicio.':'No encontramos una red conectada para este recorrido. Puede faltar una puerta, escalera o conexión revisada.')+'</p>'+selectorPiso+mapBox('ruta')+(p.destinoEliminado?btn('soft','cambiardestino','','Elegir otro destino'):btn('soft','to','partida','Cambiar inicio','arrow-r'))+'</div></section>';
-    var confirmarLlegada=RUTA&&!RUTA.soloExterior&&S.step===S.steps.length-1?btn('soft','arrive','','Ya llegué'):'';
+    var confirmarLlegada=RUTA&&!RUTA.soloExterior&&!RUTA.destinoIncompleto&&S.step===S.steps.length-1?btn('soft','arrive','','Ya llegué'):'';
     if(!ESCRITORIO.matches){
       var dist=RUTA?'<b><i id="sim-m">'+restante()+'</i> m</b><span>de ruta · <i id="sim-min">'+minutos(restante())+'</i> min</span>':'<b>…</b><span>calculando</span>';
       var prec=modoGPS()&&GPS.pos?'<small class="prec">GPS ±<i id="sim-acc">'+GPS.pos.acc+'</i> m</small>':'';
       return '<section class="screen nav full">'+(ar?arBox(s,true):mapBox('ruta'))+
         '<div class="sobre arriba">'+headerModo(atrasRuta(),'Volver','Guía paso a paso',true)+
-          '<div class="inst" role="status" aria-live="polite">'+ic(s.i)+'<div><b>'+s.t+'</b><small id="sim-d">'+subPaso(S.step)+'</small><small id="aviso-gps">'+(modoGPS()&&GPS.pos&&GPS.pos.acc>25?'La ubicación es imprecisa. El avance está pausado.':'')+'</small><small id="aviso-piso">'+(AVISO_PISO?'La ruta no pasa por el piso seleccionado. Revisa el piso actual.':'')+'</small><small>'+(RUTA&&RUTA.soloExterior?'Solo recorrido exterior; acceso no verificado.':'Recorrido por la red conectada.')+(RUTA&&RUTA.aproximados.some(Boolean)?' Tramos punteados sin verificar; comprueba que puedes pasar.':'')+(RED_ESTADO!=='disponible'?' Datos locales; pueden estar desactualizados.':'')+'</small>'+selectorPiso+'</div></div></div>'+
+          '<div class="inst" role="status" aria-live="polite">'+ic(s.i)+'<div><b>'+s.t+'</b><small id="sim-d">'+subPaso(S.step)+'</small><small id="aviso-gps">'+(modoGPS()&&GPS.pos&&GPS.pos.acc>25?'La ubicación es imprecisa. El avance está pausado.':'')+'</small><small id="aviso-piso">'+(AVISO_PISO?'La ruta no pasa por el piso seleccionado. Revisa el piso actual.':'')+'</small><small>'+(RUTA&&RUTA.soloExterior?'Solo recorrido exterior; acceso no verificado.':RUTA&&RUTA.destinoIncompleto?'Recorrido parcial; falta la conexión al destino.':'Recorrido por la red conectada.')+(RUTA&&RUTA.aproximados.some(Boolean)?' Tramos punteados sin verificar; comprueba que puedes pasar.':'')+(RED_ESTADO!=='disponible'?' Datos locales; pueden estar desactualizados.':'')+'</small>'+selectorPiso+'</div></div></div>'+
         '<div class="sobre abajo">'+etiquetaPiso(p)+'<div class="meta"><div class="t"><b>'+esc(p.n)+'</b>'+prec+'</div><div class="d">'+dist+'</div></div>'+confirmarLlegada+'</div></section>';
     }
     var cab=headerModo(atrasRuta(),'Volver','Guía paso a paso',true);
@@ -1235,7 +1241,7 @@ var PANTALLAS={
         '<div class="d"><b>…</b><span>calculando ruta</span></div>')+'</div>';
     // Qué es real en esta guía: el GPS (con su precisión) o la simulación del recorrido desde una partida elegida.
     var nota=(modoGPS()?(GPS.pos?'Siguiendo tu GPS · precisión ±<i id="sim-acc">'+GPS.pos.acc+'</i> m':'Buscando tu GPS…'):
-      ar&&camEnVivo()?'Recorrido simulado desde '+esc(nombreOrigen())+' a ritmo de caminata.':'Simulación: el recorrido avanza automáticamente.')+(RUTA&&RUTA.soloExterior?' Solo recorrido exterior. Los accesos no están verificados.':' Recorrido por la red conectada.')+(RUTA&&RUTA.aproximados.some(Boolean)?' Los tramos punteados no están verificados; comprueba que puedes pasar.':'')+(RED_ESTADO!=='disponible'?' Los datos locales pueden estar desactualizados.':'');
+      ar&&camEnVivo()?'Recorrido simulado desde '+esc(nombreOrigen())+' a ritmo de caminata.':'Simulación: el recorrido avanza automáticamente.')+(RUTA&&RUTA.soloExterior?' Solo recorrido exterior. Los accesos no están verificados.':RUTA&&RUTA.destinoIncompleto?' Recorrido parcial; falta la conexión al destino.':' Recorrido por la red conectada.')+(RUTA&&RUTA.aproximados.some(Boolean)?' Los tramos punteados no están verificados; comprueba que puedes pasar.':'')+(RED_ESTADO!=='disponible'?' Los datos locales pueden estar desactualizados.':'');
     return '<section class="screen nav'+(ar?'':' np')+'">'+cab+'<p class="simulation-note">'+nota+'</p>'+selectorPiso+banner+(ar?arBox(s,true):mapBox('ruta'))+
       '<div class="inst" role="status" aria-live="polite">'+ic(s.i)+'<div><b>'+s.t+'</b><small id="sim-d">'+subPaso(S.step)+'</small><small id="aviso-gps">'+(modoGPS()&&GPS.pos&&GPS.pos.acc>25?'La ubicación es imprecisa. El avance está pausado.':'')+'</small><small id="aviso-piso">'+(AVISO_PISO?'La ruta no pasa por el piso seleccionado. Revisa el piso actual.':'')+'</small></div></div>'+
       '<div class="dots" role="img" aria-label="Indicación '+(S.step+1)+' de '+S.steps.length+'">'+S.steps.map(function(_,i){return '<i class="'+(i<=S.step?'on':'')+'"></i>'}).join('')+'</div>'+confirmarLlegada+'</section>';
@@ -1981,8 +1987,8 @@ var ACCIONES={
   },
   cambiardestino:function(){ACCIONES.open({dataset:{v:'todo',focus:'1'}})},
   cerrarmodal:function(){S.modal=null;render();restaurarFocoModal()},   // la simulación sigue donde se quedó (simTick no avanza con una hoja abierta)
-  // Al llegar (la guía lo llama sola al terminar el recorrido), el destino pasa al inicio de "Recientes" sin duplicarse.
-  arrive:function(){S.recents=[S.place.id].concat(S.recents.filter(function(x){return x!==S.place.id})).slice(0,6);to('done',true)},   // reemplaza a nav: con Atrás, nav volvería a "llegar" en el primer tick (revisión 2026-12-02)
+  // La confirmación del usuario pone el destino al inicio de "Recientes" sin duplicarlo.
+  arrive:function(){if(!RUTA||RUTA.soloExterior||RUTA.destinoIncompleto)return;S.recents=[S.place.id].concat(S.recents.filter(function(x){return x!==S.place.id})).slice(0,6);to('done',true)},   // reemplaza a nav para no volver a una guía terminada
 
   // Ubicación del personal (cada acción revisa el rol además de que la pantalla ya esté bloqueada)
   // El nivel y la duración se aplican al instante (no hay "Guardar"): si se está compartiendo, el aviso de arriba lo refleja.
