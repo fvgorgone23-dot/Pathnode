@@ -129,9 +129,17 @@ const redRepetidaApp={puntos:[...nodos,{id:'escalera-repetida',lat:8.29702,lng:-
 w.__prueba.cargarRed(redRepetidaApp);w.__prueba.setPiso(1);w.__prueba.S.pos=0;w.__prueba.S.step=0;
 w.__prueba.GPS.pos={lat:8.29701,lng:-62.711,acc:5};w.__prueba.GPS.ult=Date.now();w.__prueba.buildSteps();
 assert.ok(w.__prueba.ruta()&&w.__prueba.ruta().tramos.includes('escalera_inferida'),'el selector de piso usa la red repetida');
+const rutaAntes=w.__prueba.ruta(), indiceCambio=rutaAntes.tramos.indexOf('escalera_inferida');
+const mapaEscalera=w.__prueba.cfgMapa('ruta');
+assert.equal(mapaEscalera.ruta.pts.length,indiceCambio+1,'el mapa solo muestra hasta la escalera');
+assert.deepEqual(Array.from(mapaEscalera.destino),Array.from(rutaAntes.pts[indiceCambio]));
+assert.notDeepEqual(Array.from(mapaEscalera.destino),[w.__prueba.S.place.lat,w.__prueba.S.place.lng]);
+
 w.__prueba.GPS.pos={lat:8.29702,lng:-62.711,acc:5};w.__prueba.actualizarGuia();
 assert.match(w.__prueba.vistaNav(),/Baja hasta la planta baja/);
 w.__prueba.ACCIONES.confirmarpiso();assert.equal(w.__prueba.ruta().pisos[0],0);
+assert.notEqual(w.__prueba.ruta(),rutaAntes,'confirmar calcula otra ruta desde el piso alcanzado');
+assert.deepEqual(Array.from(w.__prueba.cfgMapa('ruta').destino),[w.__prueba.S.place.lat,w.__prueba.S.place.lng]);
 w.__prueba.quitarOrigenConfirmado();w.__prueba.setPiso(null);
 const escalera=[{id:'abajo',lat:8.29702,lng:-62.711,piso:0,tipo:'paso'},
   {id:'pie',lat:8.29704,lng:-62.711,piso:0,tipo:'escalera'},

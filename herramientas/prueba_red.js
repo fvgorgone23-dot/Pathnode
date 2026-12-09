@@ -116,6 +116,17 @@ const sinVerificar={...repetidos,conexiones:repetidos.conexiones.map(c=>c.hasta=
 const redSinEscalera=RED.crear(PN_CAMPUS,sinVerificar,RED.versionMapa(PN_CAMPUS),{pisosRepetidos:true});
 assert.equal(RED.rutaUbicaciones(redSinEscalera,[8.29624,-62.7114],1,[8.2967848,-62.711615],0,PN_CAMPUS.edificios,GEO.dentro,{}),null,
   'no conecta una escalera sin pasillo verificado');
+// La eleccion de escalera prioriza el camino hasta ella, aunque otra quede mas cerca del destino.
+const alternativas={puntos:[{id:'cerca',lat:0.00005,lng:0.0002,piso:0,tipo:'escalera'},
+  {id:'paso',lat:0.00005,lng:0.0005,piso:0,tipo:'paso'},
+  {id:'lejos',lat:0.00005,lng:0.0008,piso:0,tipo:'escalera'}],
+  conexiones:[conexion('cerca','paso','pasillo'),conexion('paso','lejos','pasillo')],enlaces:[]};
+const redAlternativas=RED.crear({nodos:[],vias:[]},alternativas,'v',{pisosRepetidos:true});
+const masCercana=RED.rutaUbicaciones(redAlternativas,[0.00005,0.00021],1,[0.00005,0.00079],0,
+  [{p:'interior'}],()=>true,{escaleraCercana:true});
+assert.ok(masCercana);
+const tramoVertical=masCercana.tramos.indexOf('escalera_inferida');
+assert.deepEqual(masCercana.pts[tramoVertical],[0.00005,0.0002],'elige la escalera mas cercana al origen');
 // Dos edificios unidos por OSM, con escaleras y accesos medidos en ambos extremos.
 const campusDos={nodos:[[0,0],[0,0.001]],vias:[['footway',[0,1]]]};
 const ps=[{id:'a',lat:0.00002,lng:0.0001,piso:0,tipo:'puerta'},
