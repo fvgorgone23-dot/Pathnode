@@ -1077,7 +1077,7 @@ function arSVG(s,oculto,cam,brujula){
   var g='';
   // Medido el 2026-11-17: opacidad .6 daba 2,84:1 sobre el suelo; .7 supera 3:1.
   // Con GPS y brújula (flechaBrujula) las flechas apuntan hacia donde sigue la ruta: girarFlecha() rota #ar-flecha sin repintar.
-  if(brujula)g='<g id="ar-flecha" transform="rotate(0 150 190)">'+chev(232,1.25,1)+chev(190,.9,.8)+chev(150,.6,.7)+'</g>';
+  if(brujula)g='<g transform="translate(45 57) scale(.7)"><g id="ar-flecha" transform="rotate(0 150 190)">'+chev(232,1.25,1)+chev(190,.9,.8)+chev(150,.6,.7)+'</g></g>';
   else if(s.i==='arrow-up')g=chev(232,1.25,1)+chev(190,.9,.8)+chev(158,.6,.7);
   else if(s.i==='turn-r')g='<path d="M150 238V196Q150 166 182 166H214" fill="none" stroke="'+T+'" stroke-width="16" stroke-linecap="round"/><polygon points="212,146 242,166 212,186" fill="'+T+'"/>';
   else if(s.i==='turn-l')g='<path d="M150 238V196Q150 166 118 166H86" fill="none" stroke="'+T+'" stroke-width="16" stroke-linecap="round"/><polygon points="88,146 58,166 88,186" fill="'+T+'"/>';
@@ -1277,14 +1277,14 @@ var PANTALLAS={
     if(ESCALERA_ESPERA)s={i:'stairs',t:(ESCALERA_ESPERA.sube?'Sube hasta ':'Baja hasta ')+(ESCALERA_ESPERA.piso?'el piso '+ESCALERA_ESPERA.piso:'la planta baja'),m:0,pf:ESCALERA_ESPERA.piso,up:ESCALERA_ESPERA.sube};
     var actual=pisoOrigen(), selectorPiso='<label class="control-piso"><span aria-hidden="true">'+(actual?'P'+actual:'PB')+'</span><select data-piso-nav aria-label="Piso actual">'+[0,1,2,3,4,5].map(function(f){return '<option value="'+f+'"'+(actual===f?' selected':'')+'>'+piso(f)+'</option>'}).join('')+'</select></label>';
     var confirmarEscalera=ESCALERA_ESPERA?btn('teal','confirmarpiso','','Ya estoy en el piso'):'';
-    if(ESTADO_RUTA==='sin ruta')return '<section class="screen">'+header('Ruta no disponible','partida')+'<div class="body"><p role="status">'+(p.destinoEliminado?'El destino ya no está disponible. Elige otro destino.':s&&s.t==='Inicio no disponible'?'El lugar de inicio ya no está disponible. Elige otro inicio.':'No encontramos una red conectada para este recorrido. Puede faltar una puerta, escalera o conexión revisada.')+'</p><small class="note">Versión de la aplicación: 20261209-9</small>'+selectorPiso+mapBox('ruta')+(p.destinoEliminado?btn('soft','cambiardestino','','Elegir otro destino'):btn('soft','to','partida','Cambiar inicio','arrow-r'))+'</div></section>';
+    if(ESTADO_RUTA==='sin ruta')return '<section class="screen">'+header('Ruta no disponible','partida')+'<div class="body"><p role="status">'+(p.destinoEliminado?'El destino ya no está disponible. Elige otro destino.':s&&s.t==='Inicio no disponible'?'El lugar de inicio ya no está disponible. Elige otro inicio.':'No encontramos una red conectada para este recorrido. Puede faltar una puerta, escalera o conexión revisada.')+'</p><small class="note">Versión de la aplicación: 20261209-10</small>'+selectorPiso+mapBox('ruta')+(p.destinoEliminado?btn('soft','cambiardestino','','Elegir otro destino'):btn('soft','to','partida','Cambiar inicio','arrow-r'))+'</div></section>';
     var confirmarLlegada=!ESCALERA_ESPERA&&RUTA&&!RUTA.etapaEscalera&&!RUTA.soloExterior&&!RUTA.destinoIncompleto&&S.step===S.steps.length-1?btn('soft','arrive','','Ya llegué'):'';
     if(!ESCRITORIO.matches){
       var dist=RUTA?'<b><i id="sim-m">'+restante()+'</i> m</b><span>de ruta · <i id="sim-min">'+minutos(restante())+'</i> min</span>':'<b>…</b><span>calculando</span>';
       var prec=modoGPS()&&GPS.pos?'<small class="prec">GPS ±<i id="sim-acc">'+GPS.pos.acc+'</i> m</small>':'';
       return '<section class="screen nav full">'+(ar?arBox(s,true):mapBox('ruta'))+
         '<div class="sobre arriba">'+headerModo(atrasRuta(),'Volver','Guía paso a paso',true)+
-          '<div class="inst" role="status" aria-live="polite">'+ic(s.i)+'<div><b>'+s.t+'</b><small id="sim-d">'+(ESCALERA_ESPERA?'':subPaso(S.step))+'</small><small id="aviso-gps">'+(modoGPS()&&GPS.pos&&GPS.pos.acc>25?'La ubicación es imprecisa. El avance está pausado.':'')+'</small><small id="aviso-piso">'+(AVISO_PISO?'La ruta no pasa por el piso seleccionado. Revisa el piso actual.':'')+'</small><small>'+(RUTA&&RUTA.soloExterior?'Solo recorrido exterior; acceso no verificado.':RUTA&&RUTA.destinoIncompleto?'Recorrido parcial; falta la conexión al destino.':'')+(RUTA&&RUTA.aproximados.some(Boolean)?' Tramos punteados sin verificar; comprueba que puedes pasar.':'')+(RED_ESTADO!=='disponible'?' Datos locales; pueden estar desactualizados.':'')+'</small></div></div></div>'+selectorPiso+
+          '<div class="inst" role="status" aria-live="polite">'+ic(s.i)+'<div><b>'+s.t+'</b><small id="sim-d">'+(ESCALERA_ESPERA?'':subPaso(S.step))+'</small><small id="aviso-gps">'+(modoGPS()&&GPS.pos&&GPS.pos.acc>25?'La ubicación es imprecisa. El avance está pausado.':'')+'</small><small id="aviso-piso">'+(AVISO_PISO?'La ruta no pasa por el piso seleccionado. Revisa el piso actual.':'')+'</small><small>'+(RUTA&&RUTA.soloExterior?'Solo recorrido exterior.':RUTA&&RUTA.destinoIncompleto?'Recorrido parcial; falta la conexión al destino.':'')+(RED_ESTADO!=='disponible'?' Datos locales; pueden estar desactualizados.':'')+'</small></div></div></div>'+selectorPiso+
         '<div class="sobre abajo"><div class="meta"><div class="t"><b>'+esc(siguienteEscalera()===null?p.n:'Escalera')+'</b>'+prec+'</div><div class="d">'+dist+'</div></div>'+confirmarEscalera+confirmarLlegada+'</div></section>';
     }
     var cab=headerModo(atrasRuta(),'Volver','Guía paso a paso',true);
@@ -1294,7 +1294,7 @@ var PANTALLAS={
         '<div class="d"><b>…</b><span>calculando ruta</span></div>')+'</div>';
     // Qué es real en esta guía: el GPS (con su precisión) o la simulación del recorrido desde una partida elegida.
     var nota=(modoGPS()?(GPS.pos?'Siguiendo tu GPS · precisión ±<i id="sim-acc">'+GPS.pos.acc+'</i> m':'Buscando tu GPS…'):
-      ar&&camEnVivo()?'Recorrido simulado desde '+esc(nombreOrigen())+' a ritmo de caminata.':'Simulación: el recorrido avanza automáticamente.')+(RUTA&&RUTA.soloExterior?' Solo recorrido exterior. Los accesos no están verificados.':RUTA&&RUTA.destinoIncompleto?' Recorrido parcial; falta la conexión al destino.':' Recorrido por la red conectada.')+(RUTA&&RUTA.aproximados.some(Boolean)?' Los tramos punteados no están verificados; comprueba que puedes pasar.':'')+(RED_ESTADO!=='disponible'?' Los datos locales pueden estar desactualizados.':'');
+      ar&&camEnVivo()?'Recorrido simulado desde '+esc(nombreOrigen())+' a ritmo de caminata.':'Simulación: el recorrido avanza automáticamente.')+(RUTA&&RUTA.soloExterior?' Solo recorrido exterior.':RUTA&&RUTA.destinoIncompleto?' Recorrido parcial; falta la conexión al destino.':' Recorrido por la red conectada.')+(RED_ESTADO!=='disponible'?' Los datos locales pueden estar desactualizados.':'');
     return '<section class="screen nav'+(ar?'':' np')+'">'+cab+'<p class="simulation-note">'+nota+'</p>'+selectorPiso+banner+(ar?arBox(s,true):mapBox('ruta'))+
       '<div class="inst" role="status" aria-live="polite">'+ic(s.i)+'<div><b>'+s.t+'</b><small id="sim-d">'+(ESCALERA_ESPERA?'':subPaso(S.step))+'</small><small id="aviso-gps">'+(modoGPS()&&GPS.pos&&GPS.pos.acc>25?'La ubicación es imprecisa. El avance está pausado.':'')+'</small><small id="aviso-piso">'+(AVISO_PISO?'La ruta no pasa por el piso seleccionado. Revisa el piso actual.':'')+'</small></div></div>'+
       '<div class="dots" role="img" aria-label="Indicación '+(S.step+1)+' de '+S.steps.length+'">'+S.steps.map(function(_,i){return '<i class="'+(i<=S.step?'on':'')+'"></i>'}).join('')+'</div>'+confirmarEscalera+confirmarLlegada+'</section>';
@@ -1846,7 +1846,8 @@ function encenderCam(ok,fallo){
   if(CAM.stream){ok();return}
   if(!camDisponible()){fallo('error');return}
   CAM.pidiendo=true;
-  navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false}).then(function(st){
+  // Ideal permite al navegador usar otro formato si la cámara no admite 9:16.
+  navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},aspectRatio:{ideal:9/16}},audio:false}).then(function(st){
     CAM.pidiendo=false;CAM.fallo=false;CAM.stream=st;
     if(!CAM.video){
       CAM.video=document.createElement('video');CAM.video.className='camfondo';
