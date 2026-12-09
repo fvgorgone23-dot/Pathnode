@@ -10,10 +10,11 @@ w.scrollTo=()=>{};
 for(const archivo of ['datos.js','campus.js','lugares.js','caminos.js','geo.js','red.js','mapa.js','servicio.js','app.js']){
   let codigo=fs.readFileSync(path.join(__dirname,'..',archivo),'utf8');
   // La exposición solo existe en este DOM de prueba; no modifica el código distribuido.
-  if(archivo==='app.js')codigo=codigo.replace(/\}\)\(\);\s*$/, 'window.__prueba={S:S,GPS:GPS,ACCIONES:ACCIONES,FORMULARIOS:FORMULARIOS,render:render,recargarLugares:recargarLugares,cfgMapa:cfgMapa,buildSteps:buildSteps,actualizarPublicos:actualizarPublicos,actualizarGuia:actualizarGuia,simTick:simTick,setRuta:function(r){RUTA=r},quitarOrigenConfirmado:function(){ORIGEN_CONFIRMADO=null},vistaNav:PANTALLAS.nav,estado:function(){return ESTADO_RUTA},ruta:function(){return RUTA},cargarRed:function(d){RED_DATOS=d;RED_GRAFO=null},setPiso:function(p){PISO_MANUAL=p},vencer:function(){ultRuta=Date.now()-6000}};})();');
+  if(archivo==='app.js')codigo=codigo.replace(/\}\)\(\);\s*$/, 'window.__prueba={S:S,GPS:GPS,ACCIONES:ACCIONES,FORMULARIOS:FORMULARIOS,render:render,recargarLugares:recargarLugares,cfgMapa:cfgMapa,buildSteps:buildSteps,actualizarPublicos:actualizarPublicos,actualizarGuia:actualizarGuia,encenderCam:encenderCam,apagarCam:apagarCam,camara:CAM,arSVG:arSVG,simTick:simTick,setRuta:function(r){RUTA=r},quitarOrigenConfirmado:function(){ORIGEN_CONFIRMADO=null},vistaNav:PANTALLAS.nav,estado:function(){return ESTADO_RUTA},ruta:function(){return RUTA},cargarRed:function(d){RED_DATOS=d;RED_GRAFO=null},setPiso:function(p){PISO_MANUAL=p},vencer:function(){ultRuta=Date.now()-6000}};})();');
   w.eval(codigo+'\n//# sourceURL='+archivo);
 }
 assert.ok(w.document.querySelector('#app .screen'),'la aplicación muestra la pantalla inicial');
+assert.match(w.__prueba.arSVG({i:'arrow-up'},false,true,true),/translate\(45 57\) scale\(\.7\)/,'la flecha de brujula conserva el giro al reducirse');
 const visitante=w.document.querySelector('[data-a="visitante"]');
 assert.ok(visitante,'existe la entrada de visitante');
 visitante.click();
@@ -215,9 +216,24 @@ w.__prueba.S.origin={t:'mapa',ll:[8.297,-62.71099]};
 w.__prueba.S.place={id:45,n:'Destino',lat:8.297,lng:-62.7102,f:1};w.__prueba.buildSteps();
 assert.ok(w.__prueba.ruta()&&w.__prueba.ruta().soloExterior,'ofrece el exterior si falta el piso del destino');
 assert.ok(w.__prueba.ruta().aproximados.some(Boolean),'el puente aproximado se conserva en el recorrido exterior');
-assert.match(w.__prueba.vistaNav(),/tramos punteados no están verificados/i,'la guía advierte del hueco aunque el recorrido sea parcial');
+assert.doesNotMatch(w.__prueba.vistaNav(),/tramos punteados no están verificados/i,'el mapa conserva los tramos aproximados sin mostrar ese aviso');
 w.PN_CAMPUS=campusPrueba;
 (async()=>{
+  let solicitudCamara=null,detuvoCamara=false;
+  const streamCamara={getTracks:()=>[{stop(){detuvoCamara=true}}]};
+  Object.defineProperty(w.navigator,'mediaDevices',{configurable:true,value:{getUserMedia:async (opciones)=>{solicitudCamara=opciones;return streamCamara}}});
+  await new Promise((resolve,reject)=>w.__prueba.encenderCam(resolve,reject));
+  assert.equal(solicitudCamara.video.facingMode.ideal,'environment');
+  assert.equal(solicitudCamara.video.aspectRatio.ideal,9/16,'solicita video vertical sin exigir un formato');
+  assert.equal(solicitudCamara.audio,false);
+  assert.equal(w.__prueba.camara.video.srcObject,streamCamara);
+  assert.ok(w.__prueba.camara.video.hasAttribute('playsinline'));
+  w.__prueba.apagarCam();assert.ok(detuvoCamara,'al cerrar la guia detiene la camara');
+  w.navigator.mediaDevices.getUserMedia=async()=>{throw Object.assign(new Error('denegado'),{name:'NotAllowedError'})};
+  assert.equal(await new Promise(resolve=>w.__prueba.encenderCam(()=>resolve('ok'),resolve)),'negada');
+  w.navigator.mediaDevices.getUserMedia=async()=>{throw Object.assign(new Error('sin camara'),{name:'NotFoundError'})};
+  assert.equal(await new Promise(resolve=>w.__prueba.encenderCam(()=>resolve('ok'),resolve)),'error');
+  delete w.navigator.mediaDevices;
   let guardada=null;
   const red={puntos:[...nodos,{id:'otro',lat:8.29702,lng:-62.711,piso:1,tipo:'escalera'}],conexiones:[],enlaces:[],accesos:[]};
   w.__prueba.cargarRed(red);w.PN_SERVICIO.crearElementoRed=async(tabla,datos)=>{guardada={tabla,datos};
