@@ -228,8 +228,10 @@ button.search{margin:0;width:100%;border:0;text-align:left;font-size:1rem;cursor
 .nav .ar{margin-top:12px}
 .ar svg{position:absolute;inset:0;width:100%;height:100%}
 /* Cámara real (2026-12-02): el video va debajo de la indicación; la sombra hace legible la flecha sobre cualquier fondo. */
-/* Para llenar la pantalla sin franjas se recortan los bordes si el video tiene otra proporción. */
-.ar .camfondo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#0c1a26}
+/* El video completo queda sobre una copia desenfocada: llena los huecos sin recortar el encuadre principal. */
+.ar .camfondo,.ar .camrelleno{position:absolute;inset:0;width:100%;height:100%}
+.ar .camfondo{object-fit:contain}
+.ar .camrelleno{object-fit:cover;filter:blur(24px) brightness(.55);transform:scale(1.08)}
 .ar.cam svg{filter:drop-shadow(0 0 2px rgba(0,0,0,.9)) drop-shadow(0 2px 6px rgba(0,0,0,.6))}
 .badge{position:absolute;left:10px;top:10px;padding:5px 10px;border-radius:999px;background:rgba(12,26,38,.75);color:#BCCBD6;font-size:0.71875rem;font-weight:700}
 
