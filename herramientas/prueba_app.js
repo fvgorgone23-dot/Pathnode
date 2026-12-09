@@ -126,11 +126,14 @@ const redRepetidaApp={puntos:[...nodos,{id:'escalera-repetida',lat:8.29702,lng:-
   conexiones:[{desde:'inicio',hasta:'salida',tipo:'pasillo',estado:'verificada'},
     {desde:'inicio',hasta:'escalera-repetida',tipo:'pasillo',estado:'verificada'}],
   enlaces:[{punto:'salida',mapa_version:w.PN_RED.versionMapa(campusPrueba),lat_a:8.29699,lng_a:-62.711,lat_b:8.29699,lng_b:-62.7109,estado:'verificada'}]};
-w.__prueba.cargarRed(redRepetidaApp);w.__prueba.setPiso(1);w.__prueba.S.pos=0;w.__prueba.S.step=0;
+w.__prueba.cargarRed(redRepetidaApp);w.__prueba.setPiso(null);w.__prueba.S.pos=0;w.__prueba.S.step=0;
 campusPrueba.edificios.push(otroEdificio);
 w.__prueba.S.place={id:46,n:'Otro edificio',lat:8.29702,lng:-62.71084,f:0};
-w.__prueba.GPS.pos={lat:8.29701,lng:-62.711,acc:5};w.__prueba.GPS.ult=Date.now();w.__prueba.buildSteps();
-assert.ok(w.__prueba.ruta()&&w.__prueba.ruta().etapaEscalera,'un destino sin conexion no bloquea la escalera');
+w.__prueba.GPS.pos={lat:8.29701,lng:-62.711,acc:5};w.__prueba.GPS.ult=Date.now();w.__prueba.buildSteps();w.__prueba.render();
+assert.equal(w.__prueba.estado(),'parcial','la ruta en planta baja se muestra antes de cambiar el piso');
+const selectorPisoReal=w.document.querySelector('[data-piso-nav]');selectorPisoReal.value='1';
+selectorPisoReal.dispatchEvent(new w.Event('change',{bubbles:true}));
+assert.ok(w.__prueba.ruta()&&w.__prueba.ruta().etapaEscalera,'cambiar a piso 1 ofrece una escalera aunque el destino no este conectado');
 w.__prueba.GPS.pos={lat:8.29699,lng:-62.711,acc:10};w.__prueba.GPS.ult=Date.now();w.__prueba.buildSteps();
 assert.ok(w.__prueba.ruta()&&w.__prueba.ruta().etapaEscalera,'un GPS cercano fuera del contorno encuentra la red del piso');
 w.__prueba.GPS.pos={lat:8.29701,lng:-62.711,acc:5};w.__prueba.GPS.ult=Date.now();w.__prueba.buildSteps();
