@@ -10,7 +10,7 @@ w.scrollTo=()=>{};
 for(const archivo of ['datos.js','campus.js','lugares.js','caminos.js','geo.js','red.js','mapa.js','servicio.js','app.js']){
   let codigo=fs.readFileSync(path.join(__dirname,'..',archivo),'utf8');
   // La exposición solo existe en este DOM de prueba; no modifica el código distribuido.
-  if(archivo==='app.js')codigo=codigo.replace(/\}\)\(\);\s*$/, 'window.__prueba={S:S,GPS:GPS,ACCIONES:ACCIONES,FORMULARIOS:FORMULARIOS,render:render,cfgMapa:cfgMapa,buildSteps:buildSteps,actualizarPublicos:actualizarPublicos,actualizarGuia:actualizarGuia,vistaNav:PANTALLAS.nav,estado:function(){return ESTADO_RUTA},ruta:function(){return RUTA},cargarRed:function(d){RED_DATOS=d;RED_GRAFO=null},setPiso:function(p){PISO_MANUAL=p},vencer:function(){ultRuta=Date.now()-6000}};})();');
+  if(archivo==='app.js')codigo=codigo.replace(/\}\)\(\);\s*$/, 'window.__prueba={S:S,GPS:GPS,ACCIONES:ACCIONES,FORMULARIOS:FORMULARIOS,render:render,recargarLugares:recargarLugares,cfgMapa:cfgMapa,buildSteps:buildSteps,actualizarPublicos:actualizarPublicos,actualizarGuia:actualizarGuia,vistaNav:PANTALLAS.nav,estado:function(){return ESTADO_RUTA},ruta:function(){return RUTA},cargarRed:function(d){RED_DATOS=d;RED_GRAFO=null},setPiso:function(p){PISO_MANUAL=p},vencer:function(){ultRuta=Date.now()-6000}};})();');
   w.eval(codigo+'\n//# sourceURL='+archivo);
 }
 assert.ok(w.document.querySelector('#app .screen'),'la aplicación muestra la pantalla inicial');
@@ -18,6 +18,18 @@ const visitante=w.document.querySelector('[data-a="visitante"]');
 assert.ok(visitante,'existe la entrada de visitante');
 visitante.click();
 assert.ok(w.document.body.textContent.includes('Lugares'),'la visita muestra el inicio');
+w.__prueba.S.group='lugares';w.__prueba.S.screen='lista';w.__prueba.render();
+let bibliotecaFila=w.document.querySelector('[data-a="pick"][data-v="1796226367203"]');
+let fotoLista=bibliotecaFila.querySelector('img.foto-lista');
+assert.ok(fotoLista&&fotoLista.getAttribute('src').includes('biblioteca'),'la lista muestra la foto del lugar');
+assert.equal(fotoLista.getAttribute('alt'),'','la foto decorativa no repite el nombre del botón');
+fotoLista.dispatchEvent(new w.Event('error'));
+assert.equal(fotoLista.hidden,true,'si falla la imagen queda visible el icono de respaldo');
+assert.ok(bibliotecaFila.querySelector('.miniatura svg'));
+const fotoGuardada=w.PN_LUGARES[0].foto;w.PN_LUGARES[0].foto='';w.__prueba.recargarLugares();w.__prueba.render();
+bibliotecaFila=w.document.querySelector('[data-a="pick"][data-v="1796226367203"]');
+assert.ok(!bibliotecaFila.querySelector('img')&&bibliotecaFila.querySelector('svg'),'un lugar sin foto conserva su icono');
+w.PN_LUGARES[0].foto=fotoGuardada;w.__prueba.recargarLugares();
 w.__prueba.S.user={rol:'administrador'};
 w.__prueba.S.screen='gestlugares';w.__prueba.render();
 assert.ok(w.document.body.textContent.includes('Puntos y conexiones'));

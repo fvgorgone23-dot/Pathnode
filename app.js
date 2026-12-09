@@ -34,8 +34,8 @@
  *
  * La guía (pantalla nav) avanza sola en sus dos vistas (Guía AR, la principal, y Mapa; se cambia entre ellas con el selector
  * de arriba): con "Tu ubicación" la mueve el GPS; con otra partida es una simulación del recorrido. Las indicaciones cambian
- * al llegar a cada tramo y al final llega automáticamente (2026-11-11: se quitaron Anterior / Siguiente / "Sí, llegué" /
- * "Todavía no"). En la vista AR simulada espera a que el seguimiento esté activo (S.track) antes de caminar.
+ * al llegar a cada tramo y la persona confirma la llegada al final. En la vista AR simulada espera a que el seguimiento
+ * esté activo (S.track) antes de caminar.
  *
  * Cómo funciona: una sola función render() vuelve a pintar #app con el HTML de la pantalla
  * actual (PANTALLAS[S.screen]). Los botones llevan data-a (acción) y data-v (valor) y un único
@@ -808,7 +808,8 @@ function item(p,soloHora,accion){
   // Eventos al estilo de Gmail: la hora a la derecha, como la hora de un correo; el día (si no es la lista de hoy) va debajo.
   var cu=p.g==='eventos'&&!soloHora?'<small>'+diaTxt(p.e.fecha)+'</small>':'';
   var hora=p.g==='eventos'?'<span class="n">'+horaTxt(p.e.h)+'</span>':'';
-  var cuerpo='<span class="tl">'+ic(p.k)+'</span><span class="tx"><b>'+esc(p.n)+punto(p)+'</b><small>'+sub(p)+'</small>'+cu+'</span>'+hora;
+  var foto=(p.g==='lugares'||p.g==='atencion')&&p.foto?'<img class="foto-lista" src="'+esc(p.foto)+'" alt="" loading="lazy" decoding="async">':'';
+  var cuerpo='<span class="tl miniatura">'+ic(p.k)+foto+'</span><span class="tx"><b>'+esc(p.n)+punto(p)+'</b><small>'+sub(p)+'</small>'+cu+'</span>'+hora;
   // Un profesor sin ubicación navegable no abre nada: su fila ya dice por qué (antes abría una ficha que solo lo repetía).
   // Con `accion` (Mis eventos) sí se abre: un evento cuyo lugar se borró tiene que poder corregirse o borrarse.
   if(p.nav===false&&!accion)return '<button class="li off" disabled>'+cuerpo+'</button>';
@@ -2332,6 +2333,8 @@ $('#app').addEventListener('input',function(e){
   copiar(e);
 });
 $('#app').addEventListener('change',copiar);
+// Las imágenes no siempre están disponibles sin conexión; el icono queda debajo para ese caso.
+$('#app').addEventListener('error',function(e){if(e.target.matches('img.foto-lista'))e.target.hidden=true},true);
 document.addEventListener('keydown',function(e){
   if(e.key==='Escape'&&e.target.matches('.ib'))e.target.classList.add('tip-oculto');
   if(!S.modal&&S.undo&&e.altKey&&!e.ctrlKey&&!e.metaKey&&e.key.toLowerCase()==='z'&&!e.target.closest('input,textarea,select,[contenteditable="true"]')){
