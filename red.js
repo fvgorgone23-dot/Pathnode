@@ -215,6 +215,26 @@ function rutaUbicaciones(g,origen,pisoOrigen,destino,pisoDestino,edificios,dentr
   }
   inicio=anclar(inicio,pisoOrigen,'origen');fin=anclar(fin,opciones.destinoExterior?0:pisoDestino,'destino');
   var elegido=ruta(copia,inicio.id,fin.id);if(!elegido)return null;
+  // En pisos superiores se elige la escalera alcanzable mas cercana que permita continuar al destino.
+  if(opciones.escaleraCercana&&pisoOrigen>0){
+    var primero=elegido.tramos.findIndex(function(t){return t==='escalera'||t==='escalera_inferida'});
+    if(primero>=0){
+      var sentido=Math.sign(elegido.nodos[primero+1].piso-elegido.nodos[primero].piso),mismoPiso={nodos:copia.nodos,ady:{}},mejor=null;
+      Object.keys(copia.ady).forEach(function(id){mismoPiso.ady[id]=copia.ady[id].filter(function(e){return copia.nodos[id].piso===pisoOrigen&&copia.nodos[e.hasta].piso===pisoOrigen})});
+      Object.keys(copia.nodos).forEach(function(id){
+        var n=copia.nodos[id];if(n.piso!==pisoOrigen||n.tipo!=='escalera')return;
+        var hasta=ruta(mismoPiso,inicio.id,id);if(!hasta||mejor&&hasta.total>=mejor.distancia)return;
+        copia.ady[id].forEach(function(e){
+          if(!['escalera','escalera_inferida'].includes(e.tipo)||Math.sign(copia.nodos[e.hasta].piso-pisoOrigen)!==sentido)return;
+          var sinRetroceso={nodos:copia.nodos,ady:Object.assign({},copia.ady)};
+          sinRetroceso.ady[e.hasta]=copia.ady[e.hasta].filter(function(v){return v.hasta!==id});
+          var resto=ruta(sinRetroceso,e.hasta,fin.id);if(!resto)return;
+          mejor={distancia:hasta.total,nodos:hasta.nodos.concat(resto.nodos),tramos:hasta.tramos.concat([e.tipo],resto.tramos)};
+        });
+      });
+      if(mejor)elegido=mejor;
+    }
+  }
   var nodos=elegido.nodos.slice(),tramos=elegido.tramos.slice();
   // La geometría hasta la ubicación se muestra separada y su distancia se incluye; no se declara verificada.
   if(inicio.distancia>0.01){nodos.unshift({id:'acceso:origen',pos:origen,piso:pisoOrigen,tipo:'acceso',interior:inicio.interior});tramos.unshift(inicio.verificado?'acceso_verificado':'acceso_aproximado')}

@@ -477,7 +477,7 @@ function buildSteps(){
   var origenId=!ORIGEN_CONFIRMADO&&S.origin&&S.origin.t==='lugar'?S.origin.id:null;
   var destinoId=S.place.g==='eventos'||S.place.g==='profesores'?S.place.lugarId:S.place.id;
   function acceso(id){return id==null?null:(RED_DATOS.accesos||[]).find(function(a){return String(a.lugar)===String(id)})}
-  var extremos={accesoOrigen:acceso(origenId),accesoDestino:acceso(destinoId)};
+  var extremos={accesoOrigen:acceso(origenId),accesoDestino:acceso(destinoId),escaleraCercana:true};
   if(!RED_GRAFO)RED_GRAFO=RED.crear(C,RED_DATOS,RED.versionMapa(C));
   RUTA=RED.rutaUbicaciones(RED_GRAFO,o,pisoOrigen(),destino,+S.place.f||0,C.edificios,GEO.dentro,extremos);
   var grafoAproximado=null;
@@ -531,15 +531,23 @@ function limitarEscalera(pos){
 }
 function confirmarPiso(){
   if(!ESCALERA_ESPERA||!RUTA)return;
-  var fin=ESCALERA_ESPERA.fin, base=RUTA.acum[fin], r=RUTA;
-  PISO_MANUAL=ESCALERA_ESPERA.piso;ORIGEN_CONFIRMADO=r.pts[fin].slice();
-  ['pts','pisos','puerta','interior'].forEach(function(k){r[k]=r[k].slice(fin)});
-  ['esc','tramos','aproximados'].forEach(function(k){r[k]=r[k].slice(fin)});
-  r.acum=r.acum.slice(fin).map(function(m){return m-base});r.total=r.acum[r.acum.length-1];
-  if(r.pts.length===1){r.pts.push(r.pts[0]);r.pisos.push(r.pisos[0]);r.puerta.push(false);r.interior.push(true);r.acum.push(0)}
-  ESCALERA_ESPERA=null;S.steps=GEO.pasos(r,S.place);
-  S.steps[S.steps.length-1]={i:'pin',t:r.destinoIncompleto?'Fin de la red disponible':'Destino al final del recorrido',m:0,d:r.destinoIncompleto?'Falta una conexión hasta el destino.':'Confirma que llegaste al destino.'};
-  S.pos=0;S.step=0;S.llego=false;ultRuta=Date.now();render();
+  PISO_MANUAL=ESCALERA_ESPERA.piso;ORIGEN_CONFIRMADO=RUTA.pts[ESCALERA_ESPERA.fin].slice();
+  ESCALERA_ESPERA=null;buildSteps();S.pos=0;S.step=0;S.llego=false;ultRuta=Date.now();render();
+}
+// La ruta completa se conserva para elegir conexiones, pero solo se presenta la etapa hasta la escalera.
+function siguienteEscalera(){
+  if(!RUTA)return null;
+  for(var i=0;i<RUTA.tramos.length;i++){
+    if(['escalera','escalera_inferida'].includes(RUTA.tramos[i])&&RUTA.pisos[i]!==RUTA.pisos[i+1]&&RUTA.acum[i]+0.001>=S.pos)return i;
+  }
+  return null;
+}
+function rutaVisible(){
+  var i=siguienteEscalera();
+  if(i===null)return RUTA;
+  var r=Object.assign({},RUTA,{pts:RUTA.pts.slice(0,i+1),aproximados:RUTA.aproximados.slice(0,i),total:RUTA.acum[i]});
+  if(r.pts.length===1)r.pts.push(r.pts[0]);
+  return r;
 }
 function total(){return S.steps.reduce(function(a,s){return a+s.m},0)}
 // La guía sigue el GPS real cuando se sale de "Tu ubicación"; con cualquier otra partida es una simulación del recorrido.
@@ -559,7 +567,7 @@ var PASO_SIM=1, PASO_CAMINATA=0.3;
 var tSim=0;
 function inicios(){var t=0;return S.steps.map(function(s){var a=t;t+=s.m;return a})}
 function pasoEn(pos){var c=inicios(),k=0;c.forEach(function(a,i){if(pos>=a)k=i});return k}
-function restante(){return Math.max(0,Math.ceil(total()-S.pos))}
+function restante(){var i=siguienteEscalera();return Math.max(0,Math.ceil((i===null?total():RUTA.acum[i])-S.pos))}
 // Posición que se dibuja: la del GPS o, en la simulación, el punto de la ruta a S.pos metros.
 function posActual(){
   if(modoGPS())return GPS.pos;
@@ -986,9 +994,9 @@ function selLL(){
 }
 function cfgMapa(tipo){
   var todos=LUGARES.concat(ATENCION);
-  if(tipo==='ruta')return {clave:'ruta'+S.place.id+JSON.stringify(S.origin)+(RUTA?Math.round(RUTA.total):''),encuadre:'ruta',ruta:RUTA,
-    origen:RUTA&&RUTA.pts[0],destino:[S.place.lat,S.place.lng],yo:conRumbo(posActual()),
-    seguir:true,margen:ESCRITORIO.matches?null:[170,100]};   // margen: alto de lo que tapa arriba y abajo (pantalla completa)
+  if(tipo==='ruta'){var visible=rutaVisible(),escalera=siguienteEscalera();return {clave:'ruta'+S.place.id+JSON.stringify(S.origin)+(visible?JSON.stringify([visible.pts[0],visible.pts[visible.pts.length-1],visible.total]):''),encuadre:'ruta',ruta:visible,
+    origen:visible&&visible.pts[0],destino:escalera===null?[S.place.lat,S.place.lng]:RUTA.pts[escalera],yo:conRumbo(posActual()),
+    seguir:true,margen:ESCRITORIO.matches?null:[170,100]}}   // margen: alto de lo que tapa arriba y abajo (pantalla completa)
   if(tipo==='partida')return {clave:'partida'+S.place.id,encuadre:'campus',destino:[S.place.lat,S.place.lng],origen:selLL(),yo:GPS.pos,
     // Fuera del campus no hay caminos: la ruta salía en línea recta por la ciudad (3 km, visto el 2026-12-02).
     alTocar:function(ll){if(!GEO.enCampus(ll)){aviso('Ese punto está fuera del campus: marca dónde estás dentro de la UCAB.');return}S.omapa=ll;S.sel='mapa';render()}};
@@ -1266,11 +1274,11 @@ var PANTALLAS={
       return '<section class="screen nav full">'+(ar?arBox(s,true):mapBox('ruta'))+
         '<div class="sobre arriba">'+headerModo(atrasRuta(),'Volver','Guía paso a paso',true)+
           '<div class="inst" role="status" aria-live="polite">'+ic(s.i)+'<div><b>'+s.t+'</b><small id="sim-d">'+(ESCALERA_ESPERA?'':subPaso(S.step))+'</small><small id="aviso-gps">'+(modoGPS()&&GPS.pos&&GPS.pos.acc>25?'La ubicación es imprecisa. El avance está pausado.':'')+'</small><small id="aviso-piso">'+(AVISO_PISO?'La ruta no pasa por el piso seleccionado. Revisa el piso actual.':'')+'</small><small>'+(RUTA&&RUTA.soloExterior?'Solo recorrido exterior; acceso no verificado.':RUTA&&RUTA.destinoIncompleto?'Recorrido parcial; falta la conexión al destino.':'')+(RUTA&&RUTA.aproximados.some(Boolean)?' Tramos punteados sin verificar; comprueba que puedes pasar.':'')+(RED_ESTADO!=='disponible'?' Datos locales; pueden estar desactualizados.':'')+'</small></div></div></div>'+selectorPiso+
-        '<div class="sobre abajo"><div class="meta"><div class="t"><b>'+esc(p.n)+'</b>'+prec+'</div><div class="d">'+dist+'</div></div>'+confirmarEscalera+confirmarLlegada+'</div></section>';
+        '<div class="sobre abajo"><div class="meta"><div class="t"><b>'+esc(siguienteEscalera()===null?p.n:'Escalera')+'</b>'+prec+'</div><div class="d">'+dist+'</div></div>'+confirmarEscalera+confirmarLlegada+'</div></section>';
     }
     var cab=headerModo(atrasRuta(),'Volver','Guía paso a paso',true);
     // Sin ruta todavía (esperando la primera lectura del GPS) no hay distancia: "0 m" parecía que ya había llegado.
-    var banner='<div class="banner"><div class="t"><b>'+esc(p.n)+'</b><span>'+esc(ubic(p.b,p.f))+'</span></div>'+
+    var banner='<div class="banner"><div class="t"><b>'+esc(siguienteEscalera()===null?p.n:'Escalera')+'</b><span>'+esc(ubic(p.b,p.f))+'</span></div>'+
       (RUTA?'<div class="d"><b><i id="sim-m">'+restante()+'</i> m</b><span>de ruta · <i id="sim-min">'+minutos(restante())+'</i> min</span></div>':
         '<div class="d"><b>…</b><span>calculando ruta</span></div>')+'</div>';
     // Qué es real en esta guía: el GPS (con su precisión) o la simulación del recorrido desde una partida elegida.
