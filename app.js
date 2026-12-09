@@ -1277,7 +1277,7 @@ var PANTALLAS={
     if(ESCALERA_ESPERA)s={i:'stairs',t:(ESCALERA_ESPERA.sube?'Sube hasta ':'Baja hasta ')+(ESCALERA_ESPERA.piso?'el piso '+ESCALERA_ESPERA.piso:'la planta baja'),m:0,pf:ESCALERA_ESPERA.piso,up:ESCALERA_ESPERA.sube};
     var actual=pisoOrigen(), selectorPiso='<label class="control-piso"><span aria-hidden="true">'+(actual?'P'+actual:'PB')+'</span><select data-piso-nav aria-label="Piso actual">'+[0,1,2,3,4,5].map(function(f){return '<option value="'+f+'"'+(actual===f?' selected':'')+'>'+piso(f)+'</option>'}).join('')+'</select></label>';
     var confirmarEscalera=ESCALERA_ESPERA?btn('teal','confirmarpiso','','Ya estoy en el piso'):'';
-    if(ESTADO_RUTA==='sin ruta')return '<section class="screen">'+header('Ruta no disponible','partida')+'<div class="body"><p role="status">'+(p.destinoEliminado?'El destino ya no está disponible. Elige otro destino.':s&&s.t==='Inicio no disponible'?'El lugar de inicio ya no está disponible. Elige otro inicio.':'No encontramos una red conectada para este recorrido. Puede faltar una puerta, escalera o conexión revisada.')+'</p><small class="note">Versión de la aplicación: 20261209-11</small>'+selectorPiso+mapBox('ruta')+(p.destinoEliminado?btn('soft','cambiardestino','','Elegir otro destino'):btn('soft','to','partida','Cambiar inicio','arrow-r'))+'</div></section>';
+    if(ESTADO_RUTA==='sin ruta')return '<section class="screen">'+header('Ruta no disponible','partida')+'<div class="body"><p role="status">'+(p.destinoEliminado?'El destino ya no está disponible. Elige otro destino.':s&&s.t==='Inicio no disponible'?'El lugar de inicio ya no está disponible. Elige otro inicio.':'No encontramos una red conectada para este recorrido. Puede faltar una puerta, escalera o conexión revisada.')+'</p><small class="note">Versión de la aplicación: 20261209-12</small>'+selectorPiso+mapBox('ruta')+(p.destinoEliminado?btn('soft','cambiardestino','','Elegir otro destino'):btn('soft','to','partida','Cambiar inicio','arrow-r'))+'</div></section>';
     var confirmarLlegada=!ESCALERA_ESPERA&&RUTA&&!RUTA.etapaEscalera&&!RUTA.soloExterior&&!RUTA.destinoIncompleto&&S.step===S.steps.length-1?btn('soft','arrive','','Ya llegué'):'';
     if(!ESCRITORIO.matches){
       var dist=RUTA?'<b><i id="sim-m">'+restante()+'</i> m</b><span>de ruta · <i id="sim-min">'+minutos(restante())+'</i> min</span>':'<b>…</b><span>calculando</span>';
@@ -1832,13 +1832,13 @@ function seguimiento(){
  *   - getUserMedia solo existe en contexto seguro (https o localhost). Abierto con doble clic o por http en el teléfono no
  *     hay cámara: la guía cae al pasillo dibujado sin errores (camDisponible() falso).
  *   - render() reescribe #app entero en cada cambio de indicación; un <video> dentro del HTML se recrearía y parpadearía.
- *     Dos videos reutilizan el mismo stream y se vuelven a colocar en .ar: el fondo disimula el espacio libre
- *     y el video principal conserva el encuadre completo sin pedir acceso a otra cámara.
+ *     Por eso hay UN solo <video> (CAM.video) que colocarCam() vuelve a meter en .ar después de cada render: mover el
+ *     elemento no corta el stream.
  *   - Fuera de la guía AR la cámara se apaga (privacidad y batería); al volver se pide otra vez el stream, que el
  *     navegador concede sin preguntar si el permiso del sitio ya está dado.
  *   - Si falla al encenderse sola (colocarCam), CAM.fallo evita reintentar en cada render; Reintentar o Ajustes lo limpian.
  */
-var CAM={stream:null,video:null,relleno:null,pidiendo:false,fallo:false};
+var CAM={stream:null,video:null,pidiendo:false,fallo:false};
 function camDisponible(){return !!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)}
 function camEnVivo(){return !!CAM.stream}
 // ok() con el stream listo; fallo('negada') si la persona o el navegador la bloquean, fallo('error') si no hay cámara o está ocupada.
@@ -1851,10 +1851,9 @@ function encenderCam(ok,fallo){
     CAM.pidiendo=false;CAM.fallo=false;CAM.stream=st;
     if(!CAM.video){
       CAM.video=document.createElement('video');CAM.video.className='camfondo';
-      CAM.relleno=document.createElement('video');CAM.relleno.className='camrelleno';
-      [CAM.video,CAM.relleno].forEach(function(v){v.muted=true;v.setAttribute('playsinline','');v.setAttribute('aria-hidden','true')});
+      CAM.video.muted=true;CAM.video.setAttribute('playsinline','');CAM.video.setAttribute('aria-hidden','true');   // playsinline: sin él iOS abre el video a pantalla completa
     }
-    CAM.video.srcObject=st;CAM.relleno.srcObject=st;ok();
+    CAM.video.srcObject=st;ok();
   },function(e){
     CAM.pidiendo=false;
     fallo(e&&(e.name==='NotAllowedError'||e.name==='SecurityError')?'negada':'error');
@@ -1862,15 +1861,15 @@ function encenderCam(ok,fallo){
 }
 function apagarCam(){
   if(CAM.stream){CAM.stream.getTracks().forEach(function(t){t.stop()});CAM.stream=null}
-  [CAM.video,CAM.relleno].forEach(function(v){if(v){v.srcObject=null;if(v.parentNode)v.parentNode.removeChild(v)}})
+  if(CAM.video){CAM.video.srcObject=null;if(CAM.video.parentNode)CAM.video.parentNode.removeChild(CAM.video)}
 }
 // Se llama al final de cada render(): mete el video en la caja AR de la guía, o apaga la cámara si ya no se ve.
 function colocarCam(){
   var box=S.screen==='nav'&&modo()==='ar'?$('#app .ar'):null;
   if(!box){apagarCam();return}
   if(CAM.stream){
-    box.insertBefore(CAM.video,box.firstChild);box.insertBefore(CAM.relleno,box.firstChild);
-    [CAM.relleno,CAM.video].forEach(function(v){var p=v.play();if(p&&p.catch)p.catch(function(){})});
+    box.insertBefore(CAM.video,box.firstChild);   // primero: el dibujo de la indicación y las etiquetas quedan encima
+    var p=CAM.video.play();if(p&&p.catch)p.catch(function(){});
   }else if(S.cam==='ok'&&camDisponible()&&!CAM.pidiendo&&!CAM.fallo){
     // Se volvió a la guía (o se recargó la página) con el permiso ya dado: se enciende sola y se repinta con el video.
     encenderCam(function(){if(S.screen==='nav')render()},function(){CAM.fallo=true});
