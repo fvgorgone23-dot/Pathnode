@@ -225,6 +225,7 @@ w.PN_CAMPUS=campusPrueba;
   await new Promise((resolve,reject)=>w.__prueba.encenderCam(resolve,reject));
   assert.equal(solicitudCamara.video.facingMode.ideal,'environment');
   assert.equal(solicitudCamara.video.aspectRatio.ideal,9/16,'solicita video vertical sin exigir un formato');
+  assert.equal(solicitudCamara.video.resizeMode.ideal,'none','prefiere no recortar digitalmente');
   assert.equal(solicitudCamara.audio,false);
   assert.equal(w.__prueba.camara.video.srcObject,streamCamara);
   assert.ok(w.__prueba.camara.video.hasAttribute('playsinline'));
