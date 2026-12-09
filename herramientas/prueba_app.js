@@ -127,6 +127,23 @@ const redRepetidaApp={puntos:[...nodos,{id:'escalera-repetida',lat:8.29702,lng:-
     {desde:'inicio',hasta:'escalera-repetida',tipo:'pasillo',estado:'verificada'}],
   enlaces:[{punto:'salida',mapa_version:w.PN_RED.versionMapa(campusPrueba),lat_a:8.29699,lng_a:-62.711,lat_b:8.29699,lng_b:-62.7109,estado:'verificada'}]};
 w.__prueba.cargarRed(redRepetidaApp);w.__prueba.setPiso(1);w.__prueba.S.pos=0;w.__prueba.S.step=0;
+campusPrueba.edificios.push(otroEdificio);
+w.__prueba.S.place={id:46,n:'Otro edificio',lat:8.29702,lng:-62.71084,f:0};
+w.__prueba.GPS.pos={lat:8.29701,lng:-62.711,acc:5};w.__prueba.GPS.ult=Date.now();w.__prueba.buildSteps();
+assert.ok(w.__prueba.ruta()&&w.__prueba.ruta().etapaEscalera,'un destino sin conexion no bloquea la escalera');
+w.__prueba.GPS.pos={lat:8.29699,lng:-62.711,acc:10};w.__prueba.GPS.ult=Date.now();w.__prueba.buildSteps();
+assert.ok(w.__prueba.ruta()&&w.__prueba.ruta().etapaEscalera,'un GPS cercano fuera del contorno encuentra la red del piso');
+w.__prueba.GPS.pos={lat:8.29701,lng:-62.711,acc:5};w.__prueba.GPS.ult=Date.now();w.__prueba.buildSteps();
+
+assert.ok(w.__prueba.ruta().tramos.includes('escalera_inferida'));
+assert.doesNotMatch(w.__prueba.vistaNav(),/Ya llegué/);
+w.__prueba.GPS.pos={lat:8.29702,lng:-62.711,acc:5};w.__prueba.actualizarGuia();
+assert.match(w.__prueba.vistaNav(),/Baja hasta la planta baja/);
+w.__prueba.ACCIONES.confirmarpiso();
+assert.equal(w.__prueba.estado(),'parcial','al confirmar informa que falta el acceso al destino');
+campusPrueba.edificios.pop();w.__prueba.quitarOrigenConfirmado();w.__prueba.setPiso(1);
+w.__prueba.S.place={id:43,n:'Destino',lat:8.29699,lng:-62.7109,f:0};w.__prueba.S.pos=0;w.__prueba.S.step=0;
+
 w.__prueba.GPS.pos={lat:8.29701,lng:-62.711,acc:5};w.__prueba.GPS.ult=Date.now();w.__prueba.buildSteps();
 assert.ok(w.__prueba.ruta()&&w.__prueba.ruta().tramos.includes('escalera_inferida'),'el selector de piso usa la red repetida');
 const rutaAntes=w.__prueba.ruta(), indiceCambio=rutaAntes.tramos.indexOf('escalera_inferida');

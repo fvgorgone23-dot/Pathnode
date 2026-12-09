@@ -110,6 +110,12 @@ for(const nivel of [1,3]){
   assert.ok(recorrido.aproximados[recorrido.tramos.indexOf('escalera_inferida')]);
   assert.ok(recorrido.tramos.includes('enlace_osm')&&recorrido.pisos.at(-1)===0);
 }
+const etapaIndependiente=RED.rutaHastaEscalera(redRepetida,[8.29624,-62.7114],3,0,PN_CAMPUS.edificios,GEO.dentro);
+assert.ok(etapaIndependiente&&etapaIndependiente.etapaEscalera,'ofrece la escalera sin exigir una ruta al destino');
+assert.equal(etapaIndependiente.pisos.at(-1),0);
+assert.equal(etapaIndependiente.tramos.filter(t=>t==='escalera_inferida').length,3);
+assert.equal(RED.rutaHastaEscalera(redCampus,[8.29624,-62.7114],1,0,PN_CAMPUS.edificios,GEO.dentro),null,
+  'no inventa escaleras cuando no estan conectadas');
 const subirRepetido=RED.rutaUbicaciones(redRepetida,[8.29624,-62.7114],0,[8.29624,-62.7114],2,PN_CAMPUS.edificios,GEO.dentro,{});
 assert.ok(subirRepetido&&subirRepetido.tramos.includes('escalera_inferida'),'permite subir desde planta baja');
 const sinVerificar={...repetidos,conexiones:repetidos.conexiones.map(c=>c.hasta==='escalera-ar'?{...c,estado:'pendiente'}:c)};
