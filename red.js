@@ -177,8 +177,9 @@ function rutaUbicaciones(g,origen,pisoOrigen,destino,pisoDestino,edificios,dentr
           if(!interior&&b.indexOf('osm:')!==0&&b.indexOf('enlace:')!==0)return;
           var q=proyeccion(pos,na.pos,nb.pos),d=distancia(pos,q.pos);
           // Las puertas suelen estar sobre el borde OSM o unos metros fuera de él.
+          // Un pasillo verificado puede cruzar contornos OSM de edificios contiguos (Módulo AR, 2026-12-09).
           if(interior&&!zonas.some(function(e){return dentro(q.pos,e.p)&&
-            (dentro(na.pos,e.p)||na.tipo==='puerta')&&(dentro(nb.pos,e.p)||nb.tipo==='puerta')}))return;
+            (dentro(na.pos,e.p)||dentro(nb.pos,e.p)||na.tipo==='puerta'||nb.tipo==='puerta')}))return;
           var clave=interior?'interior':String(componentes[a]),mejor=mejores[clave];
           if(d<=30&&(!mejor||d<mejor.distancia))mejores[clave]={a:a,b:b,q:q.pos,t:q.t,distancia:d,tipo:ar.tipo,costo:ar.costo,interior:interior,grupo:componentes[a]};
         });

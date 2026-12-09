@@ -492,7 +492,7 @@ function buildSteps(){
       RED.rutaUbicaciones(grafoAproximado,o,pisoOrigen(),destino,0,C.edificios,GEO.dentro,parcial);
   }
   var soloExterior=false;
-  if(!RUTA){RUTA=RED.rutaExterior(RED_GRAFO,o,destino)||RED.rutaExterior(grafoAproximado,o,destino);soloExterior=!!RUTA}
+  if(!RUTA&&!C.edificios.some(function(e){return GEO.dentro(o,e.p)})){RUTA=RED.rutaExterior(RED_GRAFO,o,destino)||RED.rutaExterior(grafoAproximado,o,destino);soloExterior=!!RUTA}
   if(!RUTA){
     RUTA=null;ESTADO_RUTA='sin ruta';S.steps=[{i:'target',t:'No hay una ruta conectada',m:0,d:'Falta revisar la conexión con el origen o el destino.'}];return;
   }
