@@ -42,7 +42,7 @@ function crear(campus,datos,version,opciones){
     if((c.tipo==='escalera')===(pa.piso===pb.piso))return;
     unir(a,b,c.tipo,distancia(pa.pos,pb.pos)+Math.abs(pa.piso-pb.piso)*3.5);
   });
-  // El usuario indico que los pasillos se repiten en los pisos: solo se infiere, no se publica como verificado.
+  // El usuario indicó que los pasillos se repiten en los pisos: solo se infiere, no se publica como verificado.
   if(opciones&&opciones.pisosRepetidos){
     var base=(datos.puntos||[]).filter(function(p){return p.piso===0&&nodos['punto:'+p.id]});
     base.forEach(function(p){for(var f=1;f<=5;f++)nodo('punto:repetido:'+p.id+':'+f,[p.lat,p.lng],f,p.tipo==='puerta'?'paso':p.tipo)});
@@ -174,7 +174,19 @@ function rutaUbicaciones(g,origen,pisoOrigen,destino,pisoDestino,edificios,dentr
       acceso.lat_lugar===pos[0]&&acceso.lng_lugar===pos[1]&&acceso.piso_lugar===piso&&
       acceso.lat_punto===punto.pos[0]&&acceso.lng_punto===punto.pos[1]&&acceso.piso_punto===punto.piso&&piso===punto.piso)
       return [{id:punto.id,distancia:distancia(pos,punto.pos),interior:true,verificado:true,grupo:componentes[punto.id]}];
-    var zonas=soloExterior?[]:edificios.filter(function(e){return dentro(pos,e.p)}),interior=zonas.length>0,mejores={};
+    var zonas=soloExterior?[]:edificios.filter(function(e){return dentro(pos,e.p)}),mejores={};
+    // Al seleccionar un piso superior, el GPS puede caer fuera del contorno por error: se usa el edificio de la red más cercana.
+    if(!soloExterior&&!zonas.length&&piso>0){
+      var edificioCercano=null,distanciaCercana=30;
+      Object.keys(g.nodos).forEach(function(id){var n=g.nodos[id];
+        if(id.indexOf('punto:')!==0||n.piso!==piso||!g.ady[id].length)return;
+        var d=distancia(pos,n.pos);if(d>=distanciaCercana)return;
+        var e=edificios.find(function(x){return dentro(n.pos,x.p)});
+        if(e){edificioCercano=e;distanciaCercana=d}
+      });
+      if(edificioCercano)zonas=[edificioCercano];
+    }
+    var interior=zonas.length>0;
       Object.keys(g.nodos).forEach(function(a){
         var na=g.nodos[a],esInterior=a.indexOf('punto:')===0;
         if(na.piso!==piso||esInterior!==interior||(!interior&&a.indexOf('osm:')!==0&&a.indexOf('enlace:')!==0))return;
@@ -251,6 +263,37 @@ function rutaUbicaciones(g,origen,pisoOrigen,destino,pisoDestino,edificios,dentr
     distanciaOrigen:inicio.distancia,distanciaDestino:fin.distancia,accesoOrigenVerificado:!!inicio.verificado,
     accesoDestinoVerificado:!!fin.verificado,destinoIncompleto:!!opciones.destinoExterior,pisoFin:pisos[pisos.length-1],recta:false};
 }
+// La primera etapa no depende de que exista ya una conexión completa al destino final.
+function rutaHastaEscalera(g,origen,piso,pisoLlegada,edificios,dentro){
+  if(piso===pisoLlegada)return null;
+  var mejor=null,sentido=Math.sign(pisoLlegada-piso);
+  Object.keys(g.nodos).forEach(function(id){
+    var n=g.nodos[id];if(n.piso!==piso||!g.ady[id].some(function(e){return ['escalera','escalera_inferida'].includes(e.tipo)}))return;
+    var camino=rutaUbicaciones(g,origen,piso,n.pos,piso,edificios,dentro,{});
+    if(!camino||camino.tramos.some(function(t){return t==='escalera'||t==='escalera_inferida'})||mejor&&camino.total>=mejor.distancia)return;
+    var distanciaHastaEscalera=camino.total,cola=[{id:id,pasos:[]}],vistos={};vistos[id]=true;
+    while(cola.length){
+      var actual=cola.shift(),nivel=g.nodos[actual.id].piso;
+      if(nivel===pisoLlegada){
+        var r=camino;
+        actual.pasos.forEach(function(p){
+          var nodo=g.nodos[p.id],tramo=p.tipo,previo=r.pts[r.pts.length-1];
+          r.pts.push(nodo.pos);r.pisos.push(nodo.piso);r.puerta.push(false);r.interior.push(true);r.esc.push(true);r.tramos.push(tramo);
+          r.aproximados.push(tramo==='escalera_inferida');
+          r.acum.push(r.acum[r.acum.length-1]+distancia(previo,nodo.pos)+Math.abs(r.pisos[r.pisos.length-1]-r.pisos[r.pisos.length-2])*3.5);
+        });
+        r.total=r.acum[r.acum.length-1];r.pisoFin=pisoLlegada;r.etapaEscalera=true;
+        mejor={distancia:distanciaHastaEscalera,ruta:r};
+        return;
+      }
+      g.ady[actual.id].forEach(function(e){var siguiente=g.nodos[e.hasta];
+        if(!['escalera','escalera_inferida'].includes(e.tipo)||vistos[e.hasta]||Math.sign(siguiente.piso-nivel)!==sentido||sentido*(pisoLlegada-siguiente.piso)<0)return;
+        vistos[e.hasta]=true;cola.push({id:e.hasta,pasos:actual.pasos.concat([{id:e.hasta,tipo:e.tipo}])});
+      });
+    }
+  });
+  return mejor&&mejor.ruta;
+}
 // Cuando falta la red interior, se muestra solo el tramo exterior, sin inventar una puerta o escalera.
 function rutaExterior(g,origen,destino){
   var exterior={nodos:{},ady:{}};
@@ -272,7 +315,7 @@ function rutaExterior(g,origen,destino){
   r.acum=[0];for(var i=1;i<r.pts.length;i++)r.acum.push(r.acum[i-1]+distancia(r.pts[i-1],r.pts[i]));
   r.total=r.acum[r.acum.length-1];return r;
 }
-var api={crear:crear,ruta:ruta,rutaEntre:rutaEntre,rutaUbicaciones:rutaUbicaciones,rutaExterior:rutaExterior,versionMapa:versionMapa};
+var api={crear:crear,ruta:ruta,rutaEntre:rutaEntre,rutaUbicaciones:rutaUbicaciones,rutaHastaEscalera:rutaHastaEscalera,rutaExterior:rutaExterior,versionMapa:versionMapa};
 raiz.PN_RED=api;
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

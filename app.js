@@ -492,6 +492,16 @@ function buildSteps(){
     if(!RUTA){repetido=RED.crear(C,RED_DATOS,RED.versionMapa(C),{pisosRepetidos:true,enlacesAutomaticos:true});
       RUTA=RED.rutaUbicaciones(repetido,o,pisoOrigen(),destino,+S.place.f||0,C.edificios,GEO.dentro,extremos)}
   }
+  // Si falta la conexión final, todavía se puede guiar hasta una escalera y recalcular al confirmar.
+  if(!RUTA){
+    var zonaOrigen=C.edificios.find(function(e){return GEO.dentro(o,e.p)});
+    var mismaZona=zonaOrigen&&GEO.dentro(destino,zonaOrigen),pisoActual=pisoOrigen();
+    var pisoEscalera=mismaZona&&(+S.place.f||0)!==pisoActual?(+S.place.f||0):0;
+    if(pisoActual!==pisoEscalera){
+      RUTA=RED.rutaHastaEscalera(RED_GRAFO,o,pisoActual,pisoEscalera,C.edificios,GEO.dentro)||
+        RED.rutaHastaEscalera(repetido,o,pisoActual,pisoEscalera,C.edificios,GEO.dentro);
+    }
+  }
   // Un acceso final incompleto no debe borrar la salida interior ni los caminos exteriores ya conectados.
   if(!RUTA&&C.edificios.some(function(e){return GEO.dentro(destino,e.p)})){
     var parcial={accesoOrigen:extremos.accesoOrigen,destinoExterior:true};
@@ -499,13 +509,14 @@ function buildSteps(){
       RED.rutaUbicaciones(grafoAproximado,o,pisoOrigen(),destino,0,C.edificios,GEO.dentro,parcial);
   }
   var soloExterior=false;
-  if(!RUTA&&!C.edificios.some(function(e){return GEO.dentro(o,e.p)})){RUTA=RED.rutaExterior(RED_GRAFO,o,destino)||RED.rutaExterior(grafoAproximado,o,destino);soloExterior=!!RUTA}
+  if(!RUTA&&pisoOrigen()===0&&!C.edificios.some(function(e){return GEO.dentro(o,e.p)})){RUTA=RED.rutaExterior(RED_GRAFO,o,destino)||RED.rutaExterior(grafoAproximado,o,destino);soloExterior=!!RUTA}
   if(!RUTA){
     RUTA=null;ESTADO_RUTA='sin ruta';S.steps=[{i:'target',t:'No hay una ruta conectada',m:0,d:'Falta revisar la conexión con el origen o el destino.'}];return;
   }
   RUTA.soloExterior=soloExterior;
   ESTADO_RUTA=soloExterior||RUTA.destinoIncompleto?'parcial':'ruta';S.steps=GEO.pasos(RUTA,S.place);
   if(soloExterior||RUTA.destinoIncompleto)S.steps[S.steps.length-1]={i:'pin',t:'Fin de la red disponible',m:0,d:'Falta una conexión hasta el destino.'};
+  else if(RUTA.etapaEscalera)S.steps[S.steps.length-1]={i:'stairs',t:'Continúa desde la escalera',m:0};
   else S.steps[S.steps.length-1]={i:'pin',t:'Destino al final del recorrido',m:0,d:RUTA.distanciaDestino>0.01&&!RUTA.accesoDestinoVerificado?'El acceso final es aproximado. Confirma que puedes pasar.':'Confirma que llegaste al destino.'};
 }
 // El piso confirmado tiene prioridad; una partida elegida conserva su piso y el GPS comienza en planta baja.
@@ -534,7 +545,7 @@ function confirmarPiso(){
   PISO_MANUAL=ESCALERA_ESPERA.piso;ORIGEN_CONFIRMADO=RUTA.pts[ESCALERA_ESPERA.fin].slice();
   ESCALERA_ESPERA=null;buildSteps();S.pos=0;S.step=0;S.llego=false;ultRuta=Date.now();render();
 }
-// La ruta completa se conserva para elegir conexiones, pero solo se presenta la etapa hasta la escalera.
+// La etapa visible termina en la escalera; el destino se calcula de nuevo al confirmar el piso.
 function siguienteEscalera(){
   if(!RUTA)return null;
   for(var i=0;i<RUTA.tramos.length;i++){
@@ -1267,7 +1278,7 @@ var PANTALLAS={
     var actual=pisoOrigen(), selectorPiso='<label class="control-piso"><span aria-hidden="true">'+(actual?'P'+actual:'PB')+'</span><select data-piso-nav aria-label="Piso actual">'+[0,1,2,3,4,5].map(function(f){return '<option value="'+f+'"'+(actual===f?' selected':'')+'>'+piso(f)+'</option>'}).join('')+'</select></label>';
     var confirmarEscalera=ESCALERA_ESPERA?btn('teal','confirmarpiso','','Ya estoy en el piso'):'';
     if(ESTADO_RUTA==='sin ruta')return '<section class="screen">'+header('Ruta no disponible','partida')+'<div class="body"><p role="status">'+(p.destinoEliminado?'El destino ya no está disponible. Elige otro destino.':s&&s.t==='Inicio no disponible'?'El lugar de inicio ya no está disponible. Elige otro inicio.':'No encontramos una red conectada para este recorrido. Puede faltar una puerta, escalera o conexión revisada.')+'</p>'+selectorPiso+mapBox('ruta')+(p.destinoEliminado?btn('soft','cambiardestino','','Elegir otro destino'):btn('soft','to','partida','Cambiar inicio','arrow-r'))+'</div></section>';
-    var confirmarLlegada=!ESCALERA_ESPERA&&RUTA&&!RUTA.soloExterior&&!RUTA.destinoIncompleto&&S.step===S.steps.length-1?btn('soft','arrive','','Ya llegué'):'';
+    var confirmarLlegada=!ESCALERA_ESPERA&&RUTA&&!RUTA.etapaEscalera&&!RUTA.soloExterior&&!RUTA.destinoIncompleto&&S.step===S.steps.length-1?btn('soft','arrive','','Ya llegué'):'';
     if(!ESCRITORIO.matches){
       var dist=RUTA?'<b><i id="sim-m">'+restante()+'</i> m</b><span>de ruta · <i id="sim-min">'+minutos(restante())+'</i> min</span>':'<b>…</b><span>calculando</span>';
       var prec=modoGPS()&&GPS.pos?'<small class="prec">GPS ±<i id="sim-acc">'+GPS.pos.acc+'</i> m</small>':'';
