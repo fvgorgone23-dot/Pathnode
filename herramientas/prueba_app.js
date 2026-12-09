@@ -10,7 +10,7 @@ w.scrollTo=()=>{};
 for(const archivo of ['datos.js','campus.js','lugares.js','caminos.js','geo.js','red.js','mapa.js','servicio.js','app.js']){
   let codigo=fs.readFileSync(path.join(__dirname,'..',archivo),'utf8');
   // La exposición solo existe en este DOM de prueba; no modifica el código distribuido.
-  if(archivo==='app.js')codigo=codigo.replace(/\}\)\(\);\s*$/, 'window.__prueba={S:S,GPS:GPS,ACCIONES:ACCIONES,FORMULARIOS:FORMULARIOS,render:render,recargarLugares:recargarLugares,cfgMapa:cfgMapa,buildSteps:buildSteps,actualizarPublicos:actualizarPublicos,actualizarGuia:actualizarGuia,vistaNav:PANTALLAS.nav,estado:function(){return ESTADO_RUTA},ruta:function(){return RUTA},cargarRed:function(d){RED_DATOS=d;RED_GRAFO=null},setPiso:function(p){PISO_MANUAL=p},vencer:function(){ultRuta=Date.now()-6000}};})();');
+  if(archivo==='app.js')codigo=codigo.replace(/\}\)\(\);\s*$/, 'window.__prueba={S:S,GPS:GPS,ACCIONES:ACCIONES,FORMULARIOS:FORMULARIOS,render:render,recargarLugares:recargarLugares,cfgMapa:cfgMapa,buildSteps:buildSteps,actualizarPublicos:actualizarPublicos,actualizarGuia:actualizarGuia,simTick:simTick,setRuta:function(r){RUTA=r},quitarOrigenConfirmado:function(){ORIGEN_CONFIRMADO=null},vistaNav:PANTALLAS.nav,estado:function(){return ESTADO_RUTA},ruta:function(){return RUTA},cargarRed:function(d){RED_DATOS=d;RED_GRAFO=null},setPiso:function(p){PISO_MANUAL=p},vencer:function(){ultRuta=Date.now()-6000}};})();');
   w.eval(codigo+'\n//# sourceURL='+archivo);
 }
 assert.ok(w.document.querySelector('#app .screen'),'la aplicación muestra la pantalla inicial');
@@ -136,6 +136,39 @@ assert.ok(tramoEscalera>=0,'la ruta de prueba incluye el cambio de piso');
 w.__prueba.S.pos=0;w.__prueba.GPS.pos={lat:8.29706,lng:-62.711,acc:5};w.__prueba.actualizarGuia();
 assert.ok(w.__prueba.S.pos<=w.__prueba.ruta().acum[tramoEscalera],
   'sin información de piso no se avanza automáticamente más allá de la escalera');
+assert.match(w.__prueba.vistaNav(),/Sube hasta el piso 1/);
+assert.match(w.__prueba.vistaNav(),/Ya estoy en el piso/);
+const detenido=w.__prueba.S.pos;w.__prueba.actualizarGuia();
+assert.equal(w.__prueba.S.pos,detenido);
+w.__prueba.ACCIONES.confirmarpiso();
+assert.equal(w.__prueba.ruta().pisos[0],1);
+assert.doesNotMatch(w.__prueba.vistaNav(),/Ya estoy en el piso/);
+assert.match(w.__prueba.vistaNav(),/>P1</);
+w.__prueba.setPiso(null);w.__prueba.S.origin={t:'mapa',ll:[8.29702,-62.711]};
+w.__prueba.buildSteps();w.__prueba.S.pos=0;w.__prueba.S.step=0;w.__prueba.S.hold=0;w.__prueba.S.screen='nav';
+for(let i=0;i<20&&!w.__prueba.vistaNav().includes('Ya estoy en el piso');i++)w.__prueba.simTick();
+assert.match(w.__prueba.vistaNav(),/Ya estoy en el piso/,'la simulacion espera confirmacion');
+const pausaSimulada=w.__prueba.S.pos;w.__prueba.simTick();assert.equal(w.__prueba.S.pos,pausaSimulada);
+w.__prueba.ACCIONES.confirmarpiso();assert.equal(w.__prueba.ruta().pisos[0],1);
+const varias={pts:[[8.297,-62.711],[8.29701,-62.711],[8.29701,-62.711],[8.29701,-62.711],[8.29702,-62.711],[8.29702,-62.711],[8.29703,-62.711]],
+  pisos:[0,0,1,2,2,1,1],acum:[0,2,5.5,9,11,14.5,16.5],total:16.5,
+  esc:[false,true,true,false,true,false],tramos:['pasillo','escalera','escalera','pasillo','escalera','pasillo'],
+  puerta:[false,false,false,false,false,false,false],interior:[true,true,true,true,true,true,true],aproximados:[false,false,false,false,false,false],pisoFin:1};
+w.__prueba.setRuta(varias);w.__prueba.setPiso(0);w.__prueba.S.place={id:47,n:'Destino',f:1,lat:8.29703,lng:-62.711};
+w.__prueba.S.steps=w.PN_GEO.pasos(varias,w.__prueba.S.place);w.__prueba.S.pos=0;w.__prueba.S.step=0;w.__prueba.S.hold=0;
+for(let i=0;i<20&&!w.__prueba.vistaNav().includes('Ya estoy en el piso');i++)w.__prueba.simTick();
+assert.match(w.__prueba.vistaNav(),/Sube hasta el piso 2/);w.__prueba.ACCIONES.confirmarpiso();
+for(let i=0;i<20&&!w.__prueba.vistaNav().includes('Ya estoy en el piso');i++)w.__prueba.simTick();
+assert.match(w.__prueba.vistaNav(),/Baja hasta el piso 1/);w.__prueba.ACCIONES.confirmarpiso();
+assert.equal(w.__prueba.ruta().pisos[0],1);
+w.__prueba.S.origin={t:'aqui'};w.__prueba.quitarOrigenConfirmado();
+w.__prueba.S.place={id:46,n:'Planta baja',lat:8.29702,lng:-62.711,f:0};
+w.__prueba.GPS.pos={lat:8.29706,lng:-62.711,acc:5};w.__prueba.GPS.ult=Date.now();
+w.__prueba.buildSteps();w.__prueba.S.pos=0;w.__prueba.S.step=0;
+w.__prueba.GPS.pos={lat:8.29702,lng:-62.711,acc:5};w.__prueba.actualizarGuia();
+assert.match(w.__prueba.vistaNav(),/Baja hasta la planta baja/);
+w.__prueba.ACCIONES.confirmarpiso();assert.equal(w.__prueba.ruta().pisos[0],0);
+w.__prueba.setPiso(null);
 const campusHueco={nodos:[[8.297,-62.711],[8.297,-62.7106],[8.297,-62.71059],[8.297,-62.71019]],
   vias:[['footway',[0,1]],['footway',[2,3]]],puentes:[[1,2]],edificios:[]};
 w.PN_CAMPUS=campusHueco;w.__prueba.cargarRed({puntos:[],conexiones:[],enlaces:[]});
