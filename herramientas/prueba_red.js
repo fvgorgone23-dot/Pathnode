@@ -78,6 +78,28 @@ const exterior=RED.rutaExterior(RED.crear(campus,{puntos:[],conexiones:[],enlace
 assert.ok(exterior&&exterior.pts.length>=2,'sin puntos interiores se conserva el tramo de OSM');
 assert.deepEqual(exterior.pisos,[0,0],'no se inventa un cambio de piso');
 assert.notDeepEqual(exterior.pts[exterior.pts.length-1],[8.29704,-62.710],'el acceso al destino no se dibuja como verificado');
+// El pasillo real cruza el limite entre edificios OSM: el extremo opuesto queda en el modulo vecino.
+const pasilloCampus={puntos:[
+  {id:'ar',lat:8.2962149,lng:-62.7113852,piso:0,tipo:'paso'},
+  {id:'vecino',lat:8.2963326,lng:-62.7112676,piso:0,tipo:'paso'},
+  {id:'intermedio',lat:8.2964056,lng:-62.7112944,piso:0,tipo:'paso'},
+  {id:'salida',lat:8.2964631,lng:-62.7113825,piso:0,tipo:'puerta'},
+  {id:'entrada',lat:8.2966199,lng:-62.711522,piso:0,tipo:'puerta'},
+  {id:'biblioteca1',lat:8.2966181,lng:-62.7115421,piso:0,tipo:'paso'},
+  {id:'biblioteca2',lat:8.2967451,lng:-62.7115855,piso:0,tipo:'paso'},
+  {id:'biblioteca3',lat:8.2969086,lng:-62.7116843,piso:0,tipo:'paso'}],
+  conexiones:[conexion('ar','vecino','pasillo'),conexion('vecino','intermedio','pasillo'),conexion('intermedio','salida','pasillo'),
+    conexion('entrada','biblioteca1','pasillo'),conexion('biblioteca1','biblioteca2','pasillo'),conexion('biblioteca2','biblioteca3','pasillo')],
+  enlaces:[{punto:'salida',estado:'verificada',mapa_version:RED.versionMapa(PN_CAMPUS),lat_a:8.2965599,lng_a:-62.7114719,lat_b:8.2965278,lng_b:-62.7114366},
+    {punto:'entrada',estado:'verificada',mapa_version:RED.versionMapa(PN_CAMPUS),lat_a:8.2965917,lng_a:-62.7115041,lat_b:8.2965599,lng_b:-62.7114719}]};
+const redCampus=RED.crear(PN_CAMPUS,pasilloCampus,RED.versionMapa(PN_CAMPUS));
+for(const inicio of [[8.29624,-62.7114],[8.2963,-62.7114],[8.29627,-62.71148]]){
+  const recorrido=RED.rutaUbicaciones(redCampus,inicio,0,[8.2967848,-62.711615],0,PN_CAMPUS.edificios,GEO.dentro,{});
+  assert.ok(recorrido,'conecta el modulo AR con biblioteca desde una posicion dentro del edificio');
+  assert.equal(recorrido.tramos[0],'acceso_aproximado');
+  assert.ok(recorrido.tramos.includes('pasillo')&&recorrido.tramos.filter(t=>t==='enlace_osm').length===2);
+  assert.ok(recorrido.interior[1]&&recorrido.interior.at(-2),'incluye la red interior de ambos edificios');
+}
 // Dos edificios unidos por OSM, con escaleras y accesos medidos en ambos extremos.
 const campusDos={nodos:[[0,0],[0,0.001]],vias:[['footway',[0,1]]]};
 const ps=[{id:'a',lat:0.00002,lng:0.0001,piso:0,tipo:'puerta'},
