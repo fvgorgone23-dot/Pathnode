@@ -224,7 +224,7 @@ w.PN_CAMPUS=campusPrueba;
   Object.defineProperty(w.navigator,'mediaDevices',{configurable:true,value:{getUserMedia:async (opciones)=>{solicitudCamara=opciones;return streamCamara}}});
   await new Promise((resolve,reject)=>w.__prueba.encenderCam(resolve,reject));
   assert.equal(solicitudCamara.video.facingMode.ideal,'environment');
-  assert.equal(solicitudCamara.video.aspectRatio.ideal,9/16,'solicita video vertical sin exigir un formato');
+  assert.equal(solicitudCamara.video.aspectRatio.ideal,16/9,'solicita la proporcion nativa sin exigir un formato');
   assert.equal(solicitudCamara.video.resizeMode.ideal,'none','prefiere no recortar digitalmente');
   assert.equal(solicitudCamara.audio,false);
   assert.equal(w.__prueba.camara.video.srcObject,streamCamara);
